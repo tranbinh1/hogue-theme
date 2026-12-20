@@ -1,0 +1,11 @@
+.section__multicolumn .card-promotion:has(.card__content.items-end) .media__control-button {
+  bottom: auto;
+  top: 1.6rem;
+}
+
+@media screen and (max-width: 749px) {
+  .section__multicolumn .card-promotion:has(.card__content.items-end-small) .media__control-button {
+    bottom: auto;
+    top: 1.6rem;
+  }
+}

@@ -1,0 +1,122 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-quick-add",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {
+            "text_font": "body",
+            "text_size_desktop": 40,
+            "text_size_mobile": 40,
+            "text_style": "uppercase",
+            "text_thickness": "bold",
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 14
+          }
+        },
+        "inventory": {
+          "type": "inventory",
+          "settings": {
+            "instock_background_color": "#55d600",
+            "instock_text_color": "#000000",
+            "lowstock_background_color": "#f8d7da",
+            "lowstock_text_color": "#721c24",
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 14
+          }
+        },
+        "sku": {
+          "type": "sku",
+          "settings": {
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 14
+          }
+        },
+        "price": {
+          "type": "price",
+          "settings": {
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 14
+          }
+        },
+        "property": {
+          "type": "property",
+          "settings": {
+            "metafields": "custom.steel\ncustom.blade\ncustom.handle\ncustom.color\ncustom.size\ncustom.fits\ncustom.finish\ncustom.attachment",
+            "metafield_source": "variant",
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 14
+          }
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 14
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_quantity_selector": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": false,
+            "show_subtotal": true,
+            "enable_custom_colors": false,
+            "add_to_cart_text": "#ffffff",
+            "add_to_cart_background": "#000000",
+            "add_to_cart_background_gradient": "",
+            "add_to_cart_border": "#000000",
+            "add_to_cart_text_hover": "#ffffff",
+            "add_to_cart_background_hover": "#ffc233",
+            "add_to_cart_background_gradient_hover": "",
+            "add_to_cart_border_hover": "#ffc233",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "inventory",
+        "sku",
+        "price",
+        "property",
+        "variant_picker",
+        "buy_buttons"
+      ],
+      "settings": {
+        "media_ratio": "square",
+        "disable_image_loading_effect": true,
+        "disable_image_hover_effect": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

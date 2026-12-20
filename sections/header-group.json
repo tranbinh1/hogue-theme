@@ -1,0 +1,146 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "Header",
+  "type": "header",
+  "sections": {
+    "announcement_bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "announcement": {
+          "type": "announcement",
+          "settings": {
+            "icon_svg": "",
+            "text": "<strong>Welcome to the new Hogue Knives website!</strong>",
+            "text_on_mobile": "<strong>Welcome to the new Hogue Knives website!</strong>",
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "countdown_time": "Nov 11, 2026",
+            "show_separator": true,
+            "hide_countdown_end": false,
+            "date_time_unit": "long"
+          }
+        },
+        "announcement_bhUBgR": {
+          "type": "announcement",
+          "settings": {
+            "icon_svg": "",
+            "text": "<strong>Free shipping on all orders over $200</strong>",
+            "text_on_mobile": "&nbsp;<strong>Free shipping on all orders over $200</strong>&nbsp;",
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "countdown_time": "Nov 11, 2026",
+            "show_separator": true,
+            "hide_countdown_end": false,
+            "date_time_unit": "long"
+          }
+        }
+      },
+      "block_order": [
+        "announcement",
+        "announcement_bhUBgR"
+      ],
+      "custom_css": [
+        "button {display: none !important;}"
+      ],
+      "settings": {
+        "hide_on_mobile_and_tablet": false,
+        "slide_effect": "fade",
+        "auto_rotate": true,
+        "change_slides_speed": 3,
+        "text_font": "body",
+        "text_size_desktop": 16,
+        "text_size_mobile": 16,
+        "text_thickness": "semibold",
+        "enable_custom_colors": true,
+        "background": "#ffc233",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "padding_top": 8,
+        "padding_bottom": 8,
+        "padding_top_mobile": 8,
+        "padding_bottom_mobile": 8
+      }
+    },
+    "blocks_adAFh6": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_7f304dd_RcCmzg": {
+          "type": "ai_gen_block_7f304dd",
+          "settings": {
+            "announcement_1": "Welcome to the new Hogue Knives website!",
+            "link_1": "",
+            "announcement_2": "Free Shipping on all orders over $200",
+            "link_2": "",
+            "announcement_3": "",
+            "link_3": "",
+            "direction": "left",
+            "duration": 25,
+            "desktop_width_percent": 100,
+            "background_color": "#ffc233",
+            "text_color": "#171717",
+            "separator_color": "#171717",
+            "text_size": 16,
+            "mobile_text_size": 16
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_7f304dd_RcCmzg"
+      ],
+      "disabled": true,
+      "name": "Announcement marquee",
+      "settings": {}
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "desktop_logo_position": "middle-left",
+        "mobile_logo_position": "left",
+        "sticky_header_type": "on-scroll-down",
+        "sticky_header_logo_svg": "",
+        "sticky_header_logo_width": 100,
+        "enable_transparent_header": false,
+        "transparent_header_pages": "",
+        "transparent_header_logo_svg": "",
+        "enable_custom_colors": true,
+        "background": "#000000",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "text_color_default": "#171717",
+        "text_color_transparent": "#ffffff",
+        "padding_top": 36,
+        "padding_bottom": 36,
+        "padding_top_mobile": 16,
+        "padding_bottom_mobile": 16,
+        "sticky_padding_top": 20,
+        "sticky_padding_bottom": 20,
+        "sticky_padding_top_mobile": 22,
+        "sticky_padding_bottom_mobile": 22
+      }
+    }
+  },
+  "order": [
+    "announcement_bar",
+    "blocks_adAFh6",
+    "header"
+  ]
+}

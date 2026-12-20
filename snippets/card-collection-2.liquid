@@ -1,0 +1,119 @@
+{% comment %}
+  Renders a collection card
+
+  Accepts:
+  - card_collection: {Object} Collection Liquid object
+  - media_aspect_ratio: {String} Size of the collection image card. Values are "square" and "portrait". Default is "square" (optional)
+  - placeholder_image: {String} Placeholder image when collection is empty (optional)
+
+  Usage:
+  {% render 'card-collection-2' %}
+{% endcomment %}
+{%- liquid
+  if media_aspect_ratio == 'adapt_to_first_image' or media_aspect_ratio == 'adapt_to_featured_image'
+    assign media_aspect_ratio = 'adapt'
+  endif
+  if ratio == 0 or ratio == null
+    assign ratio = 1
+  endif
+  assign image = alternative_image | default: card_collection.featured_image
+  assign title = alternative_title | default: card_collection.title
+  assign link = alternative_link | default: card_collection.url
+  assign content_alignment = 'left'
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  assign default_width = default_width | default: 1500
+-%}
+<div class="card-wrapper relative">
+  <div class="card card-collection border-box">
+    <div class="card__inner relative">
+      <a
+        {% if card_collection == blank %}
+          role="link"
+          aria-disabled="true"
+        {% else %}
+          href="{{ link }}"
+        {% endif %}
+        class="card__media"
+      >
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+          {%- if image_overlay_opacity != 0 -%}
+            style="
+              --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+              --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+              --overlay-color: rgb({{ image_overlay_color.rgba }});
+            "
+          {%- endif -%}
+          {% if marked %}
+            data-marked
+          {% endif %}
+        >
+          <div
+            class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+            {% if media_aspect_ratio == 'adapt' %}
+              style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+            {% endif %}
+          >
+            {%- if image -%}
+              {% render 'image',
+                image: image,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              %}
+            {%- else -%}
+              {%- assign placeholder_image = settings.collection_placeholder_image -%}
+              {%- render 'placeholder-image',
+                placeholder_image: placeholder_image,
+                placeholder_default: placeholder,
+                placeholder_alt: card_collection.title,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              -%}
+            {%- endif -%}
+          </div>
+        </image-animation>
+      </a>
+      <div class="card__content card__content--below card__content--{{ content_alignment }} items-{{ content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} {{ content_alignment }}">
+        <div class="card__information w-full">
+          <h3 class="card__heading">
+            <a
+              {% if card_collection == blank %}
+                role="link"
+                aria-disabled="true"
+              {% else %}
+                href="{{ link }}"
+              {% endif %}
+              class="link link--text"
+            >
+              <span class="inline-flex align-start w-full">
+                <span class="card__heading-title">
+                  {%- if title != blank -%}
+                    {{- title | escape -}}
+                  {%- else -%}
+                    {{ 'onboarding.collection_title' | t }}
+                  {%- endif -%}
+                </span>
+                {%- if card_collection != blank -%}
+                  <span class="card__heading-spacer" aria-hidden="true"></span>
+                {%- endif -%}
+                {%- if card_collection != blank -%}
+                  <span class="svg-wrapper inline-flex items-center">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg>
+                  </span>
+                {%- endif -%}
+              </span>
+            </a>
+          </h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{% comment %}
+  Renders a product thumbnail with a modal-opener
+
+  Accepts:
+  - media: {Object} Product Media object
+  - loop: {Boolean} Enable video looping (optional)
+  - media_fit: {String} Method ("contain" or "cover") to fit image into container
+  - lazy_load: {Boolean} Image should be lazy loaded. Default: true (optional)
+
+  Usage:
+  {% render 'product-thumbnail',
+    media: media,
+    media_fit: section.settings.media_fit,
+    lazy_load: lazy_load,
+    sizes: sizes
+  %}
+{% endcomment %}
+{%- liquid
+  assign element_tag = 'div'
+  if media.media_type != 'model'
+    assign element_tag = 'image-animation'
+  endif
+  assign alt = media.preview_image.alt | default: product.title
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+-%}
+<{{ element_tag }}
+  class="media-wrapper media-wrapper--style"
+  {% if media.media_type != 'model' %}
+    data-image-animate="{{ image_loading_effect }}"
+  {% endif %}
+>
+  <div class="media media--transparent media--square media--fit-{{ media_fit }}">
+    {{ media.preview_image | image_url: width: 208 | image_tag: loading: lazy, sizes: sizes, alt: alt, widths: '54, 74, 104, 162, 208' }}
+    {%- if media.media_type != 'image' -%}
+      <span class="thumb svg-wrapper inline-flex items-center">
+        {%- if media.media_type == 'model' -%}
+          <svg class="icon icon-3d" aria-hidden="true" focusable="false"><use href="#icon-3d"></svg>
+        {%- else -%}
+          <svg class="icon icon-pause-video" aria-hidden="true" focusable="false"><use href="#icon-pause-video"></svg>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+  </div>
+</{{ element_tag }}>

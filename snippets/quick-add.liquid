@@ -1,0 +1,93 @@
+{%- liquid
+  # Duplicate SKU: add the master variant so both listings share one inventory.
+  assign add_variant = current_variant
+  if current_variant.metafields.custom.link_product.value != blank
+    assign add_variant = current_variant.metafields.custom.link_product.value
+  endif
+  # Coming soon: variant card -> that variant; product card -> every variant is coming soon.
+  assign is_coming_soon = false
+  if trigger_form
+    if current_variant.metafields.custom.coming_soon.value == true
+      assign is_coming_soon = true
+    endif
+  else
+    assign is_coming_soon = true
+    for card_variant in card_product.variants
+      unless card_variant.metafields.custom.coming_soon.value == true
+        assign is_coming_soon = false
+        break
+      endunless
+    endfor
+  endif
+-%}
+{%- capture quick_add_form -%}
+  <product-form>
+    {%- form 'product',
+      card_product,
+      id: product_form_id,
+      class: 'form',
+      novalidate: 'novalidate',
+      data-type: 'add-to-cart-form'
+    -%}
+      <input type="hidden" name="id" value="{{ add_variant.id }}" disabled>
+      {%- render 'linked-variant-fields', variant: current_variant, product: card_product -%}
+      <button
+        id="{{ product_form_id }}-submit"
+        type="submit"
+        name="add"
+        class="card__quick-add-button button button--full-width focus-inset"
+        {% if is_coming_soon or add_variant.available == false %}
+          disabled
+        {% endif %}
+        {% if is_coming_soon %}
+          data-coming-soon="true"
+        {% endif %}
+      >
+        <span>
+          {%- if is_coming_soon -%}
+            {{ 'products.product.coming_soon' | t }}
+          {%- elsif add_variant.available -%}
+            {{ 'products.product.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'products.product.sold_out' | t }}
+          {%- endif -%}
+        </span>
+      </button>
+    {%- endform -%}
+  </product-form>
+{%- endcapture -%}
+{%- if trigger_form -%}
+  {{ quick_add_form }}
+{%- else -%}
+  {%- liquid
+    assign qty_rules = false
+    if current_variant.quantity_rule.min > 1 or current_variant.quantity_rule.max != null or current_variant.quantity_rule.increment > 1
+      assign qty_rules = true
+    endif
+  -%}
+  {%- liquid
+    assign show_quick_add_modal = false
+    if card_product.available and is_coming_soon == false
+      if card_product.variants.size > 1 or qty_rules
+        assign show_quick_add_modal = true
+      endif
+    endif
+  -%}
+  {%- if show_quick_add_modal -%}
+    <modal-opener class="card__quick-add-opener block" data-modal="#QuickAddModal">
+      <button
+        id="{{ product_form_id }}-submit"
+        type="button"
+        class="card__quick-add-button button button--full-width focus-inset"
+        aria-haspopup="dialog"
+        aria-label="{{ 'products.product.add_to_cart' | t }}"
+        data-product-url="{{ card_product.url | split: "?" | first }}?variant={{ current_variant.id }}&view={% if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting' %}quick-add-hunting&seg=hunt{% else %}quick-add{% endif %}"
+        name="quick-add"
+      >
+        <span>{{ 'products.product.add_to_cart' | t }}</span>
+      </button>
+    </modal-opener>
+  {%- else -%}
+    {{ quick_add_form }}
+  {%- endif -%}
+{%- endif -%}

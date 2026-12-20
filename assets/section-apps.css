@@ -1,0 +1,100 @@
+.section__apps :is(#insta-feed, [id^="feed-"]) h2{
+  --font-family: var(--section-heading-font-family);
+  --font-size: var(--section-heading-font-size-mobile, 4rem);
+  --font-weight: var(--section-heading-font-weight);
+  --letter-spacing: var(--section-heading-letter-spacing);
+  --text-transform: var(--section-heading-text-transform);
+  --line-height: var(--section-heading-line-height, 1.2);
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  font-weight: var(--font-weight);
+  letter-spacing: var(--letter-spacing);
+  text-transform: var(--text-transform);
+  line-height: var(--line-height);
+  margin-top: 0;
+  margin-bottom: 1.6rem;
+}
+
+.section__apps :is(#insta-feed, [id^="feed-"]) .instafeed-new-layout-wrapper{
+  gap: 0.8rem!important;
+}
+
+.section__apps :is(#insta-feed, [id^="feed-"]) .instafeed-hover-layer{
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 35.5%, #000000 100%);
+}
+
+.section__apps :is(#insta-feed, [id^="feed-"]) .instafeed-hover-icon{
+  display: none;
+}
+
+.section__apps .instafeed-bottom-link-wrapper{
+  margin-top: 1.6rem;
+}
+
+.section__apps .instafeed-bottom-link-wrapper a{
+  display: inline-block!important;
+  border: none;
+  box-shadow: none;
+  position: relative;
+  padding: 0!important;
+  color: var(--color-link)!important;
+  background-color: transparent;
+  cursor: pointer;
+  font-size: 1.6rem!important;
+  font-weight: bold;
+  line-height: var(--line-height-lowest, 1);
+  letter-spacing: 1px!important;
+  text-transform: capitalize;
+  text-decoration: none!important;
+  transition-property: text-decoration;
+  transition-timing-function: ease;
+  transition-duration: var(--duration-default);
+}
+
+.section__apps .instafeed-bottom-link-wrapper a::after{
+  --text-decoration-thickness: 0.1rem;
+  position: absolute!important;
+  left: 0!important;
+  bottom: 0!important;
+  width: 100%!important;
+  height: 100%!important;
+  display: inline!important;
+  transform: unset!important;
+  transition: background-size ease-in-out var(--duration-default)!important;
+  background-color: transparent;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% var(--text-decoration-thickness);
+  border: none!important;
+}
+
+@media screen and (hover:hover) {
+  .section__apps :is(#insta-feed, [id^="feed-"]) .instafeed-new-layout-item:hover .instafeed-hover-layer{
+    opacity: 0.6;
+  }
+
+  /* .section__apps .instafeed-bottom-link-wrapper a:hover{
+    color: var(--color-link-hover)!important;
+  } */
+
+  .section__apps .instafeed-bottom-link-wrapper a:hover::after{
+    background-size: 100% var(--text-decoration-thickness);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__apps :is(#insta-feed, [id^="feed-"]) h2{
+    --font-size: var(--section-heading-font-size-tablet, 4rem);
+  }
+
+  .section__apps :is(#insta-feed, [id^="feed-"]) .instafeed-new-layout-wrapper{
+    gap: 1.6rem!important;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__apps :is(#insta-feed, [id^="feed-"]) h2{
+    --font-size: var(--section-heading-font-size-desktop, 4.8rem);
+  }
+}

@@ -1,0 +1,13 @@
+{%- assign modal_heading = 'products.product.select_options' | t -%}
+<quick-add-modal id="QuickAddModal" class="quick-add-modal modal border-box">
+  <div id="Modal-Overlay-QuickAddModal" class="modal__overlay fixed inset-0 cursor-pointer"></div>
+  <div class="modal__inner flex flex-column relative overflow-hidden gradient w-full h-full" role="dialog" aria-label="{{ modal_heading }}" aria-modal="true" tabindex="-1">
+    {%- render 'modal-header',
+      modal_heading: modal_heading,
+      modal_parent: 'quick-add-modal',
+      alignment: 'left'
+    -%}
+    {% render 'loading-overlay', id: 'QuickAddModal' %}
+    <div id="QuickAddInfoModal" class="modal__content modal__content--full h-full scroll-visible scrollbar-none flex-full"></div>
+  </div>
+</quick-add-modal>

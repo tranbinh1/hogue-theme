@@ -1,0 +1,73 @@
+{%- if block.settings.label != blank -%}
+  {%- liquid
+    assign label = block.settings.label
+    assign file_type = block.settings.file_type
+    if file_type == 'image'
+      assign file_types = 'image/*'
+    else
+      assign file_types = 'application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, text/plain, application/pdf'
+    endif
+    assign required = block.settings.required
+    assign full_width = block.settings.full_width
+  -%}
+  <div
+    class="file-field__block form__field{% if full_width %} form__field--full{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    <label class="field__label" for="form-file-{{ block.id }}">
+      {{ label }}
+      {%- if required -%}
+        <span aria-hidden="true">(Required)</span>
+      {%- endif -%}
+    </label>
+    <div class="field">
+      <input type="file" id="form-file-{{ block.id }}" name="properties[{{ label }}]" accept="{{ file_types }}" class="field__input"{% if required %} required{% endif %}>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "File field",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make field full width",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "required",
+      "label": "Check for required field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Field label",
+      "default": "Field label"
+    },
+    {
+      "type": "select",
+      "id": "file_type",
+      "options": [
+      {
+        "value": "image",
+        "label": "Image types (JPEG, PNG, GIF, etc)"
+      },
+      {
+        "value": "document",
+        "label": "Document types (PDF, DOCX, TXT, etc)"
+      }],
+      "default": "image",
+      "label": "Accept file type"
+    }
+  ],
+  "presets": [
+    {
+      "name": "File field"
+    }
+  ]
+}
+{% endschema %}

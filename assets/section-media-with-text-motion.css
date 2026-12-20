@@ -1,0 +1,102 @@
+.section__media-with-text-motion .card-media .card__content {
+  position: absolute;
+  inset: 0;
+  padding: 1.6rem;
+  pointer-events: none;
+}
+
+.section__media-with-text-motion .card-media .card__information {
+  display: inline-block;
+  max-width: 56rem;
+}
+
+.section__media-with-text-motion .card-media .card__heading {
+  --ellipsis: 5;
+  --font-family: var(--font-heading-family);
+  --font-size: var(--card-heading-font-size-mobile);
+  --font-weight: var(--font-heading-weight);
+  --text-transform: inherit;
+  --letter-spacing: var(--heading-letter-spacing, 0);
+  --line-height: var(--heading-line-height, 1.2);
+}
+
+.section__media-with-text-motion .card-media .card__heading + .card__text{
+  margin-top: 0.8rem;
+}
+
+.section__media-with-text-motion .card-media .card__heading + .card__buttons,
+.section__media-with-text-motion .card-media .card__text + .card__buttons{
+  margin-top: 1.6rem;
+}
+
+@media screen and (max-width: 1033px) {
+  .section__media-with-text-motion .card-media .card__content{
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .section__media-with-text-motion .card-media .card__media .media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .section__media-with-text-motion .card-media .card__text {
+    overflow: hidden;
+    white-space: normal;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 3;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__media-with-text-motion .card-media .card__heading {
+    --font-size: var(--card-heading-font-size-tablet);
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__media-with-text-motion .card{
+    overflow: unset;
+  }
+
+  .section__media-with-text-motion .card-media .card__content {
+    padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  }
+
+  .section__media-with-text-motion .card-media .card__information{
+    position: sticky;
+    top: 0;
+  }
+
+  .section-header.shopify-section-header-sticky:not(.shopify-section-header-hidden) ~ main.content-for-layout .section-media-with-text-motion .card-media .card__information{
+    top: var(--header-height, 0);
+  }
+
+  .section__media-with-text-motion .card-media .card__heading {
+    --font-size: var(--card-heading-font-size-desktop);
+  }
+
+  .section__media-with-text-motion .card-media .card__heading + .card__text{
+    margin-top: 1.6rem;
+  }
+  
+  .section__media-with-text-motion .card-media .card__heading + .card__buttons,
+  .section__media-with-text-motion .card-media .card__text + .card__buttons{
+    margin-top: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__media-with-text-motion .card-media .card__content {
+    padding: clamp(2.4rem, 3.5vw, 4rem);
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__media-with-text-motion .card-media .card__content {
+    padding: clamp(2.4rem, 3.5vw, 5.6rem);
+  }
+}

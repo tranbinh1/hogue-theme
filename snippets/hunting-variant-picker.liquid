@@ -1,0 +1,140 @@
+{%- liquid
+  assign id_append = ''
+  if is_sticky
+    assign id_append = '-duplicate'
+  endif
+-%}
+{%- unless product.has_only_default_variant -%}
+  <product-variants id="product-variants-{{ section_id }}{{ id_append }}" class="block no-js-hidden"
+    data-section="{{ section_id }}" data-product="{{ product.id }}" data-grouped-variants="true"
+    data-url="{{ product.url | split: '?' | first }}{% if template.suffix == 'quick-add-hunting' %}?view=quick-add-hunting{% endif %}"
+    {% if update_url == false %}data-update-url="false"{% endif %}>
+    {%- comment -%}
+      Index eligible variants once. Sorting by first-seen group index keeps the
+      existing group/variant order without rescanning variant drops per group.
+    {%- endcomment -%}
+    {%- liquid
+      assign indexed_variants = product.variants
+      assign group_keys = '|'
+      assign group_count = 0
+      assign variant_records = ''
+      for variant in indexed_variants
+        if variant.metafields.custom.is_hogue_hunting.value != true
+          continue
+        endif
+        assign group_option = variant.metafields.custom.group_option.value | default: 'Other options'
+        assign group_key = group_option | url_encode
+        assign group_token = '|' | append: group_key | append: '|'
+        if group_keys contains group_token
+          assign previous_groups = group_keys | split: group_token | first
+          assign group_index = 0
+          if previous_groups != blank
+            assign group_index = previous_groups | split: '|' | size | minus: 1
+          endif
+        else
+          assign group_index = group_count
+          assign group_count = group_count | plus: 1
+          assign group_keys = group_keys | append: group_key | append: '|'
+        endif
+        assign group_sort_key = '0000' | append: group_index | slice: -4, 4
+        assign variant_sort_key = '0000' | append: forloop.index0 | slice: -4, 4
+        if variant_records != blank
+          assign variant_records = variant_records | append: '|'
+        endif
+        assign variant_records = variant_records | append: group_sort_key | append: ':' | append: variant_sort_key
+      endfor
+      assign variant_record_source = variant_records
+      assign variant_records = variant_records | split: '|' | sort
+      assign current_group_key = nil
+      assign previous_group_key = nil
+      assign is_accessories_collection = false
+      assign collection_metafield_values = product.metafields.custom.collection.value
+      if collection_metafield_values != blank
+        for collection_tag in collection_metafield_values
+          assign collection_tag_handle = collection_tag | handle
+          if collection_tag_handle == 'gear-accessories'
+            assign is_accessories_collection = true
+            break
+          endif
+        endfor
+      else
+        for product_collection in product.collections
+          if product_collection.handle == 'gear-accessories'
+            assign is_accessories_collection = true
+            break
+          endif
+        endfor
+      endif
+      assign is_size_options_group = false
+    -%}
+    <div class="product-variant-groups">
+      {%- for variant_record in variant_records -%}
+        {%- if variant_record == blank -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          assign record_parts = variant_record | split: ':'
+          assign group_key = record_parts[0]
+          assign variant_index = record_parts[1] | plus: 0
+          assign group_variant = indexed_variants[variant_index]
+          if group_key != current_group_key
+            assign current_group_key = group_key
+            assign group_option = group_variant.metafields.custom.group_option.value | default: 'Other options'
+            assign group_prefix = group_key | append: ':'
+            assign group_variant_count = variant_record_source | split: group_prefix | size | minus: 1
+            assign is_size_options_group = false
+            assign group_option_downcase = group_option | downcase
+            if is_accessories_collection and group_option_downcase contains 'size options'
+              assign is_size_options_group = true
+            endif
+          endif
+          assign size_swatch_filename = ''
+          if is_size_options_group
+            assign size_value_handle = group_variant.metafields.custom.size.value | handle
+            assign size_swatch_filename = 'size-' | append: size_value_handle | append: '.png'
+          endif
+        -%}
+        {%- if group_key != previous_group_key -%}
+          <fieldset class="js product-form__input product-form__input--variant-groups product-form__input--variant-groups-{{ group_variant_count }} product-form__input--swatch"
+            style="--variant-group-columns: {{ group_variant_count | at_most: 6 }}; --variant-group-span: {{ group_variant_count | at_most: 6 }};">
+            <legend class="form__legend block">
+              <span class="text-thickness-bold text-capitalize">{% if is_size_options_group %}Size options{% else %}{{ group_option | capitalize | escape }}{% endif %} ({{ group_variant_count }}):</span>
+            </legend>
+            <div class="field flex flex-wrap align-center gap-small">
+        {%- endif -%}
+        {%- capture group_variant_label -%}{% render 'product-variant-media-title', product: product, variant: group_variant, variant_resolved: true %}{%- endcapture -%}
+        <div class="field__item inline-flex leading-base">
+          <input type="radio" id="{{ section_id }}-hunting-{{ group_variant.id }}{{ id_append }}"
+            name="hunting_variant{{ id_append }}" value="{{ group_variant.id }}" data-variant-id="{{ group_variant.id }}"
+            form="{{ product_form_id }}{{ id_append }}" {% if group_variant.id == current_variant.id %}checked{% endif %}
+            {% unless group_variant.available %}class="disabled"{% endunless %}>
+          <label for="{{ section_id }}-hunting-{{ group_variant.id }}{{ id_append }}"
+            class="variant-group__item inline-flex items-center text-small center capitalize{% if size_swatch_filename == '' and group_variant.featured_image == blank %} variant-group__item--no-image{% endif %}"
+            title="{{ group_variant_label }}"
+            {% if size_swatch_filename != '' %}style="--swatch-background-image: url({{ size_swatch_filename | asset_url }});"{% elsif group_variant.featured_image %}style="--swatch-background-image: url({{ group_variant.featured_image | image_url: width: 160 }});"{% endif %}>
+            <span class="pattern block" role="none"></span>
+            <span class="visually-hidden">{{ group_variant_label }}{% unless group_variant.available %} — {{ 'products.product.sold_out' | t }}{% endunless %}</span>
+          </label>
+        </div>
+
+        {%- assign previous_group_key = group_key -%}
+
+        {%- assign next_group_key = variant_records[forloop.index] | split: ':' | first -%}
+        {%- if forloop.last or next_group_key != current_group_key -%}
+          </div>
+        </fieldset>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <script type="application/json">{% render 'hunting-variants-json', product: product %}</script>
+  </product-variants>
+{%- endunless -%}
+<noscript>
+  <div class="product-form__input{% if product.has_only_default_variant %} hidden{% endif %}">
+    <label for="Variants-{{ section_id }}{{ id_append }}">{{ 'products.product.product_variants' | t }}</label>
+    <select name="id" id="Variants-{{ section_id }}{{ id_append }}" form="{{ product_form_id }}{{ id_append }}">
+      {%- for variant in product.variants -%}
+        {%- if variant.metafields.custom.is_hogue_hunting.value != true -%}{%- continue -%}{%- endif -%}
+        <option value="{{ variant.id }}" {% if variant.id == current_variant.id %}selected{% endif %}{% unless variant.available %} disabled{% endunless %}>{{ variant.title | escape }} — {{ variant.price | money }}</option>
+      {%- endfor -%}
+    </select>
+  </div>
+</noscript>

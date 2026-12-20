@@ -1,0 +1,10 @@
+{%- if settings.enable_recently_viewed_product -%}
+  <tracking-viewed-products
+    data-product-id="{{ product.id }}"
+    data-variant-id="{{ variant.id | default: product.selected_or_first_available_variant.id }}"
+    data-section-id="{{ section.id }}"
+    data-expires-date="{{ settings.recently_viewed_product_expiration_date }}"
+    data-delay-seconds="{{ settings.recently_viewed_product_delay_seconds }}"
+    class="visually-hidden"
+  ></tracking-viewed-products>
+{%- endif -%}

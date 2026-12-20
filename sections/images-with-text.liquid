@@ -1,0 +1,368 @@
+{%- if section.blocks.size > 0 -%}
+  {{ 'section-images-with-text.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    assign full_width = section.settings.full_width
+    assign padding_top = section.settings.padding_top
+    assign padding_bottom = section.settings.padding_bottom
+    assign padding_top_mobile = section.settings.padding_top_mobile
+    assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+    assign desktop_image_placement = section.settings.desktop_image_placement
+    assign mobile_image_placement = section.settings.mobile_image_placement
+    assign enable_custom_colors = section.settings.enable_custom_colors
+    if enable_custom_colors
+      assign background_color = section.settings.background
+      assign background_gradient = section.settings.background_gradient | default: background_color
+      assign text_color = section.settings.text_color
+    endif
+  -%}
+  <div
+    class="section__images-with-text spacing spacing-mobile gradient"
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+      {% if enable_custom_colors %}
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      {% endif %}
+    "
+  >
+    <div class="page-width{% if full_width %} page-width--full{% endif %}">
+      <div class="section__main max-w-full">
+        <div class="images-with-text {{ desktop_image_placement }} mobile-{{ mobile_image_placement }}">
+          {% content_for 'blocks' %}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Images with text",
+  "class": "section section-images-with-text",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup", "custom.menu"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make section full width",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "desktop_image_placement",
+      "options": [
+        {
+          "value": "alternate-left",
+          "label": "Alternate from left"
+        },
+        {
+          "value": "alternate-right",
+          "label": "Alternate from right"
+        },
+        {
+          "value": "align-left",
+          "label": "Aligned left"
+        },
+        {
+          "value": "align-right",
+          "label": "Aligned right"
+        }
+      ],
+      "default": "alternate-left",
+      "label": "Desktop image placement"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_placement",
+      "options": [
+        {
+          "value": "image_first",
+          "label": "Image first"
+        },
+        {
+          "value": "text_first",
+          "label": "Image second"
+        }
+      ],
+      "default": "text_first",
+      "label": "Mobile image placement"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Animations"
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_loading_effect",
+      "label": "Disable the image loading effect",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_hover_effect",
+      "label": "Disable the image hover effect",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 10
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_row-split-layout"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Images with text",
+      "category": "Media",
+      "blocks": [
+        {
+          "type": "_row-split-layout",
+          "settings": {
+            "spacing_grid_desktop": 0,
+            "spacing_grid_mobile": 24,
+            "desktop_content_width": "default",
+            "padding_top": 80,
+            "padding_bottom": 40,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 20
+          },
+          "blocks": [
+            {
+              "type": "_split-media",
+              "static": true,
+              "id": "split-media",
+              "settings": {
+                "video_url": "",
+                "enable_structured_data_schema": false
+              }
+            },
+            {
+              "type": "_split-content",
+              "static": true,
+              "id": "split-content",
+              "settings": {
+                "desktop_content_position": "middle",
+                "desktop_content_alignment": "left",
+                "mobile_content_alignment": "left"
+              },
+              "blocks": [
+                {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "Some heading",
+                    "heading_size_desktop": 40,
+                    "heading_size_mobile": 40,
+                    "heading_tag": "h2"
+                  }
+                },
+                {
+                  "type": "_text",
+                  "settings": {
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "_row-split-layout",
+          "settings": {
+            "spacing_grid_desktop": 0,
+            "spacing_grid_mobile": 24,
+            "desktop_content_width": "default",
+            "padding_top": 40,
+            "padding_bottom": 40,
+            "padding_top_mobile": 20,
+            "padding_bottom_mobile": 20
+          },
+          "blocks": [
+            {
+              "type": "_split-media",
+              "static": true,
+              "id": "split-media",
+              "settings": {
+                "video_url": "",
+                "enable_structured_data_schema": false
+              }
+            },
+            {
+              "type": "_split-content",
+              "static": true,
+              "id": "split-content",
+              "settings": {
+                "desktop_content_position": "middle",
+                "desktop_content_alignment": "left",
+                "mobile_content_alignment": "left"
+              },
+              "blocks": [
+                {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "Some heading",
+                    "heading_size_desktop": 40,
+                    "heading_size_mobile": 40,
+                    "heading_tag": "h2"
+                  }
+                },
+                {
+                  "type": "_text",
+                  "settings": {
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "_row-split-layout",
+          "settings": {
+            "spacing_grid_desktop": 0,
+            "spacing_grid_mobile": 24,
+            "desktop_content_width": "default",
+            "padding_top": 40,
+            "padding_bottom": 80,
+            "padding_top_mobile": 20,
+            "padding_bottom_mobile": 40
+          },
+          "blocks": [
+            {
+              "type": "_split-media",
+              "static": true,
+              "id": "split-media",
+              "settings": {
+                "video_url": "",
+                "enable_structured_data_schema": false
+              }
+            },
+            {
+              "type": "_split-content",
+              "static": true,
+              "id": "split-content",
+              "settings": {
+                "desktop_content_position": "middle",
+                "desktop_content_alignment": "left",
+                "mobile_content_alignment": "left"
+              },
+              "blocks": [
+                {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "Some heading",
+                    "heading_size_desktop": 40,
+                    "heading_size_mobile": 40,
+                    "heading_tag": "h2"
+                  }
+                },
+                {
+                  "type": "_text",
+                  "settings": {
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "settings": {
+        "full_width": false,
+        "desktop_image_placement": "alternate-right",
+        "mobile_image_placement": "text_first",
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    }
+  ]
+}
+{% endschema %}

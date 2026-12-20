@@ -1,0 +1,246 @@
+{% comment %}
+  Renders product customization options.
+  Accepts:
+  - product: {Object} product object.
+  - section: {Object} section to which this snippet belongs.
+
+  Usage:
+  {% render 'product-customization-option', customization_options: customization_options, product: product, section: section %}
+{% endcomment %}
+<div class="product-form__customization-options form-group">
+  <div class="form__fields flex flex-column gap-small" id="Product-Customization-{{ section.id }}">
+    {%- for customization_option in customization_options -%}
+      {%- liquid
+        assign label = customization_option.settings.label | escape
+        assign required = customization_option.settings.required
+      -%}
+      {%- if label != blank -%}
+        <div class="form__field" {{ customization_option.shopify_attributes }}>
+          {%- assign type = customization_option.settings.type -%}
+          {%- case type -%}
+            {%- when 'checkbox' -%}
+              {%- liquid
+                assign unchecked_value = customization_option.settings.unchecked_value | escape
+                assign checked_value = customization_option.settings.checked_value | escape
+              -%}
+              <div class="field field-checkbox">
+                <label
+                  class="flex align-center break"
+                  for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                >
+                  <input type="hidden" name="properties[{{ label }}]" value="{{ unchecked_value | escape }}">
+                  <input
+                    id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                    type="checkbox"
+                    name="properties[{{ label }}]"
+                    value="{{ checked_value | escape }}"
+                    {% if required %}
+                      required
+                    {% endif %}
+                  >
+                  <svg class="icon icon-check" aria-hidden="true" focusable="false"><use href="#icon-check"></svg>
+                  <span class="text text-body" aria-hidden="true">{{ label }}</span>
+                  <span class="visually-hidden">{{ value | escape }}</span>
+                </label>
+              </div>
+            {%- when 'radio' -%}
+              <div class="field field-radio">
+                <legend class="form__legend">
+                  {{ label }}
+                  {%- if required -%}
+                    <span aria-hidden="true">*</span>
+                  {%- endif -%}
+                </legend>
+                {%- assign options = customization_option.settings.radio_options | newline_to_br | split: '<br />' -%}
+                {%- if options.size > 0 -%}
+                  <ul class="field__list field__list--verical flex flex-wrap list-unstyled" role="list">
+                    {%- for option in options -%}
+                      {%- assign value = option | strip | escape -%}
+                      <li role="listitem">
+                        <label
+                          class="flex align-center break"
+                          for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}-{{ forloop.index0 }}"
+                        >
+                          <input
+                            id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}-{{ forloop.index0 }}"
+                            type="radio"
+                            name="properties[{{ label }}]"
+                            value="{{ value }}"
+                            {% if required %}
+                              required
+                            {% endif %}
+                          >
+                          <svg class="icon icon-radio" aria-hidden="true" focusable="false"><use href="#icon-radio"></use></svg>
+                          <span class="text text-body" aria-hidden="true">{{ value }}</span>
+                          <span class="visually-hidden">{{ value | escape }}</span>
+                        </label>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </div>
+            {%- when 'text' -%}
+              <div class="field">
+                <label
+                  class="form__label block left"
+                  for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                >
+                  {{- label -}}
+                  {%- if required -%}
+                    <span aria-hidden="true">*</span>
+                  {%- endif -%}
+                </label>
+                <input
+                  type="text"
+                  id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                  name="properties[{{ label }}]"
+                  placeholder="{{ label }}"
+                  class="field__input left"
+                  {% if required %}
+                    aria-required="true"
+                    required
+                  {% endif %}
+                >
+              </div>
+            {%- when 'textarea' -%}
+              {%- assign max_length = customization_option.settings.max_length -%}
+              <div class="field">
+                <label
+                  class="form__label block left"
+                  for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                >
+                  {{ label }}
+                  {%- if required -%}
+                    <span aria-hidden="true">*</span>
+                  {%- endif -%}
+                </label>
+                <textarea-element class="textarea-element">
+                  <textarea
+                    type="text"
+                    rows="10"
+                    id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                    name="properties[{{ label }}]"
+                    placeholder="{{ label }}"
+                    class="text-area field__input left"
+                    maxlength="{{ max_length }}"
+                    {% if required %}
+                      aria-required="true"
+                      required
+                    {% endif %}
+                  ></textarea>
+                  <span class="text-body text-small">{{ 'general.form.max_length' | t: length: max_length }}</span>
+                </textarea-element>
+              </div>
+            {%- when 'number' -%}
+              <div class="field">
+                <label
+                  class="form__label block left"
+                  for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                >
+                  {{- label -}}
+                  {%- if required -%}
+                    <span aria-hidden="true">*</span>
+                  {%- endif -%}
+                </label>
+                <input
+                  type="number"
+                  id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                  name="properties[{{ label }}]"
+                  placeholder="{{ label }}"
+                  class="field__input left"
+                  {% if required %}
+                    aria-required="true"
+                    required
+                  {% endif %}
+                >
+              </div>
+            {%- when 'tel' -%}
+              <div class="field">
+                <label
+                  class="form__label block left"
+                  for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                >
+                  {{- label -}}
+                  {%- if required -%}
+                    <span aria-hidden="true">*</span>
+                  {%- endif -%}
+                </label>
+                <input
+                  type="tel"
+                  id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                  name="properties[{{ label }}]"
+                  placeholder="{{ label }}"
+                  class="field__input left"
+                  pattern="[0-9\-]*"
+                  {% if required %}
+                    aria-required="true"
+                    required
+                  {% endif %}
+                >
+              </div>
+            {%- when 'file' -%}
+              {%- liquid
+                assign file_type = customization_option.settings.file_type
+                if file_type == 'image'
+                  assign file_types = 'image/*'
+                else
+                  assign file_types = 'application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, text/plain, application/pdf'
+                endif
+              -%}
+              <div class="field field-file">
+                <label
+                  class="form__label block left"
+                  for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                >
+                  {{- label -}}
+                  {%- if required -%}
+                    <span aria-hidden="true">*</span>
+                  {%- endif -%}
+                </label>
+                <input
+                  type="file"
+                  id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                  name="properties[{{ label }}]"
+                  accept="{{ file_types }}"
+                  class="text-body"
+                  {% if required %}
+                    aria-required="true"
+                    required
+                  {% endif %}
+                >
+              </div>
+            {%- when 'select' -%}
+              {%- assign options = customization_option.settings.select_options | newline_to_br | split: '<br />' -%}
+              {%- if options.size > 0 -%}
+                <div class="field">
+                  <label
+                    class="form__label block left"
+                    for="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                  >
+                    {{- label -}}
+                    {%- if required -%}
+                      <span aria-hidden="true">*</span>
+                    {%- endif -%}
+                  </label>
+                  <select
+                    class="select__select select__select--small"
+                    id="ProductCustomizationOption-{{ label | handleize }}-{{ section.id }}-{{ customization_option.id }}"
+                    name="properties[{{ label }}]"
+                    {% if required %}
+                      required
+                    {% endif %}
+                  >
+                    <option value disabled selected>{{ label }}</option>
+                    {%- for option in options -%}
+                      {%- assign value = option | strip | escape -%}
+                      <option value="{{ value }}">{{ value }}</option>
+                    {%- endfor -%}
+                  </select>
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>

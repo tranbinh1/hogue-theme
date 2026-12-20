@@ -1,0 +1,371 @@
+{%- liquid
+  capture banner_media_1
+    content_for 'block', type: '_banner-media', id: 'banner-media-1', id_suffix: '-[instance]'
+  endcapture
+  capture banner_media_2
+    content_for 'block', type: '_banner-media', id: 'banner-media-2', id_suffix: '-[instance]'
+  endcapture
+  capture banner_media_3
+    content_for 'block', type: '_banner-media', id: 'banner-media-3', id_suffix: '-[instance]'
+  endcapture
+  capture banner_content
+    content_for 'block', type: '_banner-content', id: 'banner-content'
+  endcapture
+  assign banner_media_1 = banner_media_1 | strip
+  assign banner_media_2 = banner_media_2 | strip
+  assign banner_media_3 = banner_media_3 | strip
+  assign media_count = 0
+  unless banner_media_1 == blank
+    assign media_count = media_count | plus: 1
+  endunless
+  unless banner_media_2 == blank
+    assign media_count = media_count | plus: 1
+  endunless
+  unless banner_media_3 == blank
+    assign media_count = media_count | plus: 1
+  endunless
+  assign full_width = section.settings.full_width
+  assign slide_effect = section.settings.slide_effect
+  assign auto_rotate = section.settings.auto_rotate
+  assign change_slides_speed = section.settings.change_slides_speed
+  assign slide_dots = section.settings.slide_dots
+  assign slide_arrows = section.settings.slide_arrows
+  assign slider_id = section.id
+  assign enable_auto_rotate = auto_rotate
+  if media_count < 2
+    assign enable_auto_rotate = false
+  endif
+-%}
+{%- if media_count > 0 -%}
+  {{ 'section-images-banner.css' | asset_url | stylesheet_tag }}
+  <div
+    class="section__images-banner gradient spacing spacing-mobile"
+    style="
+      --padding-top: {{ section.settings.padding_top }}px;
+      --padding-bottom: {{ section.settings.padding_bottom }}px;
+      --padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    "
+  >
+    <div class="page-width{% if full_width %} page-width--full{% endif %}">
+      <div id="Banner-{{ section.id }}" class="banner overflow-hidden relative">
+        <div class="images-banner__media relative">
+          <div class="small-hide" id="{{ section.id }}-Desktop">
+            <div class="grid grid--gapless grid--{{ media_count }}-col grid--1-col-mobile grid--{{ media_count }}-col-tablet">
+              {%- unless banner_media_1 == blank -%}
+                <div class="grid__item">
+                  {{ banner_media_1 | replace: '[instance]', 'desktop-1' }}
+                </div>
+              {%- endunless -%}
+              {%- unless banner_media_2 == blank -%}
+                <div class="grid__item">
+                  {{ banner_media_2 | replace: '[instance]', 'desktop-2' }}
+                </div>
+              {%- endunless -%}
+              {%- unless banner_media_3 == blank -%}
+                <div class="grid__item">
+                  {{ banner_media_3 | replace: '[instance]', 'desktop-3' }}
+                </div>
+              {%- endunless -%}
+            </div>
+          </div>
+          <div class="medium-hide large-up-hide" id="{{ section.id }}-Mobile">
+            <theme-swiper
+              class="theme-swiper"
+              role="region"
+              aria-roledescription="{{ 'accessibility.carousel' | t }}"
+              aria-label="{{ 'accessibility.carousel_description' | t }}"
+              data-effect="{{ slide_effect }}"
+              data-swiper='
+              {
+                "observer": true,
+                "observeParents": false,
+                "observeSlideChildren": true,
+                "preloadImages": false,
+                "direction": "horizontal",
+                "loop": {{ enable_auto_rotate }},
+                "watchSlidesProgress": true,
+                "speed": 500,
+                "slidesPerView": 1,
+                "spaceBetween": 0,
+                {% if slide_effect == 'fade' %}
+                  "effect": "fade",
+                  "fadeEffect": {
+                    "crossFade": true
+                  },
+                {% endif %}
+                {% if enable_auto_rotate %}
+                  "autoplay": {
+                    "delay": {{ change_slides_speed | times: 1000 }},
+                    "disableOnInteraction": false,
+                    "pauseOnMouseEnter": true
+                  },
+                {% endif %}
+                "autoHeight": true
+              }'
+              {% if enable_auto_rotate %}
+                data-autoplay-delay="{{ change_slides_speed | times: 1000 }}"
+                style="--progress-duration: {{ change_slides_speed | times: 1000 }}ms;"
+              {% endif %}
+              id="Slider-{{ slider_id }}"
+              data-slider-id="{{ slider_id }}"
+              data-resolution="screen and (max-width: 749px)"
+            >
+              <div class="swiper col-1 col-1-tablet col-1-mobile" data-swiper-container>
+                <div class="swiper-wrapper" data-swiper-wrapper>
+                  {%- unless banner_media_1 == blank -%}
+                    <div class="swiper-slide" data-swiper-slide>
+                      {{ banner_media_1 | replace: '[instance]', 'mobile-1' }}
+                    </div>
+                  {%- endunless -%}
+                  {%- unless banner_media_2 == blank -%}
+                    <div class="swiper-slide" data-swiper-slide>
+                      {{ banner_media_2 | replace: '[instance]', 'mobile-2' }}
+                    </div>
+                  {%- endunless -%}
+                  {%- unless banner_media_3 == blank -%}
+                    <div class="swiper-slide" data-swiper-slide>
+                      {{ banner_media_3 | replace: '[instance]', 'mobile-3' }}
+                    </div>
+                  {%- endunless -%}
+                </div>
+              </div>
+              {%- if media_count > 1 -%}
+                {%- if slide_dots == 'show' -%}
+                  {%- assign pagination_class = 'medium-hide large-up-hide' -%}
+                {%- endif -%}
+                {% render 'slider-controls',
+                  slide_arrows: slide_arrows,
+                  navigation_class: 'medium-hide large-up-hide',
+                  slide_dots: slide_dots,
+                  pagination_class: pagination_class,
+                  slider_id: slider_id
+                %}
+              {%- endif -%}
+            </theme-swiper>
+          </div>
+        </div>
+        {{ banner_content }}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Images banner",
+  "tag": "section",
+  "class": "section section-images-banner",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup", "custom.menu"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make section full width",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Mobile carousel"
+    },
+    {
+      "type": "select",
+      "id": "slide_effect",
+      "options": [
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "slide",
+          "label": "Slide"
+        }
+      ],
+      "default": "fade",
+      "label": "Slide effect"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_rotate",
+      "label": "Auto-rotate slides",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "change_slides_speed",
+      "min": 3,
+      "max": 9,
+      "step": 1,
+      "unit": "s",
+      "label": "Change slides every",
+      "default": 5,
+      "visible_if": "{{ section.settings.auto_rotate == true }}"
+    },
+    {
+      "type": "select",
+      "id": "slide_dots",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        }
+      ],
+      "default": "show",
+      "label": "Dots"
+    },
+    {
+      "type": "select",
+      "id": "slide_arrows",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        }
+      ],
+      "default": "show",
+      "label": "Arrows"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "Images banner",
+      "category": "Media",
+      "blocks": [
+        {
+          "type": "_banner-media",
+          "static": true,
+          "id": "banner-media-1",
+          "settings": {
+            "image_height": "medium",
+            "image_min_height": 300,
+            "image_max_height": 800,
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": false,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          }
+        },
+        {
+          "type": "_banner-media",
+          "static": true,
+          "id": "banner-media-2",
+          "settings": {
+            "image_height": "medium",
+            "image_min_height": 300,
+            "image_max_height": 800,
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": false,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          }
+        },
+        {
+          "type": "_banner-media",
+          "static": true,
+          "id": "banner-media-3",
+          "settings": {
+            "image_height": "medium",
+            "image_min_height": 300,
+            "image_max_height": 800,
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": false,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          }
+        },
+        {
+          "type": "_banner-content",
+          "static": true,
+          "id": "banner-content",
+          "settings": {
+            "desktop_content_width": "default",
+            "desktop_content_position": "middle-center",
+            "mobile_content_position": "middle",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center"
+          },
+          "blocks": [
+            {
+              "type": "_heading"
+            },
+            {
+              "type": "_text"
+            },
+            {
+              "type": "_buttons"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,119 @@
+{%- liquid
+  assign open_collapsible_row_by_default = block.settings.open_collapsible_row_by_default
+  assign page = block.settings.page
+  assign content = block.settings.content
+  assign heading = block.settings.heading | default: page.title
+  assign collapsible_row_label = heading
+  if collapsible_row_label == blank
+    assign collapsible_row_label = 'accessibility.collapsible_row' | t
+  endif
+  assign collapsible_row_content = content
+  if page and page.content != blank
+    assign collapsible_row_content = page.content
+  endif
+  assign details_id = section.id | append: '-' | append: block.id
+  capture details_attributes
+    if open_collapsible_row_by_default
+      echo 'open'
+    endif
+  endcapture
+-%}
+<div
+  class="accordion"
+  {{ block.shopify_attributes }}
+>
+  {% render 'details',
+    details_label: collapsible_row_label,
+    details_content: collapsible_row_content,
+    details_id: details_id,
+    details_class: '',
+    details_attributes: details_attributes,
+    details_style: '',
+    enable_structured_data_schema: false
+  %}
+</div>
+{% schema %}
+{
+  "name": "Accordion",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "open_collapsible_row_by_default",
+      "default": false,
+      "label": "Open collapsible row by default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Collapsible row",
+      "info": "Include a heading that explains the content",
+      "label": "Heading"
+    },
+    {
+      "type": "paragraph",
+      "content": "Row content"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content"
+    },
+    {
+      "type": "page",
+      "id": "page",
+      "label": "Page",
+      "info": "Displays content from the selected page"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Accordion"
+    }
+  ]
+}
+{% endschema %}

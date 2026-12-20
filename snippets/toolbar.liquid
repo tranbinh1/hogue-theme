@@ -1,0 +1,8 @@
+<div class="facet-filters-toolbar gradient flex align-center justify-between gap-small{% if results.filters == empty %} hidden{% endif %}{% if filter_type != 'drawer' %} large-up-hide{% endif %} no-js-hidden">
+  {%- if filter_type == 'drawer' -%}
+    {%- if page_header != blank -%}
+      <div class="facet-filters-toolbar__item facet-filters-toolbar__item--left">{{ page_header }}</div>
+    {%- endif -%}
+  {%- endif -%}
+  <div class="facet-filters-toolbar__item facet-filters-toolbar__item--right">{{ filter_button }}</div>
+</div>

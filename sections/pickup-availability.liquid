@@ -1,0 +1,79 @@
+{% comment %}theme-check-disable UndefinedObject{% endcomment %}
+{%- assign pick_up_availabilities = product_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+{%- if pick_up_availabilities.size > 0 -%}
+  <pickup-availability-preview class="pickup-availability-preview flex align-center justify-between gap-small">
+    {%- assign closest_location = pick_up_availabilities.first -%}
+    <div class="pickup-availability-info flex-auto rte">
+      <p>
+        {%- if closest_location.available -%}
+          <span>{{ 'products.product.pickup_availability.pick_up_available_at_html' | t: location_name: closest_location.location.name, localtion_pick_up_time: closest_location.pick_up_time }}</span>
+        {%- else -%}
+          <span>{{ 'products.product.pickup_availability.pick_up_unavailable_at_html' | t: location_name: closest_location.location.name }}</span>
+        {%- endif -%}
+      </p>
+    </div>
+    {%- if closest_location.available or pick_up_availabilities.size > 1 -%}
+      <side-drawer-opener class="block shrink-none" data-side-drawer="#PickupAvailability-Drawer">
+        <button id="ShowPickupAvailabilityDrawer" type="button" class="pickup-availability-button button button--small" aria-haspopup="dialog">
+          <span>
+            {%- if pick_up_availabilities.size == 1 -%}
+              {{ 'products.product.pickup_availability.view_store_info' | t }}
+            {%- else -%}
+              {{ 'products.product.pickup_availability.check_other_stores' | t }}
+            {%- endif -%}
+          </span>
+        </button>
+      </side-drawer-opener>
+    {%- endif -%}
+  </pickup-availability-preview>
+  {%- if closest_location.available or pick_up_availabilities.size > 1 -%}
+    {%- liquid
+      assign drawer_heading = 'products.product.pickup_availability.title' | t
+      if pick_up_availabilities.size == 1
+        assign drawer_label = 'products.product.pickup_availability.view_store_info' | t
+      else
+        assign drawer_label = 'products.product.pickup_availability.check_other_stores' | t
+      endif
+    -%}
+    <side-drawer class="pickup-availability-drawer drawer drawer--right" id="PickupAvailability-Drawer">
+      <div class="drawer__container">
+        <div id="Drawer-Overlay-PickupAvailability" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+        <div class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient" role="dialog" aria-modal="true" aria-label="{{ drawer_label }}" tabindex="-1">
+          {%- render 'drawer-header',
+            drawer_heading: drawer_heading,
+            drawer_parent: 'side-drawer'
+          -%}
+          <div class="drawer__wrapper h-full scroll-visible scrollbar-none flex-full">
+            <div class="pickup-availability-product">
+              <h3 class="pickup-availability-title text-body text-large">{{ product_variant.product.title | escape }}</h3>
+              {%- unless product_variant.product.has_only_default_variant -%}
+                <p class="pickup-availability-variant text-body text-xsmall color-light">{{ 'products.product.pickup_availability.option' | t }}: {{ product_variant.product.selected_or_first_available_variant.title }}</p>
+              {%- endunless -%}
+            </div>
+            <ul class="pickup-availability-list flex flex-column gap-medium scroll-visible list-unstyled" role="list" data-store-availability-drawer-content>
+              {%- for availability in pick_up_availabilities -%}
+                <li class="pickup-availability-list__item flex flex-column">
+                  <h4 class="text-body text-thickness-bold">{{ availability.location.name | escape }}</h4>
+                  <div class="pickup-availability-info flex-auto">
+                    <div class="content rte">
+                      {%- if availability.available -%}
+                        <p class="flex align-start text-body text-small">{{ 'products.product.pickup_availability.pick_up_available' | t }}, {{ availability.pick_up_time | downcase }}</p>
+                      {%- endif -%}
+                      {%- assign address = availability.location.address -%}
+                      <address class="rte text-body text-small">
+                        {{ address | format_address }}
+                        {%- if address.phone.size > 0 -%}
+                          <p>{{ address.phone }}</p>
+                        {%- endif -%}
+                      </address>
+                    </div>
+                  </div>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </side-drawer>
+  {%- endif -%}
+{%- endif -%}

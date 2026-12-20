@@ -1,0 +1,49 @@
+<div class="metafields-list">
+  {%- for line in metafields -%}
+    {%- liquid
+      assign metafield_parts = line | strip | split: '.'
+      assign metafield_namespace = metafield_parts | first
+      assign metafield_key = metafield_parts | last
+      assign metafield_name = metafield_key | replace: '_', ' ' | capitalize
+      if metafield_namespace contains ':'
+        assign parts = metafield_namespace | split: ':'
+        assign metafield_namespace = parts | last
+        assign metafield_name = parts | first
+      endif
+      assign metafield = target.metafields[metafield_namespace][metafield_key]
+      if metafield.value == blank and fallback_target != blank
+        assign metafield = fallback_target.metafields[metafield_namespace][metafield_key]
+      endif
+    -%}
+    {%- if metafield.value != blank -%}
+      <div class="metafields-list__item flex">
+        {%- if metafield.type contains "rich_text_field" -%}
+          <div class="name shrink-none overflow-hidden">
+            <strong>{{ metafield_name }}:</strong>
+          </div>
+          <div class="value">{{ metafield | metafield_tag }}</div>
+        {%- elsif metafield.list? -%}
+          <div class="name shrink-none overflow-hidden">
+            <strong>{{ metafield_name }}:</strong>
+          </div>
+          <div class="value">
+            {%- liquid
+              for value in metafield.value
+                echo value
+                unless forloop.last
+                  echo ', '
+                endunless
+              endfor
+            -%}
+          </div>
+        {%- else -%}
+          <div class="name">
+            <strong>{{ metafield_name }}:</strong>
+          </div>
+          <div class="value">{{ metafield.value }}</div>
+        {%- endif -%}
+      </div>
+      {%- assign index = index | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+</div>

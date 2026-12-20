@@ -1,0 +1,232 @@
+{% comment %}
+  Renders an article card for a given blog with settings to either show the image or not.
+  Accepts:
+  - blog: {Object} Blog object
+  - article: {Object} Article object
+  - media_aspect_ratio: {String} The setting changes the aspect ratio of the article image, if shown
+  - show_date: {String} The setting either show the article date or not. If it's not included it will not show the image by default
+  - show_author: {String} The setting either show the article author or not. If it's not included it will not show the author by default
+  - show_excerpt: {String} The setting either show the article excerpt or not. If it's not included it will not show the excerpt by default
+  - section_id: {String} The ID of the section that contains this card.
+  - placeholder_image: {String} Placeholder image when article is empty (optional)
+  - lazy_load: {Boolean} Image should be lazy loaded. Default: true (optional)
+  Usage:
+  {% render 'article-card' blog: blog, article: article %}
+{% endcomment %}
+{%- liquid
+  assign hide_media = hide_media | default: false
+  unless hide_media == true
+    assign content_alignment = content_alignment | default: settings.blog_card_content_alignment
+    assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+    assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+    assign has_video = false
+    assign element_tag = 'div'
+    assign image = card_article.image
+    assign video = card_article.metafields.custom.video.value
+    assign video_url = card_article.metafields.custom.video_url.value
+    if video != blank or video_url != blank
+      assign has_video = true
+      assign element_tag = 'video-media'
+      assign video_url_type = video_url.type
+      assign video_url_id = video_url.id
+      if video_url contains 'youtube'
+        assign video_url_type = 'youtube'
+        assign video_url_id = video_url | split: 'v=' | last | split: '&' | first
+      elsif video_url contains 'youtu.be'
+        assign video_url_type = 'youtube'
+        assign video_url_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+      elsif video_url contains 'vimeo'
+        assign video_url_type = 'vimeo'
+        assign video_url_id = video_url | split: '/' | last | split: '?' | first
+      endif
+      assign video_id = video.id | default: video_url_id
+      assign video_alt = 'video.load_video' | t: description: video.alt | escape
+      assign image = video.preview_image | default: card_article.image
+    endif
+    assign ratio = 1
+    if image and media_aspect_ratio == 'adapt'
+      assign ratio = image.aspect_ratio
+    endif
+    if ratio == 0 or ratio == null
+      assign ratio = 1
+    endif
+  endunless
+  assign loading = loading | default: 'lazy'
+-%}
+<div class="card-wrapper relative">
+  {% comment %} <article aria-labelledby="Article-{{ article.id }}"> {% endcomment %}
+  <div class="card card-article border-box">
+    <div class="card__inner relative">
+      {%- unless hide_media == true -%}
+        <div class="card__media">
+          <image-animation
+            class="card__media-wrapper media-wrapper media-wrapper--style"
+            data-image-animate="{{ image_loading_effect }}"
+          >
+            <{{ element_tag }}
+              class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+              {% if media_aspect_ratio == 'adapt' %}
+                style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+              {% endif %}
+              {% if has_video %}
+                data-media-id="{{ video_id }}"
+                autoplay
+                {% unless video %}
+                  host="{{ video_url_type }}"
+                {% endunless %}
+              {% endif %}
+            >
+              {%- if has_video -%}
+                <button class="media__poster" type="button" aria-label="{{ video_alt }}" id="Deferred-Poster-{{ video_id }}">
+              {%- endif -%}
+              {%- if image -%}
+                {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+                {% render 'image',
+                  image: image,
+                  class: 'motion-reduce',
+                  loading: loading,
+                  fetch_priority: fetch_priority,
+                  sizes: sizes,
+                  widths: '165, 360, 533, 720, 1420, 1000, 1500',
+                  default_width: 533
+                %}
+                {% comment %}theme-check-enable ImgLazyLoading{% endcomment %}
+              {%- else -%}
+                {%- assign placeholder_image = settings.article_placeholder_image -%}
+                {%- render 'placeholder-image',
+                  placeholder_image: placeholder_image,
+                  placeholder_default: placeholder,
+                  placeholder_alt: card_article.title,
+                  class: 'motion-reduce',
+                  loading: loading,
+                  fetch_priority: fetch_priority,
+                  sizes: sizes,
+                  widths: '165, 360, 533, 720, 1420, 1000, 1500',
+                  default_width: 533
+                -%}
+              {%- endif -%}
+              {%- if has_video -%}
+                </button>
+                <template>
+                  {% render 'video',
+                    video: video,
+                    video_url: video_url,
+                    video_url_type: video_url_type,
+                    video_id: video_id,
+                    video_alt: video_alt,
+                    enable_video_looping: true,
+                    enable_video_autoplay: true
+                  %}
+                </template>
+                {% render 'video-volumn-button',
+                  video_id: video_id,
+                  is_muted: true
+                %}
+                {% render 'video-toggle-button',
+                  video_id: video_id,
+                  is_play: true
+                %}
+              {%- endif -%}
+            </{{ element_tag }}>
+          </image-animation>
+          {%- unless has_video -%}
+            <a
+              class="card__media-link"
+              {% if card_article and card_article != empty %}
+                href="{{ card_article.url }}"
+              {% else %}
+                role="link"
+                aria-disabled="true"
+              {% endif %}
+            >
+              <span class="visually-hidden">{{ card_article.title | escape }}</span>
+            </a>
+          {%- endunless -%}
+        </div>
+      {%- endunless -%}
+      <div class="card__content card__content--{{ content_alignment }} {{ content_alignment }} gradient">
+        <div class="card__information">
+          {%- if show_tag or show_author or show_date -%}
+            <div class="card__info inline-flex text-body text-thickness-semibold">
+              {%- if show_tag and card_article and card_article != empty -%}
+                {%- if card_article.tags.size > 0 -%}
+                  {%- liquid
+                    assign card_article_url = card_article.url | split: '/'
+                    assign first_tag = card_article.tags | first
+                  -%}
+                  <a
+                      href="/blogs/{{ card_article_url[2] }}/tagged/{{ first_tag | handle }}"
+                      class="text-thickness-bold text-uppercase no-underline color-current"
+                    >
+                      <span>{{ first_tag }}</span>
+                    </a>
+                {%- endif -%}
+              {%- endif -%}
+              {%- if show_date -%}
+                <span>
+                  {%- if card_article and card_article != empty -%}
+                    {%- assign published_at = card_article.published_at | date: '%m/%d/%Y' -%}
+                    {{ published_at }}
+                  {%- else -%}
+                    {{ 'onboarding.article_date' | t }}
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+              {%- if show_author -%}
+                <span>
+                  {%- if card_article and card_article != empty -%}
+                    {{ card_article.author }}
+                  {%- else -%}
+                    {{ 'onboarding.article_author' | t }}
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          <h3 class="card__heading">
+            {%- if card_article and card_article != empty -%}
+              <a href="{{ card_article.url }}" class="link link--text">
+                <span>{{ card_article.title | escape }}</span>
+              </a>
+            {%- else -%}
+              <a role="link" aria-disabled="true" class="link link--text">
+                <span>{{ 'onboarding.article_title' | t }}</span>
+              </a>
+            {%- endif -%}
+          </h3>
+          {%- if show_excerpt -%}
+            <div class="card__summary text-ellipsis text-body text-thickness-medium">
+              {%- if card_article.excerpt.size > 0 -%}
+                {{ card_article.excerpt | strip_html | truncatewords: 30 }}
+              {%- elsif card_article.content.size > 0 -%}
+                {{ card_article.content | strip_html | truncatewords: 30 }}
+              {%- else -%}
+                {{ 'onboarding.article_excerpt' | t }}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          {%- if card_article and card_article != empty -%}
+            {%- if show_button -%}
+              <div class="card__buttons">
+                <div class="card__button">
+                  <a
+                    href="{{ card_article.url }}"
+                    class="{% if button_type == 'link' %}link link--icon link--hover link--text text-body uppercase{% else %}button button--{{ button_style }} button--{{ button_size }} button--{{ button_shape }}{% if button_outlined %} button--transparent{% endif %}{% endif %}"
+                  >
+                    <span>{{- 'blogs.article.read_more' | t -}}</span>
+                    {%- if button_type == 'link' -%}
+                      <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-link-caret"></svg>
+                    {%- endif -%}
+                    <span class="visually-hidden">
+                      {{- 'blogs.article.read_more_title' | t: title: card_article.title -}}
+                    </span>
+                  </a>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

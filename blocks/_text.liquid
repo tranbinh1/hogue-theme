@@ -1,0 +1,244 @@
+{%- if block.settings.text != blank -%}
+  {%- liquid
+    assign text = block.settings.text
+    assign text_font = block.settings.text_font
+    assign text_size_desktop = block.settings.text_size_desktop
+    assign text_size_mobile = block.settings.text_size_mobile
+    assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+    assign text_thickness = block.settings.text_thickness
+    assign enable_read_more_button = block.settings.enable_read_more_button
+    if enable_read_more_button
+      assign max_lines_desktop = block.settings.max_lines_desktop
+      assign max_lines_mobile = block.settings.max_lines_mobile
+    endif
+    assign enable_custom_colors = block.settings.enable_custom_colors
+    if enable_custom_colors
+      assign text_color = block.settings.text_color
+    endif
+    assign padding_top = block.settings.padding_top
+    assign padding_bottom = block.settings.padding_bottom
+    assign padding_top_mobile = block.settings.padding_top_mobile
+    assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+  -%}
+  <div
+    class="text__block element-spacing"
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    "
+    {{ block.shopify_attributes }}
+  >
+    {%- capture text_style -%}
+      style="
+        --text-size-desktop: {{ text_size_desktop }}px;
+        --text-size-tablet: {{ text_size_tablet }}px;
+        --text-size-mobile: {{ text_size_mobile }}px;
+        {% if enable_custom_colors %}
+          --text-color: rgb({{ text_color.rgba }});
+        {% endif %}
+      "
+    {%- endcapture -%}
+    {%- assign text_thickness = ' text-thickness-' | append: text_thickness -%}
+    {%- if enable_read_more_button -%}
+      {%- capture content -%}
+        {%- assign text_class = 'more-less-layout__content overflow-hidden text-size text-font-' | append: text_font | append: text_thickness -%}
+        {% render 'text', text: text, text_class: text_class, text_style: text_style %}
+      {%- endcapture -%}
+      {% render 'more-less-layout', content: content, max_lines_desktop: max_lines_desktop, max_lines_mobile: max_lines_mobile %}
+    {%- else -%}
+      {%- assign text_class = 'text-size text-font-' | append: text_font | append: text_thickness -%}
+      {% render 'text', text: text, text_class: text_class, text_style: text_style %}
+    {%- endif -%}
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "default": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+      "label": "Text"
+    },
+    {
+      "type": "select",
+      "id": "text_font",
+      "options": [
+        {
+          "value": "heading",
+          "label": "Heading font"
+        },
+        {
+          "value": "body",
+          "label": "Body font"
+        }
+      ],
+      "default": "body",
+      "label": "Font"
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "default": 16,
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "default": 12,
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "text_thickness",
+      "options": [
+        {
+          "value": "thin",
+          "label": "Thin"
+        },
+        {
+          "value": "extra-light",
+          "label": "Extra light"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "regular",
+          "label": "Regular"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "semibold",
+          "label": "Semibold"
+        },
+        {
+          "value": "bold",
+          "label": "Bold"
+        },
+        {
+          "value": "extrabold",
+          "label": "Extra bold"
+        },
+        {
+          "value": "black",
+          "label": "Black"
+        }
+      ],
+      "default": "medium",
+      "label": "Text weight",
+      "info": "The thickness available depend on the font that is currently set"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_read_more_button",
+      "label": "Enable 'Read more' button",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_lines_desktop",
+      "default": 5,
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "label": "Maximum lines on desktop",
+      "visible_if": "{{ block.settings.enable_read_more_button == true }}"
+    },
+    {
+      "type": "range",
+      "id": "max_lines_mobile",
+      "default": 5,
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "label": "Maximum lines on mobile",
+      "visible_if": "{{ block.settings.enable_read_more_button == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text"
+    }
+  ]
+}
+{% endschema %}

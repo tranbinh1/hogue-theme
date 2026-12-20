@@ -1,0 +1,24 @@
+{%- liquid
+  assign background_image_desktop = target.settings.background_image
+  assign background_image_mobile = target.settings.background_image_mobile | default: background_image_desktop
+  assign background_size = target.settings.background_size
+  assign background_position = target.settings.background_position
+  assign background_attachment = target.settings.background_attachment
+  assign background_repeat = target.settings.background_repeat
+  assign background_opacity = target.settings.background_opacity | default: 100
+  assign background_mix_blend_mode = target.settings.background_mix_blend_mode | default: 'normal'
+  
+-%}
+<lazyload-background
+  class="lazyload-background absolute inset-0 pointer-events-none"
+  aria-hidden="true"
+  data-nosnippet
+  data-lazy-bg-desktop-url="url({{ background_image_desktop | image_url: width: 2000 }})"
+  data-lazy-bg-mobile-url="url({{ background_image_mobile | image_url: width: 900 }})"
+  data-lazy-bg-size="{{ background_size }}"
+  data-lazy-bg-position="{{ background_position }}"
+  data-lazy-bg-attachment="{{ background_attachment }}"
+  data-lazy-bg-repeat="{{ background_repeat }}"
+  data-lazy-bg-opacity="{{ background_opacity | divided_by: 100.0 }}"
+  data-lazy-bg-mix-blend-mode="{{ background_mix_blend_mode }}"
+></lazyload-background>

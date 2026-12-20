@@ -1,0 +1,12 @@
+<button
+  class="media__sound-button appearance-none cursor-pointer no-js-hidden{% if is_muted %} is-muted{% else %} is-unmuted{% endif %}"
+  id="Deferred-Volumn-{{ video_id }}"
+  aria-label="{{ 'video.muted_unmuted' | t }}"
+>
+  <span class="media__icon-muted">
+    <svg class="icon icon-muted" aria-hidden="true" focusable="false"><use href="#icon-muted"></svg>
+  </span>
+  <span class="media__icon-unmuted">
+    <svg class="icon icon-unmuted" aria-hidden="true" focusable="false"><use href="#icon-unmuted"></svg>
+  </span>
+</button>

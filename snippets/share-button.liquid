@@ -1,0 +1,55 @@
+<share-links class="share-links flex flex-wrap align-center justify-between gap-small"
+  data-id="{{ share_id }}"
+  data-copied-text="{{ 'general.social.copied' | t }}"
+>
+  {%- if share_label != blank -%}
+    <div class="share-label rte">
+      <p>{{ share_label | escape }}</p>
+    </div>
+  {%- endif -%}
+  {%- liquid
+    assign social_item_class = ''
+    assign social_style = social_style | default: 'circle'
+    if social_style == 'circle'
+      assign social_item_class = 'rounded-circle'
+    endif
+  -%}
+  <ul class="list-unstyled list-social list-social--{{ social_style }} inline-flex flex-wrap align-center gap-small" role="list">
+    <li class="list-social__item {{ social_item_class }} relative overflow-hidden" role="listitem">
+      <button class="link list-social__link flex items-center border-box focus-inset" name="link" data-url="https://www.facebook.com/sharer.php?u={{ share_url }}">
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon icon-facebook" aria-hidden="true" focusable="false"><use href="#icon-facebook"></svg>
+        </span>
+        <span class="visually-hidden">{{ 'general.social.alt_text.share_on_facebook' | t }}</span>
+      </button>
+    </li>
+    <li class="list-social__item {{ social_item_class }} relative overflow-hidden" role="listitem">
+      <button class="link list-social__link flex items-center border-box focus-inset" name="link" data-url="https://twitter.com/share?url={{ share_url }}">
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon icon-twitter" aria-hidden="true" focusable="false"><use href="#icon-twitter"></svg>
+        </span>
+        <span class="visually-hidden">{{ 'general.social.alt_text.share_on_twitter' | t }}</span>
+      </button>
+    </li>
+    <li class="list-social__item {{ social_item_class }} relative overflow-hidden" role="listitem">
+      <button class="link list-social__link flex items-center border-box focus-inset" name="link" data-url="https://pinterest.com/pin/create/bookmarklet/?media=files/Rectangle224.jpg&url={{ share_url }}">
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon icon-pinterest" aria-hidden="true" focusable="false"><use href="#icon-pinterest"></svg>
+        </span>
+        <span class="visually-hidden">{{ 'general.social.alt_text.share_on_pinterest' | t }}</span>
+      </button>
+    </li>
+    <li class="list-social__item {{ social_item_class }} relative overflow-hidden" role="listitem">
+      <button class="link list-social__link flex items-center border-box focus-inset" name="copy" data-url="{{ share_url }}">
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon icon-copy-link" aria-hidden="true" focusable="false"><use href="#icon-copy-link"></svg>
+        </span>
+        <span class="visually-hidden">{{ 'general.social.alt_text.copy_link' | t }}</span>
+      </button>
+    </li>
+  </ul>
+</share-links>
+{%- liquid
+  assign files = 'share.js' | split: ','
+  render 'theme-loader', files: files
+-%}

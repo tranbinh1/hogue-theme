@@ -1,0 +1,12 @@
+.section__main-maintaince {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.section__main-maintaince .text__block {
+  display: inline-block;
+  max-width: 51.1rem;
+}

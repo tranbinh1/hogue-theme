@@ -1,0 +1,142 @@
+.section__lookbook-details .page-width--full .media-wrapper--style{
+  --media-border-width: 0px;
+  --media-radius: 0px;
+}
+
+.section__lookbook-details .toggles {
+  top: 1.6rem;
+  left: 1.6rem;
+}
+
+.section__lookbook-details .toggles details {
+  border-radius: 0.8rem;
+  padding: 1.6rem;
+  color: rgba(var(--color-white), 1);
+}
+
+.section__lookbook-details .toggles details[open],
+.section__lookbook-details .toggles details:hover {
+  background: rgba(var(--color-black), 0.32);
+}
+
+.section__lookbook-details .toggles .accordion__summary {
+  padding-bottom: 0;
+}
+
+.section__lookbook-details .toggles details[open] .accordion__summary {
+  padding-bottom: 1.6rem;
+}
+
+.section__lookbook-details .toggles .accordion__summary > div {
+  --icon-size: 1.6rem;
+  padding-left: calc(0.4rem + var(--icon-size));
+  padding-right: 0;
+}
+
+.section__lookbook-details .toggles .accordion__summary .accordion__title {
+  color: currentColor;
+  font-size: 1.8rem;
+}
+
+.section__lookbook-details .toggles .accordion__summary .accordion__icon {
+  --horizontal-size: 0.6rem;
+  --vertical-size: 0.1rem;
+  left: 0;
+  right: auto;
+  border-radius: 100%;
+  border: 0.2rem solid currentColor;
+}
+
+.section__lookbook-details .toggles details[open] > .accordion__summary .accordion__icon:before {
+  transform: translate3D(-50%, -50%, 0) rotate(180deg);
+}
+
+.section__lookbook-details .toggles details[open] > .accordion__summary .accordion__icon:after {
+  transform: translate3D(-50%, -50%, 0) rotate(90deg);
+}
+
+.section__lookbook-details .toggles .accordion__content {
+  border-top: none;
+  padding: 0;
+  padding-left: 2rem;
+}
+
+.section__lookbook-details .toggles .accordion__content button {
+  outline: none;
+  padding: 0;
+  margin: 0;
+  color: currentColor;
+  font-family: var(--font-body-family);
+  font-size: 1.4rem;
+  padding-bottom: .8rem;
+}
+
+.section__lookbook-details .toggles .accordion__content .side-drawer-opener:last-child button{
+  padding-bottom: 0;
+}
+
+.drawer__lookbook-details .drawer__wrapper {
+  padding-top: 0
+}
+
+.drawer__lookbook-details .content__description {
+  margin: 1.6rem 0;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__lookbook-details .toggles details{
+    background: rgba(var(--color-black), 0.32);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__lookbook-details .toggles .accordion__summary .accordion__title {
+    font-size: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__lookbook-details .toggles {
+    top: clamp(2.4rem, 3.5vw, 5.6rem);
+    left: clamp(2.4rem, 3.5vw, 5.6rem);
+  }
+
+  .section__lookbook-details .toggles details {
+    padding: 2rem;
+    border-radius: 1.2rem;
+  }
+
+  .section__lookbook-details .toggles details[open] .accordion__summary {
+    padding-bottom: 3rem;
+  }
+
+  .section__lookbook-details .toggles .accordion__summary > div {
+    --icon-size: 3.2rem;
+    padding-left: calc(0.8rem + var(--icon-size));
+  }
+
+  .section__lookbook-details .toggles .accordion__summary .accordion__title {
+    font-size: 4rem;
+  }
+
+  .section__lookbook-details .toggles .accordion__content{
+    padding-left: 4rem;
+    padding-bottom: 1rem;
+  }
+
+  .section__lookbook-details .toggles .accordion__content button {
+    font-size: 2.4rem;
+    line-height: var(--line-height-tight, 1.2);
+    padding-bottom: 1.6rem;
+  }
+
+  .section__lookbook-details .toggles .accordion__summary .accordion__icon {
+    --horizontal-size: 1.1rem;
+    --vertical-size: .2rem;
+  }
+
+  .drawer__lookbook-details .content__description {
+    font-size: 1.8rem;
+    margin: 4rem 0;
+  }
+}

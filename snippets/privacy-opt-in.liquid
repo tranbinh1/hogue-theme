@@ -1,0 +1,55 @@
+{%- comment -%}
+  SO-72689: Shopify's data sharing opt-out widget only works one way.
+  When this browser is opted out, swap its "Opt out" button for an "Opt in" button
+  that sets sale_of_data consent back to true (Customer Privacy API).
+  Account-level (email) opt-out cannot be reversed from the storefront.
+{%- endcomment -%}
+<script>
+  (function () {
+    var label = {{ 'page.privacy_opt_in' | t | json }};
+
+    function whenWidgetReady(callback) {
+      var button = document.getElementById('pc--opt-out-button');
+      if (button) return callback(button);
+      var observer = new MutationObserver(function () {
+        var button = document.getElementById('pc--opt-out-button');
+        if (!button) return;
+        observer.disconnect();
+        callback(button);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    // A browser sending Global Privacy Control stays opted out, so opting back in has no effect.
+    if (navigator.globalPrivacyControl === true) return;
+    if (!window.Shopify || !window.Shopify.loadFeatures) return;
+    window.Shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], function (error) {
+      var privacy = window.Shopify.customerPrivacy;
+      if (error || !privacy || privacy.saleOfDataAllowed()) return;
+
+      whenWidgetReady(function (optOutButton) {
+        var accountField = optOutButton.form && optOutButton.form.querySelector('.pc--show-email-field');
+        var optInButton = document.createElement('button');
+        optInButton.type = 'button';
+        optInButton.id = 'pc--opt-in-button';
+        optInButton.className = optOutButton.className;
+        optInButton.textContent = label;
+        optInButton.addEventListener('click', function () {
+          optInButton.disabled = true;
+          privacy.setTrackingConsent({ sale_of_data: true }, function (consentError) {
+            if (consentError) {
+              optInButton.disabled = false;
+              return;
+            }
+            // Drop ?success=… so Shopify's "You have successfully opted out" message is not shown again.
+            window.location.replace(window.location.pathname);
+          });
+        });
+
+        optOutButton.style.display = 'none';
+        if (accountField) accountField.style.display = 'none';
+        optOutButton.insertAdjacentElement('afterend', optInButton);
+      });
+    });
+  })();
+</script>

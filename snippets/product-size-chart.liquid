@@ -1,0 +1,23 @@
+<div class="product-sizechart inline-block">
+  {%- assign modal_heading = 'products.product.size_chart.heading' | t -%}
+  <modal-opener class="product-sizechart__opener block" data-modal="#PopupModal-Sizechart-{{ section_id }}">
+    <button class="link link--text link--hover text-body text-small uppercase no-js-hidden" type="button" aria-haspopup="dialog">
+      <span>{{ 'products.product.size_chart.button' | t }}</span>
+    </button>
+  </modal-opener>
+  <modal-dialog id="PopupModal-Sizechart-{{ section_id }}" class="modal modal--sizechart border-box">
+    <div id="Modal-Overlay-Sizechart-{{ section_id }}" class="modal__overlay fixed inset-0 cursor-pointer"></div>
+    <div class="modal__inner modal__inner--auto-height flex flex-column relative overflow-hidden gradient w-full h-full" role="dialog" aria-label="{{ 'products.product.size_chart.heading' | t }}" aria-modal="true" tabindex="-1">
+      {%- render 'modal-header',
+        modal_heading: modal_heading,
+        modal_parent: 'modal-dialog',
+        alignment: 'center'
+      -%}
+      <div class="modal__content h-full scroll-visible scrollbar-none flex-full">
+        <template class="template-popup">
+          <div class="modal__content-info rte">{{ size_chart_content }}</div>
+        </template>
+      </div>
+    </div>
+  </modal-dialog>
+</div>

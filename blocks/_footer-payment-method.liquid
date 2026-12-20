@@ -1,0 +1,199 @@
+{%- liquid
+  assign enable_follow_on_shop = block.settings.enable_follow_on_shop
+  assign use_default_payment_icons = block.settings.use_default_payment_icons
+  if use_default_payment_icons
+    assign has_payment_methods = true
+    if shop.enabled_payment_types.size == 0
+      assign has_payment_methods = false
+    endif
+  else
+    assign has_payment_methods = false
+    if block.settings.show_american_express or block.settings.show_apple_pay or block.settings.show_diners_club or block.settings.show_discover or block.settings.show_mastercard or block.settings.show_shop_pay or block.settings.show_visa
+      assign has_payment_methods = true
+    endif
+  endif
+-%}
+{%- if has_payment_methods -%}
+  <div class="footer__column footer__column--payment w-full basis-auto" {{ block.shopify_attributes }}>
+    <div class="footer__payment flex align-center justify-center gap-small">
+      <span class="footer__payment-label small-hide">{{ 'footer.payment' | t }}</span>
+      <ul
+        class="list-payment inline-flex flex-wrap align-center justify-center justify-center-small gap-0-4rem list-unstyled"
+        role="list"
+      >
+        {%- if use_default_payment_icons -%}
+          {%- for type in shop.enabled_payment_types -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              {{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}
+              <span class="visually-hidden">{{ type | replace: '_', ' ' }}</span>
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          {%- if block.settings.show_american_express -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon--full-color" aria-hidden="true" focusable="false">
+                  <use href="#icon-american-express"></use>
+                </svg>
+              </span>
+              <span class="visually-hidden">American Express</span>
+            </li>
+          {%- endif -%}
+          {%- if block.settings.show_apple_pay -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon--full-color" aria-hidden="true" focusable="false">
+                  <use href="#icon-apple-pay"></use>
+                </svg>
+              </span>
+              <span class="visually-hidden">Apple Pay</span>
+            </li>
+          {%- endif -%}
+          {%- if block.settings.show_diners_club -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon--full-color" aria-hidden="true" focusable="false">
+                  <use href="#icon-diners-club"></use>
+                </svg>
+              </span>
+              <span class="visually-hidden">Diners Club</span>
+            </li>
+          {%- endif -%}
+          {%- if block.settings.show_discover -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon--full-color" aria-hidden="true" focusable="false">
+                  <use href="#icon-discover"></use>
+                </svg>
+              </span>
+              <span class="visually-hidden">Discover</span>
+            </li>
+          {%- endif -%}
+          {%- if block.settings.show_mastercard -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon--full-color" aria-hidden="true" focusable="false">
+                  <use href="#icon-mastercard"></use>
+                </svg>
+              </span>
+              <span class="visually-hidden">Mastercard</span>
+            </li>
+          {%- endif -%}
+          {%- if block.settings.show_shop_pay -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon--full-color" aria-hidden="true" focusable="false">
+                  <use href="#icon-shop-pay"></use>
+                </svg>
+              </span>
+              <span class="visually-hidden">Shop Pay</span>
+            </li>
+          {%- endif -%}
+          {%- if block.settings.show_visa -%}
+            <li class="list-payment__item flex align-center" role="listitem">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon--full-color" aria-hidden="true" focusable="false">
+                  <use href="#icon-visa"></use>
+                </svg>
+              </span>
+              <span class="visually-hidden">Visa</span>
+            </li>
+          {%- endif -%}
+        {%- endif -%}
+        {%- if shop.features.follow_on_shop? and enable_follow_on_shop -%}
+          <li
+            class="list-payment__item list-payment__item--follow-on-shop flex align-center small-hide medium-hide"
+            role="listitem"
+          >
+            <template-component>
+              <template class="template">
+                <div>{{ shop | login_button: action: 'follow' }}</div>
+              </template>
+            </template-component>
+          </li>
+        {%- endif -%}
+      </ul>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Payment methods",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "use_default_payment_icons",
+      "label": "Use enabled payment methods",
+      "info": "Displays payment methods enabled for the store instead of the custom selection below.",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_american_express",
+      "label": "Show American Express",
+      "default": true,
+      "visible_if": "{{ block.settings.use_default_payment_icons == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_apple_pay",
+      "label": "Show Apple Pay",
+      "default": true,
+      "visible_if": "{{ block.settings.use_default_payment_icons == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_diners_club",
+      "label": "Show Diners Club",
+      "default": true,
+      "visible_if": "{{ block.settings.use_default_payment_icons == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discover",
+      "label": "Show Discover",
+      "default": true,
+      "visible_if": "{{ block.settings.use_default_payment_icons == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mastercard",
+      "label": "Show Mastercard",
+      "default": true,
+      "visible_if": "{{ block.settings.use_default_payment_icons == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shop_pay",
+      "label": "Show Shop Pay",
+      "default": true,
+      "visible_if": "{{ block.settings.use_default_payment_icons == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_visa",
+      "label": "Show Visa",
+      "default": true,
+      "visible_if": "{{ block.settings.use_default_payment_icons == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Follow on Shop",
+      "info": "To allow customers to follow your store on the Shop app from your storefront, Shop Pay must be enabled. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/follow-on-shop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_follow_on_shop",
+      "default": false,
+      "label": "Enable Follow on Shop"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Payment methods"
+    }
+  ]
+}
+{% endschema %}

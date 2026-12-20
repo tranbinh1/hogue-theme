@@ -1,0 +1,19 @@
+<div class="footer__column footer__column--copyright w-full basis-auto" {{ block.shopify_attributes }}>
+  <div class="copyright__content text-body text-thickness-semibold rte">
+    <small>&copy; {{ 'now' | date: '%Y' }}, {{ 'Hogue, Inc' | link_to: routes.root_url -}}. All Rights Reserved.</small>
+    {% comment %} <small>{{ powered_by_link }}</small> {% endcomment %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Copyright",
+  "tag": null,
+  "settings": [
+  ],
+  "presets": [
+    {
+      "name": "Copyright"
+    }
+  ]
+}
+{% endschema %}

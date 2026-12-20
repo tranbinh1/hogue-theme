@@ -1,0 +1,93 @@
+{%- liquid
+  assign components = article.metafields.custom.hotspot_component.value
+  assign container = '<div data-hotspot-container="[index]">'
+-%}
+{%- for component in components -%}
+  {%- liquid
+    assign drawer_id = section.id | append: '-' | append: forloop.index0
+    assign hotspot_opening = container | replace: '[index]', forloop.index
+    assign current_products = ''
+    assign current_indexes = ''
+  -%}
+  {%- capture banner -%}
+    {%- liquid
+      assign image = component.image.value
+      assign ratio = image.aspect_ratio | default: 1
+    -%}
+    <image-animation
+      class="media-wrapper media-wrapper--style"
+      data-image-animate="{{ image_loading_effect }}"
+    >
+      <div
+        class="media media--transparent media--adapt"
+        style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+      >
+        {%- if image != blank -%}
+          {% render 'image',
+            image: image,
+            class: 'motion-reduce',
+            loading: loading,
+            sizes: '100vw',
+            widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840',
+            default_width: 3840,
+            fetch_priority: fetch_priority
+          %}
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </image-animation>
+  {%- endcapture -%}
+  {%- capture points -%}
+    {%- for point in component.hotspot_item.value -%}
+      {%- liquid
+        assign card_product = point.product.value
+        if card_product == nil
+          continue
+        endif
+        assign horizontal = point.horizontal_position
+        assign vertical = point.vertical_position
+        assign horizontal_mobile = point.mobile_horizontal_position
+        assign vertical_mobile = point.mobile_vertical_position
+        assign hotspot_id = section.id | append: '-' | append: card_product.id | append: '-' | append: forloop.parentloop.index
+        unless current_products contains card_product.handle
+          render 'hotspot-opener', product: card_product, horizontal: horizontal, vertical: vertical, horizontal_mobile: horizontal_mobile, vertical_mobile: vertical_mobile, index: forloop.index0, hotspot_id: hotspot_id, hotspot_attributes: '', drawer_id: drawer_id
+          assign current_products = current_products | append: card_product.handle | append: ','
+          assign current_indexes = current_indexes | append: forloop.index | append: ','
+        endunless
+      -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- capture drawer -%}
+    {%- liquid
+      assign current_products = current_products | split: ','
+      if current_products.size > 0
+        assign current_indexes = current_indexes | split: ','
+        render 'hotspot-component-drawer', current_products: current_products, current_indexes: current_indexes, image_loading_effect: 'none', image_hover_effect: 'none', drawer_id: drawer_id
+      endif
+    -%}
+  {%- endcapture -%}
+  {%- capture hotspot_component -%}
+    <hotspot-component class="hotspot-component hotspot-component--style relative block">
+      {{ banner }}
+      {{ points }}
+      {{ drawer }}
+    </hotspot-component>
+  {%- endcapture -%}
+  {%- liquid
+    if article_content contains hotspot_opening
+      assign placeholder_content = article_content | split: hotspot_opening | last | split: '</div>' | first
+      capture hotspot_container
+        echo hotspot_opening
+        echo placeholder_content
+        echo '</div>'
+      endcapture
+      assign article_content = article_content | replace: hotspot_container, hotspot_component
+    endif
+  -%}
+{%- endfor -%}
+{{ article_content }}
+{%- liquid
+  assign files = 'hotspot-component.js' | split: ','
+  render 'theme-loader', files: files
+-%}

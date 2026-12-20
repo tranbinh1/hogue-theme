@@ -1,0 +1,7 @@
+{%- liquid
+  assign image_name = image | split: '/' | last | split: '.' | first
+  assign image_alt = image.alt | default: image_name
+  assign image_width = image_width | default: image.width
+  assign image_height = image_height | default: image.height
+-%}
+{{ image | image_url: width: default_width | image_tag: loading: loading, width: image_width, height: image_height, sizes: sizes, widths: widths, alt: image_alt, class: class, fetchpriority: fetch_priority }}

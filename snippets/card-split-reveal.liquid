@@ -1,0 +1,133 @@
+{% comment %}
+  Renders a split reveal card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-split-reveal', card_split_reveal: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign image = card_split_reveal.image
+  assign image_overlay_opacity = card_split_reveal.image_overlay_opacity
+  assign enable_custom_colors = card_split_reveal.enable_custom_colors
+  if enable_custom_colors
+    assign image_overlay_color = card_split_reveal.overlay_color
+    assign image_overlay_gradient = card_split_reveal.overlay_gradient
+  endif
+  assign widths = widths | default: '275, 550, 710, 1420'
+  assign default_width = default_width | default: 1500
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+-%}
+<div class="card-wrapper relative">
+  <div class="card card-split-reveal border-box">
+    <div class="card__inner relative">
+      <div class="card__media">
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+          {%- if image_overlay_opacity != 0 -%}
+            style="
+              --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+              {% if enable_custom_colors %}
+              --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+              --overlay-color: rgb({{ image_overlay_color.rgba }});
+              {% endif %}
+            "
+          {%- endif -%}
+        >
+          <div class="media media--transparent media--height media--{{ image_hover_effect }}">
+            {%- if image != blank -%}
+              {% render 'image',
+                image: image,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: widths,
+                default_width: default_width
+              %}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              <span class="visually-hidden">{{ card_split_reveal.heading | default: shop.name | escape }}</span>
+            {%- endif -%}
+          </div>
+        </image-animation>
+      </div>
+      {%- if card_split_reveal.caption != blank or card_split_reveal.heading != blank or card_split_reveal.description != blank or card_split_reveal.button_label != blank -%}
+        {%- liquid
+          assign desktop_content_alignment = card_split_reveal.desktop_content_alignment
+          assign mobile_content_alignment = card_split_reveal.mobile_content_alignment
+        -%}
+        <div class="card__content card__content--center {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">
+          <div class="card__information">
+            {%- if card_split_reveal.caption != blank -%}
+              <p class="card__caption">
+                {% render 'caption', caption: card_split_reveal.caption, caption_tag: 'span' %}
+              </p>
+            {%- endif -%}
+            {%- if card_split_reveal.heading != blank -%}
+              {%- liquid
+                assign heading_size_desktop = card_split_reveal.heading_size_desktop
+                assign heading_size_mobile = card_split_reveal.heading_size_mobile
+                assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+                if enable_custom_colors
+                  assign heading_color = card_split_reveal.heading_color
+                endif
+              -%}
+              <h3 class="card__heading color-white"
+                style="
+                  --card-heading-font-size-desktop: {{ heading_size_desktop }}px;
+                  --card-heading-font-size-tablet: {{ heading_size_tablet }}px;
+                  --card-heading-font-size-mobile: {{ heading_size_mobile }}px;
+                  {% if enable_custom_colors %}
+                  --text-color: rgb({{ heading_color.rgba }});
+                  {% endif %}
+                "
+              >{{ card_split_reveal.heading | escape }}</h3>
+            {%- endif -%}
+            {%- if card_split_reveal.description != blank -%}
+              {%- liquid
+                assign text_size_desktop = card_split_reveal.text_size_desktop
+                assign text_size_mobile = card_split_reveal.text_size_mobile
+                assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+                if enable_custom_colors
+                  assign text_color = card_split_reveal.text_color
+                endif
+              -%}
+              <div class="card__text inline-{{ desktop_content_alignment }} inline-{{ mobile_content_alignment }}-small">
+                {%- capture text_style -%}
+                  style="
+                    --text-size-desktop: {{ text_size_desktop }}px;
+                    --text-size-tablet: {{ text_size_tablet }}px;
+                    --text-size-mobile: {{ text_size_mobile }}px;
+                    {% if enable_custom_colors %}
+                    --text-color: rgb({{ text_color.rgba }});
+                    {% endif %}
+                  "
+                {%- endcapture -%}
+                {% render 'text', text: card_split_reveal.description, text_class: 'text-size', text_style: text_style %}
+              </div>
+            {%- endif -%}
+            {%- if card_split_reveal.button_label != blank -%}
+              <div class="card__buttons pointer-events-all">
+                <div class="card__button">
+                  {% render 'button',
+                    button_label: card_split_reveal.button_label,
+                    button_link: card_split_reveal.button_link,
+                    button_type: card_split_reveal.button_type,
+                    button_style: card_split_reveal.button_style,
+                    button_size: card_split_reveal.button_size,
+                    button_shape: card_split_reveal.button_shape,
+                    button_outlined: card_split_reveal.button_outlined,
+                    button_class: ''
+                  %}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,275 @@
+{% comment %}
+  Renders product buy-buttons.
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+  - product_form_id: {String} product form id.
+  - section_id: {String} id of section to which this snippet belongs.
+
+  Usage:
+  {% render 'buy-buttons', block: block, product: product, product_form_id: product_form_id, section_id: section_id %}
+{% endcomment %}
+{%- if product != blank -%}
+  {%- liquid
+    assign current_variant = variant | default: product.selected_or_first_available_variant
+    if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+      unless variant_resolved == true and variant != blank
+        capture hunting_nested_variant_id
+          render 'hunting-variant-id', product: product, variant: current_variant
+        endcapture
+        assign hunting_nested_variant_id = hunting_nested_variant_id | strip | plus: 0
+        assign current_variant = product.variants | where: 'id', hunting_nested_variant_id | first
+      endunless
+    endif
+    # Duplicate SKU: sell the master variant so both listings share one inventory.
+    assign selected_variant = current_variant
+    if current_variant.metafields.custom.link_product.value != blank
+      assign current_variant = current_variant.metafields.custom.link_product.value
+    endif
+    assign gift_card_recipient_feature_active = false
+    if block.settings.show_gift_card_recipient and product.gift_card?
+      assign gift_card_recipient_feature_active = true
+    endif
+    assign show_dynamic_checkout = false
+    if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false
+      assign show_dynamic_checkout = true
+    endif
+    assign is_discontinued = current_variant.metafields.custom.discontinued.value
+    assign discontinued_out_of_stock = false
+    if is_discontinued == true and current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity <= 0
+      assign discontinued_out_of_stock = true
+      assign show_dynamic_checkout = false
+    endif
+    assign show_quantity_selector = block.settings.show_quantity_selector
+    assign show_pickup_availability = block.settings.show_pickup_availability
+    assign add_to_cart_text = 'products.product.add_to_cart' | t
+    assign show_subtotal = block.settings.show_subtotal
+    if show_subtotal
+      assign subtotal = current_variant.price
+      if settings.enable_sitewide_discount and settings.sitewide_discount_percent > 0
+        assign subtotal_discount_amount = subtotal | times: settings.sitewide_discount_percent | divided_by: 100.0 | floor
+        assign subtotal = subtotal | minus: subtotal_discount_amount
+      endif
+      assign subtotal_format = subtotal | money
+      assign add_to_cart_text = 'products.product.add_to_cart_with_subtotal' | t: subtotal: subtotal_format
+    endif
+    # Coming soon: variant metafield custom.coming_soon (read from the selected variant, not the linked master).
+    assign is_coming_soon = selected_variant.metafields.custom.coming_soon.value
+    # The dynamic checkout template is always rendered (it is only mounted once, on page load, so it must exist
+    # for in-stock variants selected later); CSS hides it while the selected variant is coming soon.
+    if is_coming_soon == true
+      assign add_to_cart_text = 'products.product.coming_soon' | t
+    elsif current_variant.available == false or quantity_rule_soldout or discontinued_out_of_stock
+      assign add_to_cart_text = 'products.product.sold_out' | t
+    endif
+  -%}
+  <product-form class="product-form block" data-hide-alert="{{ gift_card_recipient_feature_active }}" data-section="{{ section_id }}">
+    {%- if show_quantity_selector -%}
+      {% comment %} TODO: enable theme-check once `item_count_for_variant` is accepted as valid filter {% endcomment %}
+      {% # theme-check-disable %}
+      {%- assign cart_qty = cart | item_count_for_variant: current_variant.id -%}
+      {% # theme-check-enable %}
+      {%- liquid
+        assign quantity_rules = false
+        if current_variant.quantity_rule.increment > 1 or current_variant.quantity_rule.min > 1 or current_variant.quantity_rule.max != null
+          assign quantity_rules = true
+        endif
+        assign message_id = 'Quantity-Message-' | append: section_id
+        capture message_attribute
+          if quantity_rules == false
+            echo 'hidden'
+          endif
+        endcapture
+      -%}
+      {%- capture message_content %}
+        {% comment %} {%- if cart_qty > 0 -%}
+          {{- 'products.product.quantity.in_cart_html' | t: quantity: cart_qty -}}
+        {%- endif -%} {% endcomment %}
+        {%- if current_variant.quantity_rule.increment > 1 or current_variant.quantity_rule.min > 1 or current_variant.quantity_rule.max != null -%}
+          <span>
+            {%- if current_variant.quantity_rule.increment > 1 -%}
+              <span>{{- 'products.product.quantity.multiples_of' | t: quantity: current_variant.quantity_rule.increment -}}</span>
+            {%- endif -%}
+            {%- if current_variant.quantity_rule.min > 1 -%}
+              <span>{{- 'products.product.quantity.minimum_of' | t: quantity: current_variant.quantity_rule.min -}}</span>
+            {%- endif -%}
+            {%- if current_variant.quantity_rule.max != null -%}
+              <span>{{- 'products.product.quantity.maximum_of' | t: quantity: current_variant.quantity_rule.max -}}</span>
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- render 'message', message_id: message_id, message_content: message_content, message_type: 'info', message_attribute: message_attribute -%}
+      {%- if product.quantity_price_breaks_configured? -%}
+        {%- assign message_id = 'Price-Per-Item-' | append: section_id -%}
+        {%- capture message_content %}
+          {%- if current_variant.quantity_price_breaks.size > 0 -%}
+            {%- if  current_variant.compare_at_price -%}
+              <dl class="price-per-item--current">
+                <dt class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</dt>
+                <dd>
+                  <s class="variant-item__old-price">
+                    {{  current_variant.compare_at_price | money_with_currency }}
+                  </s>
+                </dd>
+              </dl>
+            {%- endif -%}
+            {%- if current_qty_for_volume_pricing < volume_pricing_array.last.minimum_quantity -%}
+              {%- assign variant_price = current_variant.price | money_with_currency -%}
+              <span class="price-per-item--current">{{- 'products.product.volume_pricing.price_at_each' | t: price: variant_price -}}</span>
+            {%- else -%}
+              {%- for price_break in volume_pricing_array -%}
+                {%- if current_qty_for_volume_pricing >= price_break.minimum_quantity -%}
+                  {%- assign price_break_price = price_break.price | money_with_currency -%}
+                  <span class="price-per-item--current">
+                    {{- 'products.product.volume_pricing.price_at_each' | t: price: price_break_price -}}
+                  </span>
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- else -%}
+            {%- assign variant_price = current_variant.price | money_with_currency -%}
+            {%- if current_variant.compare_at_price -%}
+              <dl class="price-per-item--current">
+                <dt class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</dt>
+                <dd>
+                  <s class="variant-item__old-price">{{ current_variant.compare_at_price | money_with_currency }}</s>
+                </dd>
+                <dt class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</dt>
+                <dd>
+                  <span class="price-per-item--current">
+                    {{- 'products.product.volume_pricing.price_at_each' | t: price: variant_price -}}
+                  </span>
+                </dd>
+              </dl>
+            {%- else -%}
+              <span class="price-per-item--current">
+                {{- 'products.product.volume_pricing.price_at_each' | t: price: variant_price -}}
+              </span>
+            {%- endif -%}
+          {%- endif -%}
+        {% endcapture -%}
+        {%- render 'message', message_id: message_id, message_content: message_content, message_type: 'info', message_attribute: '' -%}
+        {%- assign message_id = 'Volume-' | append: section_id -%}
+        {%- capture message_attribute %}
+          {% if current_variant.quantity_price_breaks.size == 0 %}
+            hidden
+          {% endif %}
+        {%- endcapture -%}
+        {%- capture message_content %}
+          {%- if current_variant.quantity_price_breaks.size > 0 -%}
+            <ul class="list-unstyled">
+              <li>
+                <span>{{ current_variant.quantity_rule.min }}+</span>
+                {%- assign price = current_variant.price | money_with_currency -%}
+                <span data-text="{{ 'products.product.volume_pricing.price_at_each' | t: price: variant_price }}">{{- 'products.product.volume_pricing.each' | t: money: price -}}</span>
+              </li>
+              {%- for price_break in current_variant.quantity_price_breaks -%}
+                {%- assign price_break_price = price_break.price | money_with_currency -%}
+                <li>
+                  <span>{{- price_break.minimum_quantity -}}<span aria-hidden="true">+</span></span>
+                  <span data-text="{{ 'products.product.volume_pricing.price_at_each' | t: price: price_break_price }}">{{- 'products.product.volume_pricing.each' | t: money: price_break_price -}}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- render 'message', message_id: message_id, message_content: message_content, message_type: 'info', message_attribute: message_attribute -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- form 'product', product, id: product_form_id, class: 'form', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+      <input type="hidden" name="id" value="{{ current_variant.id }}" disabled class="product-variant-id">
+      {%- render 'linked-variant-fields', variant: selected_variant, product: product -%}
+      {%- if gift_card_recipient_feature_active -%}
+        {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+      {%- endif -%}
+      <div class="product-form__buttons flex flex-wrap align-end">
+        {%- liquid
+          assign check_against_inventory = true
+          if current_variant.inventory_management != 'shopify' or current_variant.inventory_policy == 'continue'
+            assign check_against_inventory = false
+          endif
+          if current_variant.quantity_rule.min > current_variant.inventory_quantity and check_against_inventory
+            assign quantity_rule_soldout = true
+          endif
+        -%}
+        {%- if show_quantity_selector -%}
+          {% # theme-check-disable %}
+          {%- assign cart_qty = cart | item_count_for_variant: current_variant.id -%}
+          {% # theme-check-enable %}
+          {%- liquid
+            assign input_name = 'quantity'
+            assign input_id = 'Quantity-' | append: section_id
+          -%}
+          {%- capture input_attributes -%}
+            {% # theme-check-disable -%}
+            min="{{ current_variant.quantity_rule.min }}"
+            data-min="{{ current_variant.quantity_rule.min }}"
+            {% if current_variant.quantity_rule.max != null %}
+              data-max="{{ current_variant.quantity_rule.max }}"
+              max="{{ current_variant.quantity_rule.max }}"
+            {% endif %}
+            data-cart-quantity="{{ cart_qty }}"
+            {% # theme-check-enable %}
+            step="{{ current_variant.quantity_rule.increment }}"
+            value="{{ current_variant.quantity_rule.min }}"
+            form="{{ product_form_id }}"
+          {%- endcapture -%}
+          <div id="Quantity-Form-{{ section_id }}" class="product-form__input product-form__quantity">
+            {% render 'quantity-selector',
+              product: product,
+              input_name: input_name,
+              input_id: input_id,
+              input_attributes: input_attributes,
+              classes: ''
+            %}
+          </div>
+        {%- endif -%}
+        <button
+          id="ProductSubmitButton-{{ section_id }}"
+          type="submit"
+          name="add"
+          class="product-form__submit button button--medium button--full-width"
+          {% if is_coming_soon == true or current_variant.available == false or quantity_rule_soldout or discontinued_out_of_stock %}
+            disabled
+          {% endif %}
+          {% if is_coming_soon == true %}
+            data-coming-soon="true"
+          {% endif %}
+          {% if show_subtotal %}
+            data-price="{{ current_variant.price }}"
+            data-subtotal="{{ subtotal }}"
+            data-subtotal-format="{{ subtotal_format }}"
+          {% endif %}
+          {%- if buy_button_attributes != blank -%}
+            style="{{ buy_button_attributes }}"
+          {%- endif -%}
+        >
+          <span>{{ add_to_cart_text }}</span>
+        </button>
+        {%- if show_dynamic_checkout -%}
+          <template data-dynamic-checkout>
+            {{ form | payment_button }}
+          </template>
+        {%- endif -%}
+      </div>
+    {%- endform -%}
+  </product-form>
+  {%- if show_pickup_availability -%}
+    {% render 'pickup-availability', product: product %}
+  {%- endif -%}
+{%- else -%}
+  {%- assign add_to_cart_text = 'products.product.sold_out' | t -%}
+  <div class="product-form">
+    <div class="product-form__buttons">
+      <button type="submit" name="add" class="product-form__submit button button--medium button--full-width" disabled
+        {%- if buy_button_attributes != blank -%}
+          style="{{ buy_button_attributes }}"
+        {%- endif -%}
+      >
+        <span>{{ add_to_cart_text }}</span>
+      </button>
+    </div>
+  </div>
+{%- endif -%}

@@ -1,0 +1,57 @@
+<script>
+  const ON_CHANGE_DEBOUNCE_TIMER = 300;
+  const ON_VISIBLE_DEBOUNCE_TIMER = 3000;
+  const PUB_SUB_EVENTS = {
+    cartError: 'cart-error',
+    cartRender: 'cart-render',
+    cartUpdate: 'cart-update',
+    quantityUpdate: 'quantity-update',
+    quantityChange: 'quantity-change',
+    optionValueSelectionChange: 'option-value-selection-change',
+    variantChange: 'variant-change'
+  };
+  window.shopName = '{{ shop.name }}';
+  window.shopUrl = '{{ request.origin }}';
+  window.shopMoney = {
+    money_format: '{{ shop.money_format }}',
+    iso_code: '{{ cart.currency.iso_code }}'
+  };
+  window.sitewideDiscount = {
+    enabled: {{ settings.enable_sitewide_discount }},
+    percent: {{ settings.sitewide_discount_percent }}
+  };
+  window.getSitewideDiscountPrice = function(price) {
+    if (!window.sitewideDiscount.enabled || !window.sitewideDiscount.percent) return price;
+    var discountAmount = Math.floor(price * window.sitewideDiscount.percent / 100);
+    return price - discountAmount;
+  };
+  window.routes = {
+    root_url: '{{ routes.root_url }}',
+    cart_add_url: '{{ routes.cart_add_url }}',
+    cart_change_url: '{{ routes.cart_change_url }}',
+    cart_update_url: '{{ routes.cart_update_url }}',
+    cart_url: '{{ routes.cart_url }}',
+    predictive_search_url: '{{ routes.predictive_search_url }}'
+  };
+  window.cartCurrentItems = [{{ cart.items | map: 'id' | join: ',' }}];
+  window.cartStrings = {
+    error: `{{ 'cart.cart_error' | t }}`,
+    success: `{{ 'cart.item_added' | t }}`
+  };
+  window.variantStrings = {
+    addToCart: `{{ 'products.product.add_to_cart' | t }}`,
+    addingToCart: `{{ 'products.product.adding_to_cart' | t }}`,
+    addToCartWithSubtotal: `{{ 'products.product.add_to_cart_with_subtotal' | t: subtotal: '[subtotal]' }}`,
+    addedToCart: `{{ 'products.product.added_to_cart' | t }}`,
+    soldOut: `{{ 'products.product.sold_out' | t }}`,
+    comingSoon: `{{ 'products.product.coming_soon' | t }}`,
+    unavailable: `{{ 'products.product.unavailable' | t }}`,
+    unavailable_with_option: `{{ 'products.product.value_unavailable' | t: option_value: '[value]' }}`,
+  };
+  var ThemeDefer = [];
+  var ThemeSupportsPassive = false;
+  var ThemeIsTouch = ('ontouchstart' in window) || (navigator.MaxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
+  var ThemeSupportGA4 = {{ settings.custom_event_enabled }};
+  document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+  document.documentElement.classList.add(ThemeIsTouch ? 'touch' : 'no-touch');
+</script>

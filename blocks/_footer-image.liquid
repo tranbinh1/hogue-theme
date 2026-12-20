@@ -1,0 +1,73 @@
+{%- liquid
+  assign image = block.settings.image
+  assign image_width = block.settings.image_width
+  assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+  assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+  if disable_image_loading_effect
+    assign image_loading_effect = 'none'
+  else
+    assign image_loading_effect = settings.image_loading_effect
+  endif
+  if disable_image_hover_effect
+    assign image_hover_effect = 'none'
+  else
+    assign image_hover_effect = settings.image_hover_effect
+  endif
+-%}
+{%- capture sizes -%}
+  (min-width: 750px) {{ image_width }}px, calc(100vw - 3rem)
+{%- endcapture -%}
+<div class="footer-block footer-block--image w-full" {{ block.shopify_attributes }}>
+  <div class="footer-block__details-content">
+    <div class="footer-block__image-wrapper">
+      <image-animation class="media-wrapper media-wrapper--style" data-image-animate="{{ image_loading_effect }}">
+        <div
+          class="media media--fit media media--transparent media--{{ image_hover_effect }}"
+          style="--media-max-width: min(100%, {{ image_width }}px);"
+        >
+          {%- if image != blank -%}
+            {% render 'image',
+              image: image,
+              class: 'motion-reduce',
+              loading: 'lazy',
+              default_width: 750,
+              sizes: sizes
+            %}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            <span class="visually-hidden">{{ shop.name | escape }}</span>
+          {%- endif -%}
+        </div>
+      </image-animation>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Image",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Upload an image"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "min": 50,
+      "max": 550,
+      "step": 5,
+      "unit": "px",
+      "label": "Image width",
+      "default": 100,
+      "visible_if": "{{ block.settings.image != blank }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image"
+    }
+  ]
+}
+{% endschema %}

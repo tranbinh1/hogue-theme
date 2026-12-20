@@ -1,0 +1,48 @@
+{%- liquid
+  assign has_social_icons = false
+  assign socials = 'Facebook|Instagram|YouTube|Twitter|Pinterest|TikTok|Tumblr|Snapchat|Vimeo|LinkedIn|Spotify|WhatsApp|Threads|KakaoTalk|LINE|Discord|Twitch|Weibo|WeChat|Shopify Inbox' | split: '|'
+  for social_link in socials
+    assign name = social_link | handleize
+    if shop.brand.metafields.social_links[name].value != blank
+      assign has_social_icons = true
+      break
+    endif
+  endfor
+-%}
+{%- if has_social_icons -%}
+  {%- assign social_style = block.settings.social_style -%}
+  <div class="footer-block footer-block--social-icon w-full" {{ block.shopify_attributes }}>
+    <div class="footer-block__details-content">
+      {%- render 'social-icons', class: 'footer-block__list-social', social_style: social_style -%}
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Social media icons",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "social_style",
+      "options": [
+        {
+          "value": "square",
+          "label": "Square"
+        },
+        {
+          "value": "circle",
+          "label": "Circle"
+        }
+      ],
+      "default": "circle",
+      "label": "Social icons style"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Social media icons"
+    }
+  ]
+}
+{% endschema %}

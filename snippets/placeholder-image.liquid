@@ -1,0 +1,17 @@
+{%- if placeholder_image -%}
+  {% render 'image',
+    image: placeholder_image,
+    class: class,
+    loading: loading,
+    fetch_priority: fetch_priority,
+    sizes: sizes,
+    widths: widths,
+    image_width: image_width,
+    image_height: image_height,
+    default_width: default_width
+  %}
+{%- else -%}
+  {%- assign placeholder_default = placeholder_default | default: 'image' -%}
+  {{ placeholder_default | placeholder_svg_tag: 'placeholder-svg' }}
+  <span class="visually-hidden">{{ placeholder_alt | default: shop.name | escape }}</span>
+{%- endif -%}

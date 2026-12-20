@@ -1,0 +1,85 @@
+{%- comment -%}
+  Computes the SO-72780 item #3 cart spec label/value for one product variant.
+  Used by cart-spec-property.liquid (hidden input on the product form).
+
+  Accepts:
+  - product: {Object} product object.
+  - variant: {Object} the variant to compute the value for.
+
+  Usage:
+  {% capture spec_pair %}{% render 'cart-spec-value', product: product, variant: variant %}{% endcapture %}
+  {% assign spec_pair = spec_pair | strip %}
+  Output: "Label:::Value" when the product has a spec label, blank otherwise.
+  ':::' is used as separator since it won't appear in a label or spec value.
+
+  Collection detection: product.metafields.custom.collection (falls back to
+  product.collections), same pattern as product-variant-picker.liquid.
+  - gear-accessories -> Fits if product.title is a Pocket Clip Kit, else Size.
+  - knives -> label picked from product.title (SIG SAUER -> Model,
+    Tomahawk -> Attachment, Pocket Clip -> Fits, Scalpel -> Blade).
+  Model's value comes from variant.metafields.custom.model (title is only
+  used to pick the label, not the value).
+{%- endcomment -%}
+{%- if product != blank and variant != blank -%}
+  {%- liquid
+    assign is_knives_collection = false
+    assign is_accessories_collection = false
+    assign collection_metafield_values = product.metafields.custom.collection.value
+    if collection_metafield_values != blank
+      for collection_tag in collection_metafield_values
+        assign collection_tag_handle = collection_tag | handle
+        if collection_tag_handle == 'knives'
+          assign is_knives_collection = true
+        elsif collection_tag_handle == 'gear-accessories'
+          assign is_accessories_collection = true
+        endif
+      endfor
+    else
+      for product_collection in product.collections
+        if product_collection.handle == 'knives'
+          assign is_knives_collection = true
+        elsif product_collection.handle == 'gear-accessories'
+          assign is_accessories_collection = true
+        endif
+      endfor
+    endif
+
+    assign product_title_downcase = product.title | downcase
+    assign spec_label = ''
+    assign spec_field = ''
+    if is_accessories_collection
+      if product_title_downcase contains 'pocket clip'
+        assign spec_label = 'Fits'
+        assign spec_field = 'fits'
+      elsif product_title_downcase contains 'tomahawk'
+        assign spec_label = 'Attachment'
+        assign spec_field = 'attachment'
+      else
+        assign spec_label = 'Size'
+        assign spec_field = 'size'
+      endif
+    elsif is_knives_collection
+      if product_title_downcase contains 'sig sauer'
+        assign spec_label = 'Model'
+        assign spec_field = 'model'
+      elsif product_title_downcase contains 'tomahawk'
+        assign spec_label = 'Attachment'
+        assign spec_field = 'attachment'
+      elsif product_title_downcase contains 'pocket clip'
+        assign spec_label = 'Fits'
+        assign spec_field = 'fits'
+      elsif product_title_downcase contains 'scalpel'
+        assign spec_label = 'Blade'
+        assign spec_field = 'blade'
+      endif
+    endif
+
+    assign spec_value = ''
+    if spec_field != blank
+      assign spec_value = variant.metafields.custom[spec_field].value
+    endif
+  -%}
+  {%- if spec_label != blank -%}
+    {{- spec_label -}}:::{{- spec_value -}}
+  {%- endif -%}
+{%- endif -%}

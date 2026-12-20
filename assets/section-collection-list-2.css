@@ -1,0 +1,74 @@
+.section__collection-list-2 .card-collection .card__content{
+  padding: 1.6rem 0 0 0;
+}
+
+.section__collection-list-2 .card-collection .card__heading {
+  --collection-card-title-font-family: var(--font-body-family);
+  --collection-card-title-font-size-mobile: 1.8rem;
+  --collection-card-title-font-size-tablet: 2rem;
+  --collection-card-title-font-size-desktop: 2.4rem;
+  --collection-card-title-font-weight: 600;
+  --collection-card-title-line-height: 1.2;
+  --collection-card-title-text-transform: none;
+}
+
+.section__collection-list-2 .card-collection .card__heading .svg-wrapper {
+  --svg-size: 1.6rem;
+  margin-left: 0.8rem;
+  flex-shrink: 0;
+}
+
+.section__collection-list-2 .swiper-navigation{
+  --swiper-navigation-sides-offset: 0.8rem;
+}
+
+@media screen and (min-width: 750px) {
+  .section__collection-list-2 .card-collection .card__content{
+    padding: 2rem 0 0 0;
+  }
+
+  .section__collection-list-2 .swiper-navigation{
+    --swiper-navigation-sides-offset: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__collection-list-2 .card-collection .card__content{
+    padding: 2.4rem 0 0 0;
+  }
+
+  /* .section__collection-list-2 .card-collection .card__heading > a > span{
+    transition: all var(--duration-default) cubic-bezier(0, 0, .17, .61);
+  }  */
+
+  .section__collection-list-2 .card-collection .card__heading .svg-wrapper {
+    --svg-size: 2.4rem;
+    margin-left: 1.6rem;
+  }
+
+  .section__collection-list-2 .card-collection .card__heading > a > span {
+    display: flex;
+    align-items: center;
+  }
+
+  .section__collection-list-2 .card-collection .card__heading-spacer {
+    flex: 0 1 0%;
+    min-width: 0;
+    transition: flex-grow var(--duration-long) ease-in-out;
+  }
+
+  .section__collection-list-2 .card-collection:hover .card__heading-spacer,
+  .section__collection-list-2 .card-collection:focus-within .card__heading-spacer {
+    flex-grow: 1;
+  }
+
+  .section__collection-list-2 .swiper-navigation{
+    --swiper-navigation-sides-offset: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__collection-list-2 .swiper-navigation{
+    --swiper-navigation-sides-offset: 3rem;
+  }
+}

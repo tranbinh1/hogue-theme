@@ -1,0 +1,142 @@
+{%- liquid
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+  assign desktop_content_alignment = block.settings.desktop_content_alignment
+  assign mobile_content_alignment = block.settings.mobile_content_alignment
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = block.settings.background
+    assign background_gradient = block.settings.background_gradient | default: background_color
+    assign text_color = block.settings.text_color
+  endif
+-%}
+<div class="footer__content-middle spacing spacing-mobile{% if enable_custom_colors %} gradient{% endif %}" {{ block.shopify_attributes }}
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }}; 
+    {% endif %}
+  "
+>
+  <div class="page-width">
+    <div class="footer__blocks-wrapper flex flex-wrap justify-between {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">
+      {%- content_for "block", type: "_footer-social-icon", id: "footer-social-icon" -%}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Footer middle group",
+  "tag": null,
+  "blocks": [
+  ],
+  "settings": [
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "left",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "default": false,
+      "label": "Enable custom colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#F5F5F5",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer middle group",
+      "blocks": [
+        {
+          "type": "_footer-social-icon",
+          "static": true,
+          "id": "footer-social-icon"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

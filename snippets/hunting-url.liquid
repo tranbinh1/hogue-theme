@@ -1,0 +1,67 @@
+{%- if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting' -%}
+{%- liquid
+  assign url_parts = url | split: '#'
+  assign url_base = url_parts[0] | split: '?' | first
+  assign url_path = url_base
+  assign first_character = url | slice: 0, 1
+  if first_character == '?'
+    assign url_path = request.path
+    assign url_base = request.path
+  endif
+  assign origin = request.origin | default: shop.url
+  assign origin_prefix = url_path | slice: 0, origin.size
+  if origin != blank and origin_prefix == origin
+    assign url_path = url_path | remove_first: origin
+  endif
+  assign path_start = url_path | slice: 0, 1
+  assign path_prefix = url_path | slice: 0, 2
+  assign url_type = ''
+  if path_start == '/' and path_prefix != '//'
+    if url_path contains '/products/'
+      assign url_type = 'product'
+    elsif url_path contains '/collections/'
+      assign url_type = 'collection'
+    endif
+  endif
+-%}
+{%- if url_type != blank -%}
+  {%- liquid
+    assign query = url_parts[0] | split: '?'
+    assign url_view = view | default: 'hogue-hunting'
+    assign parameters = query[1] | split: '&'
+    if view == blank
+      for parameter in parameters
+        assign parameter_parts = parameter | split: '='
+        if parameter_parts[0] == 'view'
+          if parameter_parts[1] == 'quick-add' or parameter_parts[1] == 'quick-add-hunting'
+            assign url_view = 'quick-add-hunting'
+          endif
+        endif
+      endfor
+    elsif view == 'quick-add'
+      assign url_view = 'quick-add-hunting'
+    endif
+    assign hunting_filter_value = 'true'
+    if url_type == 'collection'
+      for hunting_filter in collection.filters
+        if hunting_filter.param_name == 'filter.v.m.custom.is_hogue_hunting'
+          assign hunting_filter_value = hunting_filter.true_value.value | default: 'true'
+          break
+        endif
+      endfor
+    endif
+  -%}
+  {{- url_base -}}?seg=hunt&view={{- url_view -}}
+  {%- if url_type == 'collection' -%}&filter.v.m.custom.is_hogue_hunting={{- hunting_filter_value -}}{%- endif -%}
+  {%- if query.size > 1 -%}
+    {%- for parameter in parameters -%}
+      {%- assign parameter_key = parameter | split: '=' | first -%}
+      {%- unless parameter_key == 'seg' or parameter_key == 'view' -%}
+        {%- unless url_type == 'collection' and parameter_key == 'filter.v.m.custom.is_hogue_hunting' -%}&{{- parameter -}}{%- endunless -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if url_parts.size > 1 -%}#{{- url_parts[1] -}}{%- endif -%}
+{%- else -%}{{- url -}}{%- endif -%}
+
+{%- else -%}{{- url -}}{%- endif -%}

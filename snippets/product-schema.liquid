@@ -1,0 +1,37 @@
+{%- comment -%}variant_resolved: internal flag for a variant already validated by its parent.{%- endcomment -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    assign current_variant = variant | default: current_variant
+    unless variant_resolved == true and variant != blank
+      capture hunting_variant_id
+        render 'hunting-variant-id', product: product, variant: variant
+      endcapture
+      assign hunting_variant_id = hunting_variant_id | strip | plus: 0
+      assign current_variant = product.variants | where: 'id', hunting_variant_id | first
+    endunless
+  endif
+  if current_variant.featured_media
+    assign seo_media = current_variant.featured_media
+  elsif product.featured_media
+    assign seo_media = product.featured_media
+  endif
+  assign product_url = shop.url | append: product.url
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    capture hunting_schema_url
+      render 'hunting-url', url: current_variant.url
+    endcapture
+    assign product_url = shop.url | append: hunting_schema_url
+  endif
+-%}
+"name": {{ product.title | json }},
+"url": {{ product_url | json }}
+{%- if seo_media -%},
+  "image": {
+    "@type": "ImageObject",
+    "url": {{ seo_media | image_url: width: 1024, height: 1024 | prepend: "https:" | json }},
+    "name": {{ product.title | json }},
+    "width": 1024,
+    "height": 1024
+  }
+{%- endif -%}

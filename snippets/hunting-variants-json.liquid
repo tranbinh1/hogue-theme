@@ -1,0 +1,19 @@
+{%- liquid
+  assign hunting_only = false
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    assign hunting_only = true
+  endif
+  assign variant_count = 0
+-%}
+[
+{%- for variant in product.variants -%}
+  {%- if hunting_only and variant.metafields.custom.is_hogue_hunting.value != true -%}{%- continue -%}{%- endif -%}
+  {%- if variant_count > 0 -%},{%- endif -%}
+  {%- liquid
+    assign variant_json = variant | json
+    assign json_length = variant_json.size | minus: 1
+    assign variant_count = variant_count | plus: 1
+  -%}
+  {{- variant_json | slice: 0, json_length -}},"is_hogue_hunting":{% if variant.metafields.custom.is_hogue_hunting.value == true %}true{% else %}false{% endif %}}
+{%- endfor -%}
+]

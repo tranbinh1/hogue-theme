@@ -1,0 +1,10 @@
+<div class="drawer__header flex justify-between align-center">
+  {%- if drawer_heading != blank -%}
+  <h2 class="drawer__heading text-ellipsis text-uppercase break relative">{{ drawer_heading }}</h2>
+  {%- endif -%}
+  <button type="button" class="drawer__close appearance-none cursor-pointer color-current" onclick="this.closest('{{ drawer_parent }}').close()" aria-label="{{ 'accessibility.close' | t }}">
+    <span class="svg-wrapper svg-wrapper--full inline-flex items-center">
+      <svg aria-hidden="true" focusable="false" class="icon icon-close"><use href="#icon-close"/></svg>
+    </span>
+  </button>
+</div>

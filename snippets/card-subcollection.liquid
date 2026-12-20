@@ -1,0 +1,132 @@
+{% comment %}
+  Renders a sub collection card
+
+  Accepts:
+  - card_subcollection: {Object} Collection Liquid object
+  - media_aspect_ratio: {String} Size of the collection image card. Values are "square" and "portrait". Default is "square" (optional)
+  - placeholder_image: {String} Placeholder image when collection is empty (optional)
+
+  Usage:
+  {% render 'card-subcollection' %}
+{% endcomment %}
+{%- liquid
+  assign image = card_subcollection.object.metafields.custom.thumbnail.value | default: card_subcollection.object.image
+  assign ratio = 1
+  if media_aspect_ratio == 'adapt'
+    assign ratio = image.aspect_ratio
+  endif
+  if ratio == 0 or ratio == null
+    assign ratio = 1
+  endif
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  assign default_width = default_width | default: 1500
+-%}
+<div class="card-wrapper relative">
+  <div class="card card-collection border-box">
+    <div class="card__inner relative">
+      <a
+        {% if card_subcollection == blank %}
+          role="link"
+          aria-disabled="true"
+        {% else %}
+          href="{{ card_subcollection.url }}"
+        {% endif %}
+        class="card__media"
+      >
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+          {%- if image_overlay_opacity != 0 -%}
+            style="
+              --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+              {% if enable_custom_colors %}
+              --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+              --overlay-color: rgb({{ image_overlay_color.rgba }});
+              {% endif %}
+            "
+          {%- endif -%}
+        >
+          <div
+            class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+            {% if media_aspect_ratio == 'adapt' %}
+              style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+            {% endif %}
+          >
+            {%- if image -%}
+              {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+              {% render 'image',
+                image: image,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              %}
+              {% comment %}theme-check-enable ImgLazyLoading{% endcomment %}
+            {%- else -%}
+              {%- assign placeholder_image = settings.collection_placeholder_image -%}
+              {%- render 'placeholder-image',
+                placeholder_image: placeholder_image,
+                placeholder_default: placeholder,
+                placeholder_alt: card_subcollection.title,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              -%}
+            {%- endif -%}
+          </div>
+        </image-animation>
+      </a>
+      <div class="card__content card__content--center items-center center">
+        <div class="card__information w-full">
+          <h3 class="card__heading">
+            <a
+              {% if card_subcollection == blank %}
+                role="link"
+                aria-disabled="true"
+              {% else %}
+                href="{{ card_subcollection.url }}"
+              {% endif %}
+              class="link link--text"
+            >
+              {%- if card_subcollection.title != blank -%}
+                {{- card_subcollection.title | escape -}}
+              {%- else -%}
+                {{ 'onboarding.collection_title' | t }}
+              {%- endif -%}
+            </a>
+          </h3>
+          {%- if show_product_count -%}
+            <div class="card__product-count text-body text-small color-light">
+              {%- if card_subcollection and card_subcollection != empty -%}
+                {{ 'products.collection.product_count' | t: count: card_subcollection.object.all_products_count }}
+              {%- else -%}
+                {{ 'onboarding.product_count' | t }}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          {%- if show_button -%}
+            <div class="card__buttons">
+              <div class="card__button">
+                <a
+                  {% if card_subcollection == blank %}
+                    role="link"
+                    aria-disabled="true"
+                  {% else %}
+                    href="{{ card_subcollection.url }}"
+                  {% endif %}
+                  class="link link--hover link--text text-small uppercase"
+                >
+                  <span>{{ 'collection_list.view' | t }}</span>
+                </a>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

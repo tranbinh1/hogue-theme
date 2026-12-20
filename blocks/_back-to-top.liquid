@@ -1,0 +1,114 @@
+{%- liquid
+  assign position = block.settings.position
+  assign label = block.settings.label
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = block.settings.background
+    assign background_gradient = block.settings.background_gradient | default: background_color
+    assign text_color = block.settings.text_color
+    if label != blank
+      assign label_background_color = block.settings.label_background
+      assign label_text_color = block.settings.label_text_color
+    endif
+  endif
+-%}
+{% capture attributes %}
+  {{ block.shopify_attributes }}
+  {% if enable_custom_colors %}
+    style="
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }}; 
+      {% if label != blank %}
+        --label-color-background: {{ label_background_color.red }},{{ label_background_color.green }},{{ label_background_color.blue }};
+        --label-color-foreground: {{ label_text_color.red }},{{ label_text_color.green }},{{ label_text_color.blue }};
+      {% endif %}
+    "
+  {% endif %}
+{% endcapture %}
+{% render 'back-to-top-button', position: position, label: label, attributes: attributes -%}
+{% schema %}
+{
+  "name": "Back to top",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left",
+      "label": "Position on screen"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "Back to top"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#000000",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "paragraph",
+      "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.label != blank }}"
+    },
+    {
+      "type": "color",
+      "id": "label_background",
+      "label": "Background color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.label != blank }}"
+    },
+    {
+      "type": "color",
+      "id": "label_text_color",
+      "label": "Text color",
+      "default": "#ffffff",
+      "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.label != blank }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Back to top"
+    }
+  ]
+}
+{% endschema %}

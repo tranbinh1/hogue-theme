@@ -1,0 +1,106 @@
+.section__featured-articles-3 .card-article{
+  --blog-card-title-font-size-mobile: 2rem;
+  --blog-card-title-font-size-tablet: 2rem;
+  --blog-card-title-font-size-desktop: 2rem;
+}
+
+.section__featured-articles-3 .card-article .card__inner{
+  display: flex;
+  flex-direction: column;
+}
+
+.section__featured-articles-3 .card-article .card__content{
+  --color-foreground: inherit;
+  --color-background: inherit;
+  --gradient-background: inherit;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 1.6rem;
+}
+
+.section__featured-articles-3 .card-article .card__information{
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.section__featured-articles-3 .card-article .card__heading{
+  margin-bottom: 1.6rem;
+}
+
+.section__featured-articles-3 .articles-grid .articles-grid__item.swiper-slide{
+  height: auto;
+}
+
+.section__featured-articles-3 .articles-grid .articles-grid__item :is(.card-wrapper, .card, .card__inner) {
+  height: 100%;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__featured-articles-3 .theme-swiper .swiper{
+    --scroll-padding: max(var(--page-padding-inline), calc((100vw - var(--page-width))/2) + var(--page-padding-inline)/2);
+    margin: 0 calc(var(--scroll-padding) * -1);
+    padding: 0 var(--scroll-padding);
+  }
+  
+  .section__featured-articles-3 .theme-swiper .swiper::after,
+  .section__featured-articles-3 .theme-swiper .swiper .swiper-wrapper::after{
+    content: '';
+    display: block;
+    height: auto;
+    padding-right: var(--scroll-padding);
+  }
+}
+
+@media screen and (max-width: 550px) {
+  .section__featured-articles-3 .swiper.col-2-mobile:not(.swiper-initialized) .swiper-slide{
+    width: calc((100% - var(--grid-item-offset)) / 1.25);
+    max-width: calc((100% - var(--grid-item-offset)) / 1.25);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__featured-articles-3 .card-article .card__heading{
+    flex-grow: 1;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__featured-articles-3 .page-width{
+    display: flex;
+    align-items: center;
+    grid-gap: var(--grid-base, 1.6rem);
+  }
+
+  .section__featured-articles-3 .section__header{
+    display: block;
+    position: relative;
+    z-index: 2;
+    width: 40rem;
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+
+  .section__featured-articles-3 .section__header-button{
+    position: relative!important;
+    inset: unset!important;
+    margin-top: 1.6rem;
+  }
+
+  .section__featured-articles-3 .section__header + .section__main{
+    width: calc(100% - 41.6rem);
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__featured-articles-3 .section__header {
+    width: 52.8rem;
+  }
+
+  .section__featured-articles-3 .section__header + .section__main{
+    width: calc(100% - 54.4rem);
+  }
+}

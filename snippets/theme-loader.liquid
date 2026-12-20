@@ -1,0 +1,18 @@
+{%- if files != blank -%}
+  {%- liquid
+    assign file_urls_json = ''
+    for file in files
+      assign file = file | strip
+      if file != blank
+        assign file_url = file | asset_url | json
+        if file_urls_json != blank
+          assign file_urls_json = file_urls_json | append: ','
+        endif
+        assign file_urls_json = file_urls_json | append: file_url
+      endif
+    endfor
+  -%}
+  {%- if file_urls_json != blank -%}
+    <template data-theme-loader-assets>[{{ file_urls_json }}]</template>
+  {%- endif -%}
+{%- endif -%}

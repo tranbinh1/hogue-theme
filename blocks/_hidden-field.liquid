@@ -1,0 +1,37 @@
+{%- if block.settings.label != blank -%}
+  {%- liquid
+    assign label = block.settings.label
+    assign value = block.settings.value
+  -%}
+  <input
+    type="hidden"
+    name="contact[{{ label | capitalize }}]"
+    value="{{ value | escape }}"
+    {{ block.shopify_attributes }}
+  >
+{%- endif -%}
+{% schema %}
+{
+  "name": "Hidden field",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Field name",
+      "default": "Field name"
+    },
+    {
+      "type": "liquid",
+      "id": "value",
+      "label": "Field value",
+      "default": "{{ request.path }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hidden field"
+    }
+  ]
+}
+{% endschema %}

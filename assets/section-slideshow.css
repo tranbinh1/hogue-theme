@@ -1,0 +1,122 @@
+/* .section__slideshow .slideshow__item.swiper-slide:not(.swiper-slide-active) .banner__content .caption__block,
+.section__slideshow .slideshow__item.swiper-slide:not(.swiper-slide-active) .banner__content .heading__block,
+.section__slideshow .slideshow__item.swiper-slide:not(.swiper-slide-active) .banner__content .text__block,
+.section__slideshow .slideshow__item.swiper-slide:not(.swiper-slide-active) .banner__content .buttons__block{
+  transform: translateY(-5rem);
+  opacity: 0;
+}
+
+.no-js .section__slideshow .slideshow__item.swiper-slide .banner__content .caption__block,
+.no-js .section__slideshow .slideshow__item.swiper-slide .banner__content .heading__block,
+.no-js .section__slideshow .slideshow__item.swiper-slide .banner__content .text__block,
+.no-js .section__slideshow .slideshow__item.swiper-slide .banner__content .buttons__block{
+  transform: translateZ(0);
+  opacity: 1;
+}
+
+.section__slideshow .slideshow__item.swiper-slide-active .banner__content .caption__block,
+.section__slideshow .slideshow__item.swiper-slide-active .banner__content .heading__block,
+.section__slideshow .slideshow__item.swiper-slide-active .banner__content .text__block,
+.section__slideshow .slideshow__item.swiper-slide-active .banner__content .buttons__block{
+  opacity: 1;
+  transition-delay: var(--duration-default);
+  transition-property: opacity, transform;
+  transition-timing-function: ease;
+  transition-duration: var(--duration-long);
+} */
+
+.section__slideshow .banner__content .heading__block,
+.section__slideshow .banner__content .heading__block * {
+  line-height: 0.9;
+  letter-spacing: -0.2rem;
+}
+
+.section__slideshow .banner__content .text__block,
+.section__slideshow .banner__content .text__block * {
+  line-height: var(--line-height-tight, 1.2);
+}
+
+.section__slideshow .slideshow .swiper-pagination{
+  --swiper-pagination-bottom: 1rem;
+}
+
+.section__slideshow .slideshow .banner__media .media{
+  --max-height: var(--slide-max-height);
+  --min-height: var(--slide-min-height);
+}
+
+@media screen and (max-width: 1032px) {
+  .section__slideshow .slideshow.has-navigation .banner__content{
+    padding-left: 4.8rem;
+    padding-right: 4.8rem;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .section__slideshow .slideshow.has-navigation .banner__content{
+    padding-left: 4rem;
+    padding-right: 4rem;
+  }
+
+  .section__slideshow .banner__content .banner__box,
+  .section__slideshow .banner__content .banner__box,
+  .section__slideshow .banner__content .banner__box{
+    width: 100%;
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
+  }
+
+  .section__slideshow .banner__content .text__block,
+  .section__slideshow .banner__content .text__block * {
+    display: none;
+  }
+
+  .section__slideshow .slideshow .banner:has(.banner__content--bottom-small) .media__control-button{
+    bottom: auto;
+    top: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__slideshow .slideshow .swiper-pagination{
+    --swiper-pagination-bottom: 3rem;
+  }
+
+  .section__slideshow .slideshow .banner__content{
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__slideshow .slideshow .swiper-pagination{
+    --swiper-pagination-bottom: 4rem;
+  }
+
+  .section__slideshow .slideshow .banner__content{
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+
+  .section__slideshow .slideshow .banner__content .banner__box-wrapper{
+    max-width: 80rem;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__slideshow .page-width--full .banner__content.banner__content--top-left,
+  .section__slideshow .page-width--full .banner__content.banner__content--middle-left,
+  .section__slideshow .page-width--full .banner__content.banner__content--bottom-left {
+    padding-left: calc(var(--padding-full-width) + 8rem);
+  }
+
+  .section__slideshow .page-width--full .banner__content.banner__content--top-right,
+  .section__slideshow .page-width--full .banner__content.banner__content--middle-right,
+  .section__slideshow .page-width--full .banner__content.banner__content--bottom-right {
+    padding-right: calc(var(--padding-full-width) + 8rem);
+  }
+
+  .section__slideshow .slideshow .swiper-pagination{
+    --swiper-pagination-bottom: 5.6rem;
+  }
+}

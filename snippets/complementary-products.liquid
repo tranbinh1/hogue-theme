@@ -1,0 +1,339 @@
+{%- liquid
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  assign trigger_top_arrow = false
+  assign slider_id = section_id
+  assign enable_checkbox_by_default = false
+  comment
+    SO-73087: add-on Size dropdown is shown on both Shop and Hogue Hunting templates.
+    On Hunting templates only sizes flagged custom.is_hogue_hunting are listed.
+  endcomment
+  assign addon_size_enabled = true
+  assign addon_is_hunting = false
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    assign addon_is_hunting = true
+  endif
+  capture icon_check
+    echo '<svg class="icon icon-check" aria-hidden="true" focusable="false"><use href="#icon-check"></svg>'
+  endcapture
+-%}
+{%- if heading != blank -%}
+  {%- liquid
+    if heading_alignment == 'left' or heading_alignment == 'right'
+      assign trigger_top_arrow = true
+    endif
+  -%}
+  <div class="product__block-header {{ heading_alignment }} flex flex-wrap justify-{{ heading_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} gap-0-8rem relative">
+    {% render 'heading', heading: heading, heading_tag: heading_tag, heading_class: 'heading text-body text-large text-thickness-bold text-capitalize' %}
+    {%- if trigger_top_arrow -%}
+      {% render 'slider-controls',
+        slide_arrows: slide_arrows,
+        navigation_class: '',
+        slide_dots: 'hide',
+        pagination_class: '',
+        slider_id: slider_id
+      %}
+    {%- endif -%}
+  </div>
+{%- endif -%}
+<complementary-products class="product__block-content block">
+  <theme-swiper class="theme-swiper"
+    data-swiper='{
+      "observer": true,
+      "observeParents": true,
+      "observeSlideChildren": true,
+      "preloadImages": false,
+      "direction": "horizontal",
+      "loop": false,
+      "watchSlidesProgress": true,
+      "speed": 500,
+      "slidesPerView": 1,
+      "spaceBetween": 8,
+      "autoplay": false,
+      "autoHeight": false,
+      "effect": "slide",
+      "breakpoints": {
+        "750": {
+          "slidesPerView": 2,
+          "spaceBetween": 12
+        },
+        "1033": {
+          "slidesPerView": 2,
+          "spaceBetween": 16
+        }
+      }
+    }'
+    id="Slider-{{ slider_id }}"
+    data-slider-id="{{ slider_id }}"
+  >
+    <div class="swiper col-2 col-1-tablet col-1-mobile">
+      <div class="product-grid contains-card contains-card--product swiper-wrapper">
+        {%- for card_product in products limit: product_list_limit -%}
+          {%- liquid
+            assign is_active = false
+            assign card_product_object = card_product
+            assign card_variant = card_product.selected_or_first_available_variant
+            if card_product.product != blank
+              assign card_product_object = card_product.product
+              assign card_variant = card_product
+            endif
+            assign card_product_url = card_product_object.url
+            if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+              capture hunting_complementary_id
+                render 'hunting-variant-id', product: card_product_object, variant: card_variant
+              endcapture
+              if hunting_complementary_id == blank
+                continue
+              endif
+              assign hunting_complementary_id = hunting_complementary_id | strip | plus: 0
+              assign card_variant = card_product_object.variants | where: 'id', hunting_complementary_id | first
+              capture card_product_url
+                render 'hunting-url', url: card_variant.url
+              endcapture
+            endif
+            assign current_variant = card_variant
+            # Coming soon variants (custom.coming_soon) cannot be added.
+            if current_variant.available and current_variant.metafields.custom.coming_soon.value != true
+              assign is_active = true
+            endif
+            assign featured_image = card_variant.featured_media
+            if featured_image == null or featured_image.media_type != 'image'
+              assign featured_image = card_product_object.media | where: 'media_type', 'image' | first
+            endif
+            if featured_image and media_aspect_ratio == 'adapt'
+              assign ratio = featured_image.aspect_ratio
+            endif
+            if ratio == 0 or ratio == null
+              assign ratio = 1
+            endif
+            assign addon_card_index = forloop.index
+            assign addon_size_mode = ''
+            assign addon_size_index = -1
+            assign addon_size_count = 0
+            assign addon_size_options = ''
+            assign addon_size_prices = ''
+            if addon_size_enabled and card_product_object.has_only_default_variant == false
+              comment
+                Apparel stores the size in the variant metafield custom.size (Shopify option is "SKU"),
+                same data the PDP variant picker uses. Fall back to a Shopify option named "Size".
+              endcomment
+              assign addon_card_size = card_variant.metafields.custom.size.value
+              if addon_card_size != blank
+                assign addon_size_mode = 'metafield'
+                assign addon_card_group = card_variant.metafields.custom.group_option.value
+                assign addon_card_color = card_variant.metafields.custom.color.value
+              else
+                for addon_option in card_product_object.options_with_values
+                  assign addon_option_name = addon_option.name | strip | downcase
+                  if addon_option_name == 'size'
+                    assign addon_size_mode = 'option'
+                    assign addon_size_index = forloop.index0
+                    break
+                  endif
+                endfor
+              endif
+            endif
+          -%}
+          {%- if addon_size_mode != '' -%}
+            {%- comment -%}
+              SO-73087: list the sizes of the same group/color as the metafield variant.
+              The metafield variant stays selected by default.
+            {%- endcomment -%}
+            {%- capture addon_size_options -%}
+              {%- for addon_variant in card_product_object.variants -%}
+                {%- liquid
+                  assign addon_same_group = true
+                  if addon_is_hunting
+                    if addon_variant.metafields.custom.is_hogue_hunting.value != true or addon_variant.matched == false
+                      assign addon_same_group = false
+                    endif
+                  endif
+                  if addon_same_group == false
+                    comment
+                      Variant is not a Hunting variant: skip it.
+                    endcomment
+                  elsif addon_size_mode == 'metafield'
+                    assign addon_size_label = addon_variant.metafields.custom.size.value
+                    assign addon_variant_group = addon_variant.metafields.custom.group_option.value
+                    assign addon_variant_color = addon_variant.metafields.custom.color.value
+                    if addon_size_label == blank or addon_variant_group != addon_card_group or addon_variant_color != addon_card_color
+                      assign addon_same_group = false
+                    endif
+                  else
+                    assign addon_size_label = addon_variant.options[addon_size_index]
+                    for addon_option_value in addon_variant.options
+                      if forloop.index0 == addon_size_index
+                        continue
+                      endif
+                      assign addon_option_position = forloop.index0
+                      if addon_option_value != card_variant.options[addon_option_position]
+                        assign addon_same_group = false
+                        break
+                      endif
+                    endfor
+                  endif
+                -%}
+                {%- if addon_same_group -%}
+                  {%- liquid
+                    assign addon_size_count = addon_size_count | plus: 1
+                    assign addon_variant_coming_soon = addon_variant.metafields.custom.coming_soon.value
+                    assign addon_variant_sellable = addon_variant.available
+                    if addon_variant_coming_soon == true
+                      assign addon_variant_sellable = false
+                    endif
+                    capture addon_variant_price
+                      render 'price', product: card_product_object, variant: addon_variant, use_variant: true, price_class: 'card__price', price_alignment: 'left'
+                    endcapture
+                    assign addon_size_prices = addon_size_prices | append: '<template data-addon-price="' | append: addon_variant.id | append: '">' | append: addon_variant_price | append: '</template>'
+                  -%}
+                  <option
+                    value="{{ addon_variant.id }}"
+                    data-available="{{ addon_variant_sellable }}"
+                    data-price="{{ addon_variant.price | divided_by: 100.00 }}"
+                    {% if addon_variant.id == card_variant.id %}
+                      selected
+                    {% endif %}
+                  >
+                    {{- addon_size_label | escape -}}
+                    {%- if addon_variant_coming_soon == true %} - {{ 'products.product.coming_soon' | t }}{% elsif addon_variant.available == false %} - {{ 'products.product.add_on.sold_out' | t }}{% endif -%}
+                  </option>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+          {%- endif -%}
+          <div class="product-grid__item swiper-slide">
+            <div class="card-wrapper product-card-wrapper relative">
+              <complementary-product
+                class="card card-product card--horizontal border-box block"
+                id="COMPLEMENTARY-PRODUCT-{{ section_id }}-{{ card_product.id }}-{{ forloop.index }}" data-complementary-products-id="COMPLEMENTARY-PRODUCTS-{{ section_id }}"
+                data-complementary-product-id="{{ card_product.id }}"
+              >
+                <div class="card__inner relative flex align-center w-full">
+                  <div class="card__media">
+                    <image-animation class="card__media-wrapper media-wrapper media-wrapper--style" data-image-animate="{{ image_loading_effect }}">
+                      <div class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+                        {% if media_aspect_ratio == 'adapt' %}
+                          style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+                        {% endif %}
+                      >
+                        {%- if featured_image -%}
+                          {%- liquid
+                            assign image_width = 125
+                            assign image_height = image_width | divided_by: featured_image.aspect_ratio | ceil
+                          -%}
+                          {% render 'image',
+                            image: featured_image,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            image_width: image_width,
+                            image_height: image_height,
+                            default_width: 250
+                          %}
+                        {%- else -%}
+                          {%- liquid
+                            assign placeholder_image = settings.product_placeholder_image
+                            if placeholder_image != blank
+                              assign image_width = 125
+                              assign image_height = image_width | divided_by: placeholder_image.aspect_ratio | ceil
+                            endif
+                            assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                            assign placeholder_default = 'product-' | append: placeholder_index
+                          -%}
+                          {%- render 'placeholder-image',
+                            placeholder_image: placeholder_image,
+                            placeholder_default: placeholder_default,
+                            placeholder_alt: card_product_object.title,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            image_width: image_width,
+                            image_height: image_height,
+                            default_width: 250
+                          -%}
+                        {%- endif -%}
+                      </div>
+                    </image-animation>
+                  </div>
+                  <div class="card__content card__content--left relative left">
+                    <div class="card__information">
+                      {%- if show_vendor -%}
+                        <div class="card__vendor">
+                          <span class="visually-hidden">{{ 'accessibility.vendor' | t }}</span>
+                          {{ card_product_object.vendor }}
+                        </div>
+                      {%- endif -%}
+                      <h3 class="card__heading">
+                        <a href="{{ card_product_url }}" class="link link--text link--cover">
+                          <span>{{ card_product_object.title | escape }}</span>
+                        </a>
+                      </h3>
+                      {%- if card_product_object and card_product_object != empty and card_product_object.metafields.custom.sub_name != blank -%}
+                        <div class="card__subheading text-ellipsis">{{ card_product_object.metafields.custom.sub_name.value | escape }}</div>
+                      {%- endif -%}
+                      {%- if addon_size_count > 1 -%}
+                        <div data-addon-price-container>
+                      {%- endif -%}
+                      {% render 'price',
+                        product: card_product_object,
+                        variant: card_variant,
+                        use_variant: true,
+                        price_class: 'card__price',
+                        price_alignment: 'left'
+                      %}
+                      {%- if addon_size_count > 1 -%}
+                        </div>
+                        <div class="card__addon-size select">
+                          <select
+                            id="AddonSize-{{ section_id }}-{{ card_product.id }}-{{ addon_card_index }}"
+                            class="select__select select__select--small"
+                            aria-label="{{ 'products.product.add_on.size' | t | escape }}: {{ card_product_object.title | escape }}"
+                            data-addon-size
+                          >
+                            {{- addon_size_options -}}
+                          </select>
+                        </div>
+                        {{- addon_size_prices -}}
+                      {%- endif -%}
+                    </div>
+                    <label
+                      for="ID-COMPLEMENTARY-PRODUCT-{{ section_id }}-{{ card_product.id }}-{{ forloop.index }}"
+                      class="flex items-center break{% if is_active == false %} disabled{% endif %}" title="{{ card_product_object.title }}"
+                    >
+                      <input
+                        type="checkbox"
+                        name="id"
+                        value="{{ current_variant.id }}"
+                        id="ID-COMPLEMENTARY-PRODUCT-{{ section_id }}-{{ card_product.id }}-{{ forloop.index }}"
+                        {% if is_active %}
+                          data-price="{{ current_variant.price | divided_by: 100.00 }}"
+                          {% if enable_checkbox_by_default %}
+                            checked
+                          {% endif %}
+                        {% else %}
+                          disabled
+                        {% endif %}
+                      >
+                      {{ icon_check }}
+                      <span class="visually-hidden">{{ 'products.product.add_on.add_to_add_on' | t: product: card_product_object.title }}</span>
+                    </label>
+                  </div>
+                </div>
+              </complementary-product>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+    {%- liquid
+      if trigger_top_arrow
+        assign slide_arrows = 'hide'
+      endif
+    -%}
+    {% render 'slider-controls',
+      slide_arrows: slide_arrows,
+      navigation_class: 'swiper-navigation--sides-offset',
+      slide_dots: slide_dots,
+      pagination_class: '',
+      slider_id: slider_id
+    %}
+  </theme-swiper>
+</complementary-products>

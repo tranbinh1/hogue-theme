@@ -1,0 +1,54 @@
+{%- if slide_arrows != 'hide' -%}
+  {%- liquid
+    assign navigation_class = navigation_class | default: ''
+    if slide_arrows == 'hide_mobile'
+      assign navigation_class = navigation_class | append: ' small-hide medium-hide'
+    elsif slide_arrows == 'hide_desktop'
+      assign navigation_class = navigation_class | append: ' large-up-hide'
+    endif
+  -%}
+  <div
+    class="swiper-navigation {{ navigation_class }} no-js-hidden"
+    id="Navigation-Slider-{{ slider_id }}"
+  >
+    <button
+      class="swiper-button swiper-button-prev"
+      name="previous"
+      aria-label="{{ 'accessibility.previous_slide' | t }}"
+    >
+      <svg class="icon" aria-hidden="true" focusable="false">
+        {% if arrows_type == 'icon-small-arrow' %}
+          <use href="#icon-left-small-arrow">
+        {% else %}
+          <use href="#icon-left-arrow">
+        {% endif %}
+      </svg>
+    </button>
+    <button
+      class="swiper-button swiper-button-next"
+      name="next"
+      aria-label="{{ 'accessibility.next_slide' | t }}"
+    >
+      <svg class="icon" aria-hidden="true" focusable="false">
+        {% if arrows_type == 'icon-small-arrow' %}
+          <use href="#icon-right-small-arrow">
+        {% else %}
+          <use href="#icon-right-arrow">
+        {% endif %}
+      </svg>
+    </button>
+  </div>
+{%- endif -%}
+{%- if slide_dots != 'hide' -%}
+  {%- liquid
+    assign pagination_class = pagination_class | default: ''
+    if slide_dots == 'hide_mobile'
+      assign pagination_class = pagination_class | append: ' small-hide medium-hide'
+    elsif slide_dots == 'hide_desktop'
+      assign pagination_class = pagination_class | append: ' large-up-hide'
+    endif
+  -%}
+  <div 
+    class="swiper-pagination {{ pagination_class }} no-js-hidden"
+    id="Pagination-Slider-{{ slider_id }}"></div>
+{%- endif -%}

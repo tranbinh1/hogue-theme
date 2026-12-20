@@ -1,0 +1,311 @@
+.section__main-page .main .section__main {
+  max-width: 93.6rem;
+}
+
+.section__main-page .main .rte {
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.section__main-page .main .rte :is(p, h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.section__main-page .main .rte :is(h1) {
+  font-family: var(--font-heading-family);
+  font-weight: 800;
+}
+
+.section__main-page .main .rte :is(h2, h3, h4, h5, h6) {
+  font-family: var(--font-body-family);
+  font-weight: bold;
+  font-size: 2rem;
+}
+
+.section__main-page .main .rte :is(h1, h2, h3, h4, h5, h6) + *,
+.section__main-page .main .rte p + :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 2.4rem;
+}
+
+.section__main-page .main .rte :is(h2, h3, h4, h5, h6) + p,
+.section__main-page .main .rte :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-top: 0.8rem!important;
+}
+
+.section__main-page .main .rte p:has(img) {
+  line-height: var(--line-height-base, 0);
+}
+
+.section__main-page .main .rte img{
+  width: 100%;
+}
+
+.section__main-page .main .rte ul,
+.section__main-page .main .rte ol,
+.section__main-page .main .rte ul,
+.section__main-page .main .rte ol li {
+  list-style-position: inside;
+}
+
+.section__main-page .main .rte ul li,
+.section__main-page .main .rte ol li{
+  list-style-type: inherit;
+}
+
+/* Plain text links only: has href, no class, not a button, no image inside */
+.section__main-page .main .rte a[href]:not([class]):not([role='button']):not(:has(img)) {
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+}
+
+.section__main-page .main .accordion{
+  border-color: #CFCFCF;
+}
+
+.section__main-page .main .accordion-heading{
+  padding-block: 1rem;
+  font-size: 1.6rem;
+  text-transform: capitalize;
+  padding-right: 2rem;
+}
+
+.section__main-page .main .accordion-heading::before{
+  content: '';
+  position: absolute;
+  top: 1.3rem;
+  right: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6L8 10L12 6' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100%;
+  background-position: center;
+  transition: transform var(--duration-default) ease;
+}
+
+.section__main-page .main details[open] > summary > .accordion-heading::before{
+  transform: rotateX(180deg);
+}
+
+.section__main-page .main .accordion-content{
+  padding: 1.6rem;
+  margin-bottom: 0.8rem;
+  background: #F2F2F2;
+}
+
+.section__main-page .main .accordion-section + .accordion-section,
+.section__main-page .main .accordion-section-heading + .accordion-section-content{
+  margin-top: 0.8rem;
+}
+
+@media screen and (max-width: 749px) {
+  .section__main-page .main .rte :is(h1, h2, h3, h4, h5, h6) + *,
+  .section__main-page .main .rte p + :is(h1, h2, h3, h4, h5, h6) {
+    margin-top: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__main-page .main .rte * + p:has(img),
+  .section__main-page .main .rte * + div:has(img)
+  .section__main-page .main .rte * + img {
+    margin-top: 4rem;
+  }
+
+  .section__main-page .main .accordion-heading{
+    padding-block: 1.2rem;
+    font-size: 1.8rem;
+  }
+
+  .section__main-page .main .accordion-heading::before{
+    top: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__main-page .main .rte * + p:has(img),
+  .section__main-page .main .rte * + div:has(img)
+  .section__main-page .main .rte * + img {
+    margin-top: 5.6rem;
+  }
+}
+/* ------------------------------------------------------------------
+   Shopify "data sharing opt-out" widget (rendered into page content by
+   cdn.shopify.com/shopifycloud/privacy-banner/data-sale-opt-out.js).
+   ------------------------------------------------------------------ */
+#pc--optOutFormContainer{
+  margin-top: 0.8rem;
+}
+
+#pc--optOutFormContainer .pc--opt-out-initial{
+  font-family: var(--font-body-family);
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: var(--body-line-height, 1.5);
+  letter-spacing: var(--body-letter-spacing, 0);
+  color: currentColor;
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-container {
+  gap: var(--grid-base, 1.6rem);
+  max-width: 40rem;
+  margin-top: 0.8rem;
+}
+
+#pc--optOutFormContainer .pc--show-email-field{
+  line-height: var(--line-height-lowest, 1);
+}
+
+#pc--optOutFormContainer .pc--show-email-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: auto;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: var(--body-line-height, 1.5);
+  letter-spacing: var(--body-letter-spacing, 0);
+  cursor: pointer;
+}
+
+#pc--optOutFormContainer .pc--show-email-field input[type='checkbox'] {
+  position: static;
+  z-index: auto;
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 1rem;
+  border: 0.15rem solid var(--input-uncheck-color);
+  border-radius: min(0.4rem, var(--inputs-radius));
+  cursor: pointer;
+  transition: background-color var(--duration-short) ease, border-color var(--duration-short) ease;
+}
+
+#pc--optOutFormContainer .pc--show-email-field input[type='checkbox']:checked {
+  background-color: var(--input-checked-color);
+  border-color: var(--input-checked-color);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' fill='none'%3E%3Cpath d='M1 5.2 4.2 8.4 11 1.6' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+#pc--optOutFormContainer .pc--show-email-field input[type='checkbox']:focus-visible {
+  outline: 0.2rem solid rgba(var(--color-foreground), 0.5);
+  outline-offset: 0.3rem;
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-field label {
+  margin-bottom: 0.8rem;
+  pointer-events: auto;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: var(--body-line-height, 1.5);
+  letter-spacing: var(--body-letter-spacing, 0);
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-field input {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 4.8rem;
+  max-height: none;
+  margin: 0;
+  padding: 1.2rem 1.6rem;
+  background-color: var(--input-background);
+  color: var(--input-foreground);
+  font-family: var(--font-body-family);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 2.4rem;
+  letter-spacing: var(--body-letter-spacing);
+  border: 0.1rem solid var(--input-border-color);
+  border-radius: var(--inputs-radius);
+  box-shadow: none;
+  filter: none;
+  transition: border-color var(--duration-short) ease;
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-field input:hover,
+#pc--optOutFormContainer .pc--opt-out-form-field input:focus,
+#pc--optOutFormContainer .pc--opt-out-form-field input:focus-visible {
+  border-color: var(--input-foreground);
+  filter: none;
+  outline: 0;
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-field input::placeholder {
+  color: var(--input-placeholder);
+  opacity: 1;
+}
+
+/* Submit button: mirrors the theme default `.button` (assets/theme.css).
+   The markup is injected by Shopify, so the class cannot be added. */
+#pc--optOutFormContainer .pc--opt-out-form-container .pc--opt-out-form-button {
+  --shadow-horizontal-offset: var(--buttons-shadow-horizontal-offset);
+  --shadow-vertical-offset: var(--buttons-shadow-vertical-offset);
+  --shadow-blur-radius: var(--buttons-shadow-blur-radius);
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 1.6rem;
+  cursor: pointer;
+  font-family: var(--buttons-font-family);
+  font-size: var(--buttons-font-size);
+  font-weight: var(--buttons-font-weight);
+  line-height: var(--line-height-lowest, 1);
+  letter-spacing: var(--body-letter-spacing);
+  text-transform: var(--buttons-text-transform);
+  text-decoration: none;
+  color: var(--color-button-text);
+  transition: all var(--duration-short) ease;
+  background: var(--color-button);
+  background: var(--gradient-button);
+  border-radius: var(--buttons-radius);
+  border: var(--buttons-border-width, 0rem) solid var(--color-button-border);
+  box-shadow: var(--shadow-horizontal-offset) var(--shadow-vertical-offset) var(--shadow-blur-radius) var(--color-shadow);
+  overflow: hidden;
+  min-width: calc(9rem + var(--buttons-border-width, 0rem) * 2);
+  min-height: calc(3.8rem + var(--buttons-border-width, 0rem) * 2);
+  filter: none;
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-container .pc--opt-out-form-button:focus,
+#pc--optOutFormContainer .pc--opt-out-form-container .pc--opt-out-form-button:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.3rem rgb(var(--color-background)), 0 0 0 0.5rem var(--color-shadow-50), 0 0 0.5rem 0.4rem var(--color-shadow-30);
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-container .pc--opt-out-form-button:focus:not(:focus-visible) {
+  box-shadow: var(--shadow-horizontal-offset) var(--shadow-vertical-offset) var(--shadow-blur-radius) var(--color-shadow);
+}
+
+#pc--optOutFormContainer .pc--opt-out-form-container .pc--opt-out-form-button:disabled,
+#pc--optOutFormContainer .pc--opt-out-form-container .pc--opt-out-form-button[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: #9E9E9E;
+  background: #CFCFCF;
+  border-color: #CFCFCF;
+  pointer-events: none;
+}
+
+@media screen and (hover: hover) {
+  #pc--optOutFormContainer .pc--opt-out-form-container .pc--opt-out-form-button:hover {
+    color: var(--color-button-text-hover);
+    border-color: var(--color-button-border-hover);
+    background: var(--color-button-hover);
+    background: var(--gradient-button-hover);
+    filter: none;
+  }
+}

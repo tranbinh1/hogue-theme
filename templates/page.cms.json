@@ -1,0 +1,874 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {
+        "hide_on_mobile": false,
+        "hide_on_tablet": false,
+        "hide_on_desktop": false,
+        "section_width": "default",
+        "customize_width": 800,
+        "desktop_content_alignment": "left",
+        "mobile_content_alignment": "left",
+        "enable_custom_colors": true,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color_default": "#000000",
+        "text_color_active": "#6e6e6e",
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "padding_top_mobile": 10,
+        "padding_bottom_mobile": 10
+      }
+    },
+    "image_banner": {
+      "type": "image-banner",
+      "blocks": {
+        "banner-media": {
+          "type": "_banner-media",
+          "static": true,
+          "settings": {
+            "image": "shopify://shop_images/about_us_header_desktop.jpg",
+            "mobile_image": "shopify://shop_images/about_us_header_mobile.jpg",
+            "image_height": "adapt",
+            "image_min_height": 200,
+            "image_max_height": 250,
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "show_muted_unmuted_button": false,
+            "video_heading": "",
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": true,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          },
+          "blocks": {}
+        },
+        "banner-content": {
+          "type": "_banner-content",
+          "static": true,
+          "settings": {
+            "desktop_content_width": "default",
+            "desktop_customize_width": 750,
+            "desktop_content_position": "middle-center",
+            "mobile_content_position": "middle",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "show_content_below_image": false
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "heading": "{{ page.title }}",
+                "heading_tag": "h1",
+                "heading_font": "heading",
+                "heading_size_desktop": 56,
+                "heading_size_mobile": 40,
+                "heading_thickness": "extrabold",
+                "text_transform": "uppercase",
+                "highlighted_text": "none",
+                "enable_custom_colors": true,
+                "heading_color": "#ffffff",
+                "color_highlight": "",
+                "background_highlight": "",
+                "padding_top": 0,
+                "padding_bottom": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "hotspots": {
+          "type": "_hotspots",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "settings": {
+        "full_width": true,
+        "show_banner_in_box": true,
+        "banner_border_thickness": 0,
+        "banner_border_opacity": 100,
+        "banner_corner_radius": 0,
+        "banner_shadow_horizontal_offset": 0,
+        "banner_shadow_vertical_offset": 0,
+        "banner_shadow_blur": 0,
+        "hide_on_handles": "",
+        "show_on_handles": "",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "images_with_text": {
+      "type": "images-with-text",
+      "blocks": {
+        "row_ekMD371": {
+          "type": "_row-split-layout",
+          "settings": {
+            "spacing_grid_desktop": 72,
+            "spacing_grid_mobile": 24,
+            "desktop_content_width": "default",
+            "desktop_customize_width": 472,
+            "padding_top": 64,
+            "padding_bottom": 32,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 20
+          },
+          "blocks": {
+            "split-media": {
+              "type": "_split-media",
+              "static": true,
+              "settings": {
+                "image": "shopify://shop_images/guy_hogue_at_work.jpg",
+                "hide_image_if_empty": false,
+                "image_height": "adapt",
+                "image_behavior": "none",
+                "image_overlay_opacity": 0,
+                "video_url": "",
+                "enable_video_autoplay": true,
+                "enable_video_looping": true,
+                "show_play_pause_button": false,
+                "video_heading": "",
+                "video_description": "",
+                "enable_structured_data_schema": false,
+                "enable_custom_colors": false,
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              },
+              "blocks": {
+                "bio": {
+                  "type": "_media-bio",
+                  "settings": {
+                    "name": "Guy Hogue",
+                    "subtitle": "Founder of Hogue, Inc.",
+                    "alignment": "center",
+                    "name_size": 24,
+                    "name_size_mobile": 20,
+                    "subtitle_size": 16,
+                    "subtitle_size_mobile": 16,
+                    "text_color": "#ffffff",
+                    "show_gradient": true,
+                    "padding_horizontal": 24,
+                    "padding_bottom": 24,
+                    "padding_horizontal_mobile": 16,
+                    "padding_bottom_mobile": 16
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "bio"
+              ]
+            },
+            "split-content": {
+              "type": "_split-content",
+              "static": true,
+              "settings": {
+                "show_text_box": false,
+                "box_padding_desktop": 0,
+                "box_padding_mobile": 0,
+                "content_min_height": 300,
+                "desktop_content_position": "middle",
+                "desktop_content_alignment": "left",
+                "mobile_content_alignment": "center",
+                "enable_custom_colors": false,
+                "background": "#ffffff",
+                "background_gradient": "",
+                "text_color": "#171717"
+              },
+              "blocks": {
+                "heading": {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "OVER 50 YEARS OF INNOVATION",
+                    "heading_tag": "h2",
+                    "heading_font": "heading",
+                    "heading_size_desktop": 56,
+                    "heading_size_mobile": 40,
+                    "heading_thickness": "extrabold",
+                    "text_transform": "uppercase",
+                    "highlighted_text": "none",
+                    "enable_custom_colors": false,
+                    "heading_color": "#171717",
+                    "color_highlight": "",
+                    "background_highlight": "",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 14
+                  },
+                  "blocks": {}
+                },
+                "text": {
+                  "type": "_text",
+                  "settings": {
+                    "text": "<p>Hogue, Inc., is a family-owned and operated American manufacturer of premium knives and firearm products. For more than 55 years, we have remained committed to the principles of quality, craftsmanship, and innovation established by our founder, Guy Hogue, in 1968. Built on a legacy of precision manufacturing and thoughtful design, Hogue Knives combines proven performance, refined engineering, and uncompromising attention to detail to create tools trusted by professionals, enthusiasts, hunters, and everyday users around the world.</p>",
+                    "text_font": "body",
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16,
+                    "text_thickness": "medium",
+                    "enable_read_more_button": false,
+                    "max_lines_desktop": 5,
+                    "max_lines_mobile": 5,
+                    "enable_custom_colors": false,
+                    "text_color": "#171717",
+                    "padding_top": 0,
+                    "padding_bottom": 0,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "heading",
+                "text"
+              ]
+            }
+          },
+          "block_order": []
+        },
+        "row_RX86rz2": {
+          "type": "_row-split-layout",
+          "settings": {
+            "spacing_grid_desktop": 72,
+            "spacing_grid_mobile": 24,
+            "desktop_content_width": "default",
+            "desktop_customize_width": 472,
+            "padding_top": 32,
+            "padding_bottom": 64,
+            "padding_top_mobile": 20,
+            "padding_bottom_mobile": 20
+          },
+          "blocks": {
+            "split-media": {
+              "type": "_split-media",
+              "static": true,
+              "settings": {
+                "image": "shopify://shop_images/pat_guy_aaron.jpg",
+                "hide_image_if_empty": false,
+                "image_height": "adapt",
+                "image_behavior": "none",
+                "image_overlay_opacity": 0,
+                "video_url": "",
+                "enable_video_autoplay": true,
+                "enable_video_looping": true,
+                "show_play_pause_button": false,
+                "video_heading": "",
+                "video_description": "",
+                "enable_structured_data_schema": false,
+                "enable_custom_colors": false,
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              },
+              "blocks": {
+                "bio": {
+                  "type": "_media-bio",
+                  "settings": {
+                    "name": "Patrick, Guy, and Aaron Hogue",
+                    "subtitle": "First and Second Generation of Hogue, Inc.",
+                    "alignment": "center",
+                    "name_size": 24,
+                    "name_size_mobile": 20,
+                    "subtitle_size": 16,
+                    "subtitle_size_mobile": 16,
+                    "text_color": "#ffffff",
+                    "show_gradient": true,
+                    "padding_horizontal": 24,
+                    "padding_bottom": 24,
+                    "padding_horizontal_mobile": 16,
+                    "padding_bottom_mobile": 16
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "bio"
+              ]
+            },
+            "split-content": {
+              "type": "_split-content",
+              "static": true,
+              "settings": {
+                "show_text_box": false,
+                "box_padding_desktop": 0,
+                "box_padding_mobile": 0,
+                "content_min_height": 300,
+                "desktop_content_position": "middle",
+                "desktop_content_alignment": "left",
+                "mobile_content_alignment": "center",
+                "enable_custom_colors": false,
+                "background": "#ffffff",
+                "background_gradient": "",
+                "text_color": "#171717"
+              },
+              "blocks": {
+                "heading": {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "A PROUD FAMILY TRADITION",
+                    "heading_tag": "h2",
+                    "heading_font": "heading",
+                    "heading_size_desktop": 56,
+                    "heading_size_mobile": 40,
+                    "heading_thickness": "extrabold",
+                    "text_transform": "uppercase",
+                    "highlighted_text": "none",
+                    "enable_custom_colors": false,
+                    "heading_color": "#171717",
+                    "color_highlight": "",
+                    "background_highlight": "",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 14
+                  },
+                  "blocks": {}
+                },
+                "text": {
+                  "type": "_text",
+                  "settings": {
+                    "text": "<p>What began with Guy Hogue's vision in 1968 has grown into a family legacy built on dedication, ingenuity, and a passion for American manufacturing. For more than five decades, Hogue has remained family-owned and operated, carrying forward the values that shaped its beginnings while continually advancing its approach to design and production. Today, that same commitment is reflected in every Hogue knife, combining generations of manufacturing experience with modern engineering, innovative materials, and an enduring dedication to making products people can depend on.</p>",
+                    "text_font": "body",
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16,
+                    "text_thickness": "medium",
+                    "enable_read_more_button": false,
+                    "max_lines_desktop": 5,
+                    "max_lines_mobile": 5,
+                    "enable_custom_colors": false,
+                    "text_color": "#171717",
+                    "padding_top": 0,
+                    "padding_bottom": 0,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "heading",
+                "text"
+              ]
+            }
+          },
+          "block_order": []
+        }
+      },
+      "block_order": [
+        "row_ekMD371",
+        "row_RX86rz2"
+      ],
+      "custom_css": [
+        ".heading__block,.heading__block * {line-height: 1;}"
+      ],
+      "settings": {
+        "full_width": false,
+        "desktop_image_placement": "alternate-right",
+        "mobile_image_placement": "image_first",
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "text_overlay_3x94Yb": {
+      "type": "text-overlay",
+      "blocks": {
+        "column_RamVRH": {
+          "type": "column",
+          "settings": {
+            "show_image": true,
+            "image": "shopify://shop_images/pat_hogue_profile.jpg",
+            "image_overlay_opacity": 0,
+            "heading": "PATRICK HOGUE",
+            "heading_size_desktop": 40,
+            "heading_size_mobile": 40,
+            "description": "<p><strong>President/CEO of Hogue, Inc.</strong></p><p><strong>Patrick Hogue</strong> is the son of Hogue founder Guy Hogue, and joined his father's grip-making business in 1982. An expert firearm specialist and master grip maker, Patrick is the mind behind countless innovative Hogue products. He is an active member of Hogue's Competitive Shooting Team and uses his time on the range to inspire new performance-enhancing firearm accessories.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "top",
+            "mobile_content_position": "top",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#000000",
+            "background_gradient": "rgba(0,0,0,0.8)",
+            "heading_color": "#ffffff",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5) 35.5%, rgba(0, 0, 0, 1) 100%)"
+          }
+        },
+        "column_AnJgGG": {
+          "type": "column",
+          "settings": {
+            "show_image": true,
+            "image": "shopify://shop_images/jim_bruhns_profile.jpg",
+            "image_overlay_opacity": 0,
+            "heading": "JIM BRUHNS",
+            "heading_size_desktop": 40,
+            "heading_size_mobile": 40,
+            "description": "<p><strong>CFO of Hogue, Inc. & President/CEO of Hogue Knives</strong></p><p><strong>Jim Bruhns</strong> joined Hogue as a Master Toolmaker in 1994 and has been family ever since. Jim translates decades of tooling and industry experience into expertise as a knifemaker. He is the CEO of Hogue Knives and a principal knife designer in Hogue's internal design house, Bruhns Design, alongside his son Scott. Jim is also the visionary behind Hogue Hunting, Hogue's breakthrough presence in the field of elite hunting.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "top",
+            "mobile_content_position": "top",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#000000",
+            "background_gradient": "rgba(0,0,0,0.8)",
+            "heading_color": "#ffffff",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5) 35.5%, rgba(0, 0, 0, 1) 100%)"
+          }
+        },
+        "column_pKbFBt": {
+          "type": "column",
+          "settings": {
+            "show_image": true,
+            "image": "shopify://shop_images/neil_hogue_profile.jpg",
+            "image_overlay_opacity": 0,
+            "heading": "NEIL HOGUE",
+            "heading_size_desktop": 40,
+            "heading_size_mobile": 40,
+            "description": "<p><strong>VP/COO of Hogue, Inc. & VP/COO of Hogue Knives</strong></p><p><strong>Neil Hogue</strong> is the son of former Hogue President & CEO, Aaron Hogue, and the grandson of founder Guy Hogue. Neil grew up around the family business and officially joined Hogue in 1994. Neil's leadership has significantly contributed to the innovation and manufacturing of both Hogue firearm accessories and Hogue knife products.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "top",
+            "mobile_content_position": "top",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#000000",
+            "background_gradient": "rgba(0,0,0,0.8)",
+            "heading_color": "#ffffff",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5) 35.5%, rgba(0, 0, 0, 1) 100%)"
+          }
+        }
+      },
+      "block_order": [
+        "column_RamVRH",
+        "column_AnJgGG",
+        "column_pKbFBt"
+      ],
+      "name": "Text overlay",
+      "settings": {
+        "caption": "",
+        "heading": "AMERICAN OWNED & OPERATED",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "<p>All Hogue Companies are owned and operated by lifelong members of the Hogue family.<br/><br/></p>",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "link",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "section_layout": "grid",
+        "columns_desktop": 3,
+        "columns_tablet": 2,
+        "columns_mobile": "1",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 16,
+        "swipe_on_mobile": false,
+        "enable_spill": true,
+        "enable_keyboard_control": false,
+        "enable_mousewheel_control": false,
+        "slide_dots": "hide",
+        "slide_arrows": "show",
+        "grid_on_mobile": false,
+        "image_ratio": "square",
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 24
+      }
+    },
+    "images_with_text_UUDYRf": {
+      "type": "images-with-text",
+      "blocks": {
+        "row_split_layout_AmYQDU": {
+          "type": "_row-split-layout",
+          "settings": {
+            "spacing_grid_desktop": 72,
+            "spacing_grid_mobile": 24,
+            "desktop_content_width": "default",
+            "desktop_customize_width": 472,
+            "padding_top": 64,
+            "padding_bottom": 80,
+            "padding_top_mobile": 40,
+            "padding_bottom_mobile": 40
+          },
+          "blocks": {
+            "split-media": {
+              "type": "_split-media",
+              "static": true,
+              "settings": {
+                "image": "shopify://shop_images/50th_anniversary_video_thumbnail.png",
+                "hide_image_if_empty": false,
+                "image_height": "adapt",
+                "image_behavior": "none",
+                "image_overlay_opacity": 0,
+                "video_url": "https://www.youtube.com/watch?v=I5PRIqP3Vso&t=383s",
+                "enable_video_autoplay": false,
+                "enable_video_looping": false,
+                "show_play_pause_button": false,
+                "video_heading": "50th Anniversary of Hogue, Inc.",
+                "video_description": "",
+                "enable_structured_data_schema": false,
+                "enable_custom_colors": false,
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              },
+              "blocks": {
+                "media_bio_h7PbTn": {
+                  "type": "_media-bio",
+                  "settings": {
+                    "name": "",
+                    "subtitle": "",
+                    "alignment": "center",
+                    "name_size": 24,
+                    "name_size_mobile": 20,
+                    "subtitle_size": 16,
+                    "subtitle_size_mobile": 16,
+                    "text_color": "#ffffff",
+                    "show_gradient": true,
+                    "padding_horizontal": 24,
+                    "padding_bottom": 24,
+                    "padding_horizontal_mobile": 16,
+                    "padding_bottom_mobile": 16
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "media_bio_h7PbTn"
+              ]
+            },
+            "split-content": {
+              "type": "_split-content",
+              "static": true,
+              "settings": {
+                "show_text_box": false,
+                "box_padding_desktop": 0,
+                "box_padding_mobile": 0,
+                "content_min_height": 300,
+                "desktop_content_position": "middle",
+                "desktop_content_alignment": "left",
+                "mobile_content_alignment": "center",
+                "enable_custom_colors": false,
+                "background": "#ffffff",
+                "background_gradient": "",
+                "text_color": "#171717"
+              },
+              "blocks": {
+                "heading_CTG8NH": {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "THE HOGUE LEGACY",
+                    "heading_tag": "h2",
+                    "heading_font": "heading",
+                    "heading_size_desktop": 56,
+                    "heading_size_mobile": 40,
+                    "heading_thickness": "extrabold",
+                    "text_transform": "uppercase",
+                    "highlighted_text": "none",
+                    "enable_custom_colors": false,
+                    "heading_color": "#171717",
+                    "color_highlight": "",
+                    "background_highlight": "",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 14
+                  },
+                  "blocks": {}
+                },
+                "text_XBEDJM": {
+                  "type": "_text",
+                  "settings": {
+                    "text": "<p>Hogue, Inc. proudly honors the legacies of Guy and Aaron Hogue, whose vision, leadership, and dedication were instrumental in shaping the company's success. As influential figures in the U.S. manufacturing industry, they established a foundation built on uncompromising quality and innovation. Their commitment to these principles helped establish Hogue, Inc. as a trusted name among enthusiasts and professionals worldwide.</p><p>Under their leadership, Hogue, Inc. earned an international reputation for producing world-class products trusted by law enforcement professionals, competitive shooters, hunters, and outdoor enthusiasts. Their vision and values continue to guide the company today, driving its pursuit of excellence while preserving the time-honored traditions of American manufacturing and old-world craftsmanship.</p>",
+                    "text_font": "body",
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16,
+                    "text_thickness": "medium",
+                    "enable_read_more_button": false,
+                    "max_lines_desktop": 5,
+                    "max_lines_mobile": 5,
+                    "enable_custom_colors": false,
+                    "text_color": "#171717",
+                    "padding_top": 0,
+                    "padding_bottom": 0,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "heading_CTG8NH",
+                "text_XBEDJM"
+              ]
+            }
+          },
+          "block_order": []
+        }
+      },
+      "block_order": [
+        "row_split_layout_AmYQDU"
+      ],
+      "custom_css": [
+        ".heading__block,.heading__block * {line-height: 1;}"
+      ],
+      "settings": {
+        "full_width": false,
+        "desktop_image_placement": "alternate-right",
+        "mobile_image_placement": "image_first",
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "icon_with_text_3": {
+      "type": "icon-with-text-3",
+      "blocks": {
+        "item_P6PXWa3": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/made-in-the-usa.png",
+            "icon_svg": "",
+            "heading": "MADE IN THE USA",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Proudly manufactured with high quality, domestically-sourced materials.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz4": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/precision-engineered.png",
+            "icon_svg": "",
+            "heading": "Precision Engineered",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Built to exacting standards for dependable performance and lasting quality.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_ekMD371": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/new-premium-materials.png",
+            "icon_svg": "",
+            "heading": "Premium Materials",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Purpose-selected steels and handle materials balance durability, performance, and aesthetics.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz2": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/lifetime-warranty.png",
+            "icon_svg": "",
+            "heading": "Lifetime Warranty",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Hogue Knives feature a limited lifetime warranty against material and workmanship defects.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        }
+      },
+      "block_order": [
+        "item_P6PXWa3",
+        "item_RX86rz4",
+        "item_ekMD371",
+        "item_RX86rz2"
+      ],
+      "name": "Value propositions",
+      "settings": {
+        "caption": "",
+        "heading": "",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "columns_desktop": 4,
+        "columns_tablet": 2,
+        "columns_mobile": "1",
+        "spacing_grid_desktop": 80,
+        "spacing_grid_mobile": 32,
+        "swipe_on_mobile": false,
+        "background_size": "cover",
+        "background_position": "center",
+        "background_attachment": "scroll",
+        "background_repeat": "no-repeat",
+        "background_opacity": 100,
+        "background_mix_blend_mode": "normal",
+        "enable_custom_colors": true,
+        "background": "#3b3b3b",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "image_banner",
+    "images_with_text",
+    "text_overlay_3x94Yb",
+    "images_with_text_UUDYRf",
+    "icon_with_text_3"
+  ]
+}

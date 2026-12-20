@@ -1,0 +1,159 @@
+{% comment %}
+  Renders a set of links for paginated results. Must be used within paginate tags.
+
+  Usage:
+  {% paginate results by 2 %}
+    {% render 'pagination', paginate: paginate, anchor: '#yourID' %}
+  {% endpaginate %}
+
+  Accepts:
+  - paginate: {Object}
+  - results: {Object} Collection or Search object
+  - anchor: {String} (optional) This can be added so that on page reload it takes you to wherever you've placed your anchor tag.
+  - desktop_alignment: {String} Alignment of pagination items. Values are "left", "center" and "right". Default is "center" (optional)
+  - mobile_alignment: {String} Alignment of pagination items. Values are "left", "center" and "right". Default is "center" (optional)
+  - pagination_type: {String} The type of pagination to display. Values are "paginated", "click" and "infinite". Default is "paginated" (optional)
+{% endcomment %}
+{%- if paginate.parts.size > 0 -%}
+  {%- liquid
+    assign pagination_type = pagination_type | default: 'paginated'
+    assign hide_results_count = hide_results_count | default: false
+    assign element_tag = 'div'
+    if pagination_type != 'paginated'
+      assign element_tag = 'paginated-element'
+    endif
+  -%}
+  <{{ element_tag }}
+    class="pagination-wrapper block {{ desktop_alignment }} {{ mobile_alignment }}-small"
+    {% if pagination_type != 'paginated' %}
+      data-section="{{ section_id }}"
+      data-type="{{ pagination_type }}"
+      data-next-page-url="{% if paginate.next %}{% render 'hunting-url', url: paginate.next.url %}{% else %}{% render 'hunting-url', url: paginate.current_page.url %}{% endif %}"
+      data-next-page="{% if paginate.next %}{{ paginate.current_page | plus: 1 }}{% else %}{{ paginate.current_page }}{% endif %}"
+      data-current-page="{{ paginate.current_page }}"
+      data-total-pages="{{ paginate.pages }}"
+    {% endif %}
+  >
+    <nav class="pagination pagination--{{ pagination_type }}" role="navigation" aria-label="{{ 'general.pagination.label' | t }}">
+      {%- if pagination_type != 'paginated' and results and hide_results_count == false -%}
+        {%- capture results_count -%}
+          <div class="count" id="Results-Count-{{ section_id }}">
+            {%- if results.results_count -%}
+              {%- liquid
+                assign count = paginate.page_size | times: paginate.current_page
+                if count > results.results_count
+                  assign count = results.results_count
+                endif
+              -%}
+             {{ 'products.facets.results_with_count_html' | t: total: results.results_count, count: count }}
+            {%- else -%}
+              {%- liquid
+                assign count = paginate.page_size | times: paginate.current_page
+                if count > results.all_products_count
+                  assign count = results.all_products_count
+                endif
+                if count > results.products_count
+                  assign count = results.products_count
+                endif
+                assign total = results.products_count
+              -%}
+              {%- if count != total -%}
+                {{ 'products.facets.product_count_html' | t: total: total, count: count }}
+              {%- else -%}
+                {{ 'products.facets.product_count_simple_html' | t: total: total, count: count }}
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        {%- endcapture -%}
+      {%- endif -%}
+      {%- if pagination_type == 'paginated' -%}
+        <ul class="pagination__list flex flex-wrap align-center justify-{{ desktop_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} justify-{{ mobile_alignment | replace: 'left', 'start' | replace: 'right', 'end' }}-small list-unstyled" role="list">
+          <li class="prev">
+            <a
+              {% if paginate.previous %}
+                href="{% render 'hunting-url', url: paginate.previous.url %}{{ anchor }}"
+              {% else %}
+                role="link"
+                aria-disabled="true"
+                tabindex="-1"
+              {% endif %}
+              class="pagination__item pagination__item--next pagination__item--arrow link link--text inline-flex items-center text-body text-thickness-bold text-small text-uppercase motion-reduce"
+              aria-label="{{ 'general.pagination.previous_page' | t }}"
+            >
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pagination-prev"></svg>
+              </span>
+              <span>{{ 'general.pagination.previous' | t }}</span>
+            </a>
+          </li>
+          {%- for part in paginate.parts -%}
+            <li>
+              {%- if part.is_link -%}
+                <a
+                  href="{% render 'hunting-url', url: part.url %}{{ anchor }}"
+                  class="pagination__item link link--text inline-flex items-center text-body text-thickness-bold text-small text-uppercase"
+                  aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
+                >
+                  {{- part.title -}}
+                </a>
+              {%- else -%}
+                {%- if part.title == paginate.current_page -%}
+                  <a
+                    role="link"
+                    aria-disabled="true"
+                    class="pagination__item pagination__item--current link link--text inline-flex items-center text-body text-thickness-bold text-small text-uppercase"
+                    aria-current="page"
+                    aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
+                  >
+                    {{- part.title -}}
+                  </a>
+                {%- else -%}
+                  <a role="link" aria-disabled="true" class="pagination__item link link--text inline-flex items-center text-body text-thickness-bold text-small text-uppercase" aria-label="{{ 'general.pagination.page' | t: number: part.title }}">
+                    <span>{{- part.title -}}</span>
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+          <li class="next">
+            <a
+              {% if paginate.next %}
+                href="{% render 'hunting-url', url: paginate.next.url %}{{ anchor }}"
+              {% else %}
+                role="link"
+                aria-disabled="true"
+                tabindex="-1"
+              {% endif %}
+              class="pagination__item pagination__item--prev pagination__item--arrow link link--text inline-flex items-center text-body text-thickness-bold text-small text-uppercase motion-reduce"
+              aria-label="{{ 'general.pagination.next_page' | t }}"
+            >
+              <span>{{ 'general.pagination.next' | t }}</span>
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pagination-next"></svg>
+              </span>
+            </a>
+          </li>
+        </ul>
+      {%- elsif pagination_type == 'click' -%}
+        <div class="pagination__content flex flex-column items-{{ desktop_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} items-{{ mobile_alignment | replace: 'left', 'start' | replace: 'right', 'end' }}-small">
+          <div class="pagination__content-buttons">
+            {{ load_more_button | replace: '<!-- COUNT -->', results_count }}
+          </div>
+        </div>
+      {%- elsif pagination_type == 'infinite' -%}
+        {%- comment -%}
+          Infinite scrolling effect
+        {%- endcomment -%}
+        <div class="pagination__content {{ desktop_alignment }} {{ mobile_alignment }}-small">
+          {{ results_count }}
+        </div>
+      {%- endif -%}
+    </nav>
+  </{{ element_tag }}>
+  {%- if pagination_type != 'paginated' -%}
+    {%- liquid
+      assign files = 'pagination.js' | split: ','
+      render 'theme-loader', files: files
+    -%}
+  {%- endif -%}
+{%- endif -%}

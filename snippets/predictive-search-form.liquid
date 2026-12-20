@@ -1,0 +1,40 @@
+<predictive-search class="search-form block w-full relative" data-loading-text="{{ 'accessibility.loading' | t }}" >
+  <form action="{{ routes.search_url }}" method="get" role="search" class="search-form__form w-full" id="SEARCHFORM-{{ section_id }}">
+    <div class="field">
+      <input
+        class="search__input field__input"
+        id="SEARCH-{{ section_id }}"
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="{{ 'search.search' | t }}"
+        role="combobox"
+        aria-expanded="false"
+        aria-owns="predictive-search-results"
+        aria-controls="predictive-search-results"
+        aria-haspopup="listbox"
+        aria-autocomplete="list"
+        autocorrect="off"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      >
+      <input type="hidden" name="options[prefix]" value="last">
+      <label class="field__label visually-hidden" for="SEARCH-{{ section_id }}">{{ 'search.search' | t }}</label>
+      <button type="reset" class="reset__button field__button button{% if search.terms == blank %} hidden{% endif %}" aria-label="{{ 'search.reset' | t }}">
+        <span>{{ 'search.reset' | t }}</span>
+      </button>
+      <button class="search__button field__button button button--default" aria-label="{{ 'search.search' | t }}">
+        <span>{{ 'search.search' | t }}</span>
+      </button>
+    </div>
+  </form>
+  <div class="predictive-search__wrapper scroll-visible scrollbar-none">
+    <div class="predictive-search" tabindex="-1" data-predictive-search></div>
+    <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
+  </div>
+</predictive-search>
+{%- liquid
+  assign files = 'predictive-search.js' | split: ','
+  render 'theme-loader', files: files
+-%}

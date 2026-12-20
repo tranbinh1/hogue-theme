@@ -1,0 +1,79 @@
+{%- liquid
+  assign open_collapsible_row_by_default = block.settings.open_collapsible_row_by_default
+  assign page = block.settings.page
+  assign content = block.settings.content
+  assign heading = block.settings.heading | default: page.title
+  assign collapsible_row_label = heading
+  if collapsible_row_label == blank
+    assign collapsible_row_label = 'Collapsible row'
+  endif
+  assign collapsible_row_content = content
+  if page and page.content != blank
+    assign collapsible_row_content = page.content
+  endif
+  assign details_id = section.id | append: '-' | append: block.id
+  capture details_attributes
+    if open_collapsible_row_by_default
+      echo 'open'
+    endif
+  endcapture
+-%}
+<details-disclosure
+  class="collapsible-row accordion block"
+  {{ block.shopify_attributes }}
+>
+  {% render 'details',
+    details_label: collapsible_row_label,
+    details_content: collapsible_row_content,
+    details_id: details_id,
+    details_class: '',
+    details_attributes: details_attributes,
+    details_style: '',
+    enable_structured_data_schema: false
+  %}
+</details-disclosure>
+{% schema %}
+{
+  "name": "Collapsible row",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "open_collapsible_row_by_default",
+      "default": false,
+      "label": "Open collapsible row by default"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Collapsible row",
+      "label": "Heading",
+      "info": "Include a heading that explains the content"
+    },
+    {
+      "type": "paragraph",
+      "content": "Row content"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content"
+    },
+    {
+      "type": "page",
+      "id": "page",
+      "label": "Page",
+      "info": "Displays content from the selected page"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collapsible row",
+      "settings": {
+        "heading": "Collapsible row",
+        "content": "<p>Add content for this collapsible row.</p>"
+      }
+    }
+  ]
+}
+{% endschema %}

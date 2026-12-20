@@ -1,0 +1,30 @@
+{% comment %}
+  Renders a button
+
+  Usage:
+  {% render 'button' %}
+{% endcomment %}
+<a
+  class="{% if button_type == 'link' %}link link--text link--hover{% if button_icon != blank %} link--icon{% endif %}{% else %}button button--{{ button_style }} button--{{ button_size }} button--{{ button_shape }}{% if button_outlined %} button--transparent{% endif %}{% if button_icon != blank %} button--icon{% endif %}{% endif %}{% if button_class != blank %} {{ button_class }}{% endif %}"
+  {% if button_link != blank %}
+    href="{{ button_link }}"
+    {% if button_target != blank %}
+      target="{{ button_target }}"
+      {% if button_target == '_blank' %}
+        rel="noopener noreferrer"
+      {% endif %}
+    {% endif %}
+  {% else %}
+    role="link"
+    aria-disabled="true"
+  {% endif %}
+  {{ button_attributes }}
+>
+  <span>{{ button_label }}</span>
+  {%- if button_icon != blank -%}
+    <span class="svg-wrapper relative overflow-hidden">
+      {{ button_icon }}
+      {{ button_icon }}
+    </span>
+  {%- endif -%}
+</a>

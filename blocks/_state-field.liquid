@@ -1,0 +1,48 @@
+{%- if block.settings.label != blank -%}
+  {%- liquid
+    assign label = block.settings.label
+    assign full_width = block.settings.full_width
+  -%}
+  <div
+    class="select-field__block form__field{% if full_width %} form__field--full{% endif %}"
+    id="AddressProvinceContainer_{{ section.id }}"
+    data-hide-on-no-provinces="false"
+    {{ block.shopify_attributes }}
+  >
+    <label class="field__label" for="AddressProvince_{{ section.id }}">
+      {{ label }}
+    </label>
+    <div class="field">
+      <select class="select__select" id="AddressProvince_{{ section.id }}" name="contact[{{ label | capitalize }}]" autocomplete="address-level1"></select>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "State field",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "This field is only visible when the form includes a Country field"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make field full width",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Field label",
+      "default": "Field label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "State field"
+    }
+  ]
+}
+{% endschema %}

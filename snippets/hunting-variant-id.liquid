@@ -1,0 +1,25 @@
+{%- liquid
+  assign candidate = variant | default: product.selected_or_first_available_variant
+  if candidate.product.id != blank and candidate.product.id != product.id
+    assign candidate = product.selected_or_first_available_variant
+  endif
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    if candidate.metafields.custom.is_hogue_hunting.value == true and candidate.matched != false
+      echo candidate.id
+    else
+      assign first_hunting_variant = nil
+      for hunting_variant in product.variants
+        if hunting_variant.metafields.custom.is_hogue_hunting.value == true and hunting_variant.matched != false
+          assign first_hunting_variant = first_hunting_variant | default: hunting_variant
+          if hunting_variant.available
+            assign first_hunting_variant = hunting_variant
+            break
+          endif
+        endif
+      endfor
+      echo first_hunting_variant.id
+    endif
+  else
+    echo candidate.id
+  endif
+-%}

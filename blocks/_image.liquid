@@ -1,0 +1,290 @@
+{%- liquid
+  assign image_behavior = block.settings.image_behavior
+  assign image_overlay_opacity = block.settings.image_overlay_opacity
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign image_overlay_color = block.settings.overlay_color
+    assign image_overlay_gradient = block.settings.overlay_gradient
+  endif
+  if block.settings.image != blank
+    assign desktop_image = block.settings.image
+    assign mobile_image = block.settings.mobile_image | default: desktop_image
+  elsif block.settings.mobile_image != blank
+    assign mobile_image = block.settings.mobile_image
+  endif
+  if block.settings.image_height == 'adapt'
+    assign desktop_ratio = desktop_image.aspect_ratio | default: 1
+    assign mobile_ratio = mobile_image.aspect_ratio | default: desktop_ratio
+  elsif block.settings.image_height == 'small'
+    assign desktop_ratio = 1.5
+    assign mobile_ratio = 1.5
+  elsif block.settings.image_height == 'medium'
+    assign desktop_ratio = 1.25
+    assign mobile_ratio = 1.25
+  elsif block.settings.image_height == 'large'
+    assign desktop_ratio = 1
+    assign mobile_ratio = 1
+  endif
+  assign image_min_height = block.settings.image_min_height
+  assign image_max_height = block.settings.image_max_height
+  assign image_fit = block.settings.image_fit
+  assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+  assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+  if disable_image_loading_effect
+    assign image_loading_effect = 'none'
+  else
+    assign image_loading_effect = settings.image_loading_effect
+  endif
+  if disable_image_hover_effect
+    assign image_hover_effect = 'none'
+  else
+    assign image_hover_effect = settings.image_hover_effect
+  endif
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+-%}
+<div
+  class="image__block element-spacing"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="relative">
+    <image-animation
+      class="media-wrapper media-wrapper--style"
+      data-image-animate="{{ image_loading_effect }}"
+      {%- if image_overlay_opacity != 0 -%}
+        style="
+          --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+          {% if enable_custom_colors %}
+          --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+          --overlay-color: rgb({{ image_overlay_color.rgba }});
+          {% endif %}
+        "
+      {%- endif -%}
+    >
+      <div class="media media--transparent media--ratio{% if image_behavior != 'none' %} media--{{ image_behavior }}{% endif %} media--{{ image_hover_effect }} media--fit-{{ image_fit }}"
+        style="
+          --max-height: {{ image_max_height }}px;
+          --min-height: {{ image_min_height }}px;
+          --ratio-desktop: {{ 1 | divided_by: desktop_ratio | times: 100 }}%;
+          --ratio-mobile: {{ 1 | divided_by: mobile_ratio | times: 100 }}%;
+        "
+      >
+        {%- if desktop_image != blank -%}
+          {%- liquid
+            assign sizes = '100vw'
+            assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+            if image_behavior == 'ambient'
+              assign sizes = '120vw'
+              assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
+            endif
+            assign fetch_priority = 'auto'
+            assign loading = 'lazy'
+            if section.index <= 2
+              assign loading = 'eager'
+              assign fetch_priority = 'high'
+            endif
+          -%}
+          {% render 'picture',
+            picture_classes: 'block absolute inset-0 w-full h-full overflow-hidden',
+            desktop_image: desktop_image,
+            mobile_image: mobile_image,
+            loading: loading,
+            sizes: sizes,
+            widths: widths,
+            default_width: 3840,
+            fetch_priority: fetch_priority
+          %}
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </image-animation>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Image",
+  "tag": null,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Upload an image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "select",
+      "id": "image_height",
+      "options": [
+      {
+        "value": "adapt",
+        "label": "Adapt to image"
+      },
+      {
+        "value": "small",
+        "label": "Small"
+      },
+      {
+        "value": "medium",
+        "label": "Medium"
+      },
+      {
+        "value": "large",
+        "label": "Large"
+      }],
+      "default": "medium",
+      "label": "Image height",
+      "info": "For best results, use an image with a 3:2 aspect ratio. [Learn more](https://help.shopify.com/manual/shopify-admin/productivity-tools/image-editor#understanding-image-aspect-ratio)"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "options": [
+        {
+          "value": "contain",
+          "label": "Original"
+        },
+        {
+          "value": "cover",
+          "label": "Fill"
+        }
+      ],
+      "default": "contain",
+      "label": "Image fit"
+    },
+    {
+      "type": "range",
+      "id": "image_min_height",
+      "min": 150,
+      "max": 600,
+      "step": 5,
+      "unit": "px",
+      "label": "Minimum height of the image",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "image_max_height",
+      "min": 200,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "label": "Maximum height of the image",
+      "default": 800
+    },
+    {
+      "type": "select",
+      "id": "image_behavior",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "ambient",
+        "label": "Ambient movement"
+      },
+      {
+        "value": "fixed",
+        "label": "Fixed background position"
+      }],
+      "default": "none",
+      "label": "Image behavior"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Image overlay opacity",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "overlay_gradient",
+      "label": "Overlay gradient",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image"
+    }
+  ]
+}
+{% endschema %}

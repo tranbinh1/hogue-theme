@@ -1,0 +1,105 @@
+.section__featured-blog .articles-label{
+  padding-bottom: 2.4rem;
+  margin-bottom: 2.4rem;
+  border-bottom: 0.1rem solid var(--color-border);
+}
+
+.section__featured-blog .articles-label h3{
+  font-size: 2.4rem;
+  font-weight: normal;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.section__featured-blog .grid__item--last .grid__item,
+.section__featured-blog .grid__item--last .grid--1-col .grid__item{
+  width: 100%;
+  max-width: 100%;
+}
+
+.section__featured-blog .grid__item--last .grid__item + .grid__item{
+  padding-top: 2.4rem;
+  margin-top: 2.4rem;
+  border-top: 0.1rem solid var(--color-border);
+}
+
+.section__featured-blog .card-article,
+.section__featured-blog .card-article .card__content{
+  color: currentColor;
+  background: transparent;
+}
+
+.section__featured-blog .card-article .card__content{
+  padding: 0;
+}
+
+.section__featured-blog .grid__item--first .card-article .card__content{
+  padding-top: 1.6rem;
+}
+
+.section__featured-blog .card-article .card__caption,
+.section__featured-blog .card-article .card__heading{
+  margin-bottom: 0.8rem;
+}
+
+.section__featured-blog .grid__item--first .card-article .card__heading{
+  --blog-card-title-font-size-desktop: 3.2rem;
+}
+
+.section__featured-blog .card-article .card__info{
+  margin-bottom: 1.6rem;
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__featured-blog .card-article .card__info > span + span::before{
+  content: "|";
+  display: inline;
+  padding: 0 0.8rem;
+  color: currentColor;
+}
+
+@media screen and (min-width: 750px) {
+  .section__featured-blog .grid__item--first :is(.card-wrapper, .card, .card__inner){
+    height: 100%;
+  }
+
+  .section__featured-blog .grid__item--first .card-article .card__inner{
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section__featured-blog .grid__item--first .card-article .card__content{
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding-top: 2.4rem;
+  }
+
+  .section__featured-blog .grid__item--first .card-article .card__information {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  .section__featured-blog .grid__item--first .card-article .card__heading {
+    flex-grow: 1;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__featured-blog .section__header{
+    margin-bottom: 4rem;
+  }
+
+  .section__featured-blog .featured-blog .grid__item--first{
+    width: calc(66.67% - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(66.67% - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__featured-blog .featured-blog .grid__item--last{
+    width: calc(33.33% - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(33.33% - var(--grid-item-offset) * 1 / 2);
+  }
+}

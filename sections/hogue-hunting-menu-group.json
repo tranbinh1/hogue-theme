@@ -1,0 +1,246 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "Hogue Hunting Menu",
+  "type": "custom.menu",
+  "sections": {
+    "menu": {
+      "type": "menu",
+      "settings": {
+        "desktop_dropdown_behavior": "hover",
+        "menu_lv_1_text_font": "heading",
+        "menu_lv_1_text_size": 16,
+        "menu_lv_1_text_style": "uppercase",
+        "menu_lv_1_text_thickness": "900",
+        "menu_lv_1_letter_spacing": 4,
+        "menu_lv_1_line_height": 150,
+        "menu_lv_2_text_font": "body",
+        "menu_lv_2_text_size": 16,
+        "menu_lv_2_text_style": "uppercase",
+        "menu_lv_2_text_thickness": "700",
+        "menu_lv_2_letter_spacing": 0,
+        "menu_lv_2_line_height": 150,
+        "menu_lv_3_text_font": "body",
+        "menu_lv_3_text_size": 16,
+        "menu_lv_3_text_style": "uppercase",
+        "menu_lv_3_text_thickness": "700",
+        "menu_lv_3_letter_spacing": 0,
+        "menu_lv_3_line_height": 150
+      }
+    },
+    "menu_drawer": {
+      "type": "menu-drawer",
+      "settings": {
+        "hogue_hunting_drawer_logo": "shopify://shop_images/hogue_huting_logo_drawer.png",
+        "menu_lv_1_text_font": "body",
+        "menu_lv_1_text_size": 18,
+        "menu_lv_1_text_style": "capitalize",
+        "menu_lv_1_text_thickness": "900",
+        "menu_lv_1_letter_spacing": 0,
+        "menu_lv_1_line_height": 150,
+        "menu_lv_2_text_font": "body",
+        "menu_lv_2_text_size": 16,
+        "menu_lv_2_text_style": "capitalize",
+        "menu_lv_2_text_thickness": "900",
+        "menu_lv_2_letter_spacing": 0,
+        "menu_lv_2_line_height": 150,
+        "menu_lv_3_text_font": "body",
+        "menu_lv_3_text_size": 16,
+        "menu_lv_3_text_style": "capitalize",
+        "menu_lv_3_text_thickness": "700",
+        "menu_lv_3_letter_spacing": 0,
+        "menu_lv_3_line_height": 120
+      }
+    },
+    "hunting_mega_drawer": {
+      "type": "hunting-mega-drawer",
+      "blocks": {
+        "menu_item_hCDkVz": {
+          "type": "menu_item",
+          "settings": {
+            "menu_item": "HUNTING GEAR",
+            "show_model_images": false
+          }
+        },
+        "hunting_knives_fixed_blades": {
+          "type": "promotion_banner",
+          "name": "Shop All Hunting Knives",
+          "settings": {
+            "menu_item": "HUNTING KNIVES",
+            "show_image": true,
+            "image": "shopify://shop_images/hogue_hunting_shop_all_nav.jpg",
+            "image_ratio": "adapt",
+            "image_overlay_opacity": 100,
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "caption": "",
+            "heading": "READY WHEN IT COUNTS",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 32,
+            "description": "",
+            "text_size_desktop": 16,
+            "text_size_mobile": 14,
+            "button_label": "SHOP ALL HUNTING KNIVES",
+            "button_link": "shopify://collections/hunting-knives",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "bottom",
+            "mobile_content_position": "bottom",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#171717",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.65) 100%)"
+          }
+        },
+        "hunting_knives_manual": {
+          "type": "promotion_banner",
+          "name": "Built for everyday carry",
+          "disabled": true,
+          "settings": {
+            "menu_item": "HUNTING KNIVES",
+            "show_image": true,
+            "image": "shopify://shop_images/hogue-huting-built-for-everyday-carry.jpg",
+            "image_ratio": "adapt",
+            "image_overlay_opacity": 100,
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "caption": "",
+            "heading": "BUILT FOR EVERYDAY CARRY",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 32,
+            "description": "",
+            "text_size_desktop": 16,
+            "text_size_mobile": 14,
+            "button_label": "SHOP MANUAL KNIVES",
+            "button_link": "shopify://collections/manual-knives",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "bottom",
+            "mobile_content_position": "bottom",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#171717",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.65) 100%)"
+          }
+        },
+        "hunting_gear_sig_sauer": {
+          "type": "promotion_banner",
+          "name": "Shop All Hunting Gear",
+          "settings": {
+            "menu_item": "HUNTING GEAR",
+            "show_image": true,
+            "image": "shopify://shop_images/hunting_gear_shop_all_nav.jpg",
+            "image_ratio": "adapt",
+            "image_overlay_opacity": 80,
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "caption": "",
+            "heading": "GEAR UP & GET OUT THERE",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 32,
+            "description": "",
+            "text_size_desktop": 16,
+            "text_size_mobile": 14,
+            "button_label": "SHOP ALL HUNTING GEAR",
+            "button_link": "shopify://collections/gear-accessories",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "bottom",
+            "mobile_content_position": "bottom",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#171717",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.65) 100%)"
+          }
+        },
+        "hunting_gear_doug_ritter": {
+          "type": "promotion_banner",
+          "name": "Purpose-built performance",
+          "disabled": true,
+          "settings": {
+            "menu_item": "HUNTING GEAR",
+            "show_image": true,
+            "image": "shopify://shop_images/hogue-hunting-purpose-built-performance.jpg",
+            "image_ratio": "adapt",
+            "image_overlay_opacity": 100,
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "caption": "",
+            "heading": "PURPOSE-BUILT PERFORMANCE",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 32,
+            "description": "",
+            "text_size_desktop": 16,
+            "text_size_mobile": 14,
+            "button_label": "SHOP DOUG RITTER",
+            "button_link": "shopify://collections/doug-ritter-knives",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "bottom",
+            "mobile_content_position": "bottom",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#171717",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.65) 100%)"
+          }
+        }
+      },
+      "block_order": [
+        "menu_item_hCDkVz",
+        "hunting_knives_fixed_blades",
+        "hunting_knives_manual",
+        "hunting_gear_sig_sauer",
+        "hunting_gear_doug_ritter"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "menu",
+    "menu_drawer",
+    "hunting_mega_drawer"
+  ]
+}

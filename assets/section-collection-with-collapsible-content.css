@@ -1,0 +1,332 @@
+.section__collection-with-collapsible-content .banner__content{
+  --min-height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.section__collection-with-collapsible-content .banner__box-wrapper{
+  justify-content: center!important;
+}
+
+.section__collection-with-collapsible-content .banner__box{
+  padding: 1.6rem;
+}
+
+.section__collection-with-collapsible-content .tab__header .collapsible-group {
+  margin-top: 2.4rem;
+}
+
+.section__collection-with-collapsible-content .accordions {
+  width: 100%;
+  color: rgba(var(--color-white), 1);
+}
+
+.section__collection-with-collapsible-content .accordions > .accordion {
+  /* padding-bottom: 1.6rem; */
+  border-bottom: 0.1rem solid rgba(230, 230, 230, 0.2);
+}
+
+.section__collection-with-collapsible-content .accordions > .accordion:not(:first-child) {
+  padding-top: 1.6rem;
+}
+
+.section__collection-with-collapsible-content .accordion__details .accordion__summary {
+  --icon-size: 3.2rem;
+  --horizontal-size: 2rem;
+  --vertical-size: .2rem;
+  color: currentColor!important;
+}
+
+.section__collection-with-collapsible-content .accordion__details .accordion__title {
+  width: 100%;
+  padding-right: var(--icon-size);
+  font-family: var(--font-body-family);
+  font-size: 2.4rem;
+  font-style: var(--font-body-style);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-base, 0);
+  line-height: var(--line-height-tight, 1.2);
+  text-transform: uppercase;
+}
+
+.section__collection-with-collapsible-content .accordion__details .accordion__icon {
+  --horizontal-size: 2rem;
+  --vertical-size: .2rem;
+}
+
+.section__collection-with-collapsible-content .accordion__details[open] .accordion__summary {
+  padding-bottom: 1.6rem;
+}
+
+.section__collection-with-collapsible-content .accordion__details .accordion__content {
+  padding-top: 0;
+  padding-bottom: 1.6rem;
+  border-top: none;
+}
+
+.section__collection-with-collapsible-content .tab__content-header{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1.6rem;
+}
+
+.section__collection-with-collapsible-content .tab__content-heading{
+  font-family: var(--font-heading-family);
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: var(--heading-letter-spacing, 0);
+  line-height: var(--heading-line-height, 1.2);
+  margin-top: 0;
+  margin-bottom: 0;
+  text-transform: uppercase;
+}
+
+.section__collection-with-collapsible-content .tab__content-buttons .link{
+  font-weight: bold;
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__collection-with-collapsible-content .tab__content .theme-swiper.has-navigation,
+.section__collection-with-collapsible-content .tab__content .theme-swiper.has-pagination{
+  padding-bottom: 4.2rem;
+}
+
+.section__collection-with-collapsible-content .tab__content .swiper-navigation{
+  --swiper-navigation-top-offset: auto;
+  --swiper-navigation-bottom-offset: 0;
+  --swiper-navigation-sides-offset: 0;
+}
+
+.section__collection-with-collapsible-content .swiper-navigation .swiper-button{
+  margin-top: 0;
+  bottom: var(--swiper-navigation-bottom-offset, 0);
+}
+
+.section__collection-with-collapsible-content .tab__content .swiper-pagination{
+  --swiper-pagination-bottom: 1rem;
+  z-index: var(--z-index-flat, 1);
+}
+
+.section__collection-with-collapsible-content .product-grid .product-grid__item.swiper-slide {
+  height: auto;
+}
+
+.section__collection-with-collapsible-content .product-grid .card-product{
+  box-shadow: var(--product-card-box-shadow);
+}
+
+.section__collection-with-collapsible-content .product-grid :is(.card-wrapper, .card-product, .card__inner) {
+  height: 100%;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__collection-with-collapsible-content .page-width--full .tab__content{
+    padding: 1.6rem;
+  }
+
+  .section__collection-with-collapsible-content .tab__content .theme-swiper-controls{
+    margin-top: 2.4rem;
+  }
+
+  .section__collection-with-collapsible-content .tab__content .swiper-navigation{
+    display: none;
+  }
+
+  .section__collection-with-collapsible-content .card-product .card__inner,
+  .section__collection-with-collapsible-content .card-product .card__content,
+  .section__collection-with-collapsible-content .card-product .card__information {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section__collection-with-collapsible-content .card-product .card__content,
+  .section__collection-with-collapsible-content .card-product .card__information {
+    flex: 1;
+  }
+
+  .section__collection-with-collapsible-content .card-product .card__extend-action {
+    margin-top: auto;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .section__collection-with-collapsible-content .tab__content .swiper-pagination{
+    --swiper-pagination-bottom: 0rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__collection-with-collapsible-content .banner__box{
+    padding: 1.6rem 2.4rem;
+  }
+
+  .section__collection-with-collapsible-content .tab__content{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .section__collection-with-collapsible-content .tab__content-box{
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .section__collection-with-collapsible-content .tab__content .theme-swiper.has-navigation,
+  .section__collection-with-collapsible-content .tab__content .theme-swiper.has-pagination{
+    padding-bottom: 4.8rem;
+  }
+}
+
+@media (min-width: 750px) and (max-width: 1032px) {
+  .section__collection-with-collapsible-content .banner,
+  .section__collection-with-collapsible-content .banner :is(.banner__media, .media-wrapper, .media) {
+    height: 100%;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__collection-with-collapsible-content .tab__header :is(.banner, .banner__media, .media-wrapper, .media){
+    height: 100%;
+  }
+  
+  .section__collection-with-collapsible-content .banner__box{
+    padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  }
+
+  .section__collection-with-collapsible-content .tab__header .collapsible-group {
+    margin-top: 3rem;
+  }
+
+  .section__collection-with-collapsible-content .tab__content{
+    padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  }
+
+  .section__collection-with-collapsible-content .tab__content-header{
+    margin-bottom: 2.4rem;
+  }
+
+  .section__collection-with-collapsible-content .tab__content .theme-swiper.has-navigation,
+  .section__collection-with-collapsible-content .tab__content .theme-swiper.has-pagination{
+    padding-bottom: 6rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__collection-with-collapsible-content .tab__header{
+    width: calc(60rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(60rem - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-with-collapsible-content .tab__header .collapsible-group {
+    margin-top: 4rem;
+  }
+
+  .section__collection-with-collapsible-content .banner__box{
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+
+  .section__collection-with-collapsible-content .tab__content{
+    width: calc(100% - 60rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(100% - 60rem - var(--grid-item-offset) * 1 / 2);
+    padding: clamp(2.4rem, 3.5vw, 4rem);
+  }
+
+  .section__collection-with-collapsible-content .tab__content .theme-swiper.has-navigation,
+  .section__collection-with-collapsible-content .tab__content .theme-swiper.has-pagination{
+    padding-bottom: 7.2rem;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .section__collection-with-collapsible-content .tab__header{
+    width: calc(64rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(64rem - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-with-collapsible-content .tab__content{
+    width: calc(100% - 64rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(100% - 64rem - var(--grid-item-offset) * 1 / 2);
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__collection-with-collapsible-content .page-width--full{
+    --padding-full-width: max(calc(2 * var(--page-padding-inline)), calc((100vw - var(--page-width)) / 2) + var(--page-padding-inline) / 2);
+  }
+
+  .section__collection-with-collapsible-content .tab__header{
+    width: calc(72rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(72rem - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-with-collapsible-content .tab__header .collapsible-group {
+    margin-top: 6.4rem;
+  }
+
+  .section__collection-with-collapsible-content .tab__content{
+    width: calc(100% - 72rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(100% - 72rem - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-with-collapsible-content .banner__box{
+    padding-top: 10rem;
+    padding-bottom: 10rem;
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .banner__box{
+    padding-left: 8rem;
+    padding-right: clamp(2.4rem, 3.5vw, 5.6rem);
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .grid--reverse-large .banner__box{
+    padding-left: clamp(2.4rem, 3.5vw, 5.6rem);
+    padding-right: var(--padding-full-width);
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .tab__content{
+    padding-left: clamp(2.4rem, 3.5vw, 5.6rem);
+    padding-right: var(--padding-full-width);
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .grid--reverse-large .tab__content{
+    padding-right: clamp(2.4rem, 3.5vw, 5.6rem);
+    padding-left: var(--padding-full-width);
+  }
+}
+
+@media screen and (min-width: 2000px) {
+  .section__collection-with-collapsible-content .page-width--full .grid{
+    --tab-header-width: clamp(0px, calc(50% - var(--grid-item-offset) * 1 / 2), 1000px);
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .tab__header{
+    width: var(--tab-header-width);
+    max-width: var(--tab-header-width);
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .tab__content{
+    width: calc(100% - var(--tab-header-width) - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(100% - var(--tab-header-width) - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .banner__box{
+    padding-left: 8rem;
+    padding-right: clamp(2.4rem, 3.5vw, 5.6rem);
+  }
+
+  .section__collection-with-collapsible-content .page-width--full .grid--reverse-large .banner__box{
+    padding-left: clamp(2.4rem, 3.5vw, 5.6rem);
+    padding-right: 8rem;
+  }
+}
+.section__collection-with-collapsible-content .tab__header .collapsible-group {
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}

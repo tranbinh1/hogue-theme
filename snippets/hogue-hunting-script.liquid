@@ -1,0 +1,106 @@
+<script>
+(() => {
+  const config = window.hogueHuntingConfig;
+  const filterKey = 'filter.v.m.custom.is_hogue_hunting';
+  const current = new URL(window.location.href);
+  const typeOf = (url) => /\/products\//.test(url.pathname) ? 'product' : /\/collections\/[^/]+/.test(url.pathname) ? 'collection' : null;
+  const huntingActive = config.hunting || current.searchParams.get('seg') === 'hunt';
+  const active = () => huntingActive;
+  const url = (value, hunting = active()) => {
+    const target = new URL(value, window.location.href);
+    if (target.origin !== window.location.origin || !/^https?:$/.test(target.protocol)) return target;
+    const type = typeOf(target);
+    if (!type) return target;
+    const view = target.searchParams.get('view');
+    if (hunting) {
+      target.searchParams.set('seg', 'hunt');
+      target.searchParams.set('view', view === 'quick-add' || view === 'quick-add-hunting' ? 'quick-add-hunting' : 'hogue-hunting');
+      if (type === 'collection') target.searchParams.set(filterKey, config.filterValue);
+    } else if (target.searchParams.get('seg') === 'hunt' || view === 'hogue-hunting' || view === 'quick-add-hunting') {
+      target.searchParams.delete('seg');
+      if (view === 'hogue-hunting' || view === 'quick-add-hunting') target.searchParams.delete('view');
+      target.searchParams.delete(filterKey);
+    }
+    return target;
+  };
+  const search = (params) => {
+    const target = new URL(window.location.pathname, window.location.origin);
+    target.search = typeof params === 'string' ? params : params.toString();
+    return url(target.href).searchParams.toString();
+  };
+  window.HogueHunting = { active, url, search, filterKey };
+
+  // Normalize direct-entry URLs before the body paints. Skip performance audits and AJAX modal responses.
+  if (!window.isPerformanceAudit?.() && !current.searchParams.get('view')?.startsWith('quick-add') && !current.searchParams.has('section_id') && !current.searchParams.has('sections')) {
+    let hunting = active();
+    // A normal URL never enters hunting, even when the product's default variant is a hunting variant.
+    if (hunting && typeOf(current) === 'product' && config.product) {
+      if (!config.product.selectedHunting) {
+        if (config.product.fallbackId) current.searchParams.set('variant', config.product.fallbackId);
+        else hunting = false;
+      } else if (!current.searchParams.get('variant')) {
+        current.searchParams.set('variant', config.product.selectedId);
+      }
+    }
+    const normalized = url(current.href, hunting);
+    if (normalized.href !== window.location.href) window.location.replace(normalized.href);
+  }
+
+  // The cart page has no hunting URL context, so remember the last browsed segment for its "keep shopping" links.
+  const segmentKey = 'hogueSegment';
+  const isCartPage = {{ request.page_type | json }} === 'cart';
+  let huntingSegment = active();
+  try {
+    if (isCartPage) huntingSegment = huntingSegment || sessionStorage.getItem(segmentKey) === 'hunt';
+    else if (active()) sessionStorage.setItem(segmentKey, 'hunt');
+    else sessionStorage.removeItem(segmentKey);
+  } catch (error) {}
+  if (huntingSegment) {
+    // Swapped on hover/focus/click so cart sections re-rendered over AJAX stay correct.
+    ['pointerover', 'focusin', 'click', 'auxclick', 'contextmenu'].forEach((eventName) => {
+      document.addEventListener(eventName, (event) => {
+        const element = event.target.closest?.('a[data-hunting-href]');
+        if (!element) return;
+        const target = url(element.dataset.huntingHref, true);
+        const normalized = target.pathname + target.search + target.hash;
+        if (element.getAttribute('href') !== normalized) element.setAttribute('href', normalized);
+      }, true);
+    });
+  }
+
+  if (!active()) return;
+  const preparedLinks = new WeakMap();
+  const prepare = (element) => {
+    if (element.closest('[data-hunting-exit]')) return;
+    const attribute = element.matches('a[href]') ? 'href' : 'data-product-url';
+    const value = element.getAttribute(attribute);
+    if (!value || value.startsWith('#') || preparedLinks.get(element) === value) return;
+    if (!/\/(?:products|collections)\//.test(value) && !value.startsWith('?')) return;
+    const target = url(value);
+    if (target.origin !== window.location.origin || !typeOf(target)) return;
+    const normalized = target.pathname + target.search + target.hash;
+    if (value !== normalized) element.setAttribute(attribute, normalized);
+    preparedLinks.set(element, normalized);
+  };
+  // Lazy-loaded menu and card templates are normalized before their existing handlers run.
+  ['click', 'auxclick', 'contextmenu'].forEach((eventName) => {
+    document.addEventListener(eventName, (event) => {
+      const element = event.target.closest?.('a[href], [data-product-url]');
+      if (element) prepare(element);
+    }, true);
+  });
+  document.addEventListener('submit', (event) => {
+    if (!active() || event.target.method.toLowerCase() !== 'get') return;
+    const target = url(event.target.action || window.location.href);
+    if (target.origin !== window.location.origin || !typeOf(target)) return;
+    for (const key of ['seg', 'view', filterKey]) {
+      if (!target.searchParams.has(key)) continue;
+      let input = [...event.target.elements].find((field) => field.name === key);
+      if (!input) {
+        input = document.createElement('input'); input.type = 'hidden'; input.name = key; event.target.append(input);
+      }
+      input.value = target.searchParams.get(key);
+    }
+  }, true);
+})();
+</script>

@@ -1,0 +1,15 @@
+{% comment %}
+  Variant-dependent hidden cart properties.
+  Synced on every variant change by syncLinkedVariant() in
+  product-variant-picker.js (it replaces this whole div's innerHTML), so
+  anything variant-specific must live inside it rather than next to it.
+  Accepts:
+  - variant: {Object} the variant the customer selected.
+  - product: {Object} the product page the customer is on.
+{% endcomment %}
+<div class="linked-variant-fields hidden">
+  {%- if variant.metafields.custom.link_product.value != blank -%}
+    <input type="hidden" name="properties[Selected from]" value="{{ product.title | escape }}">
+  {%- endif -%}
+  {%- render 'cart-spec-property', product: product, variant: variant -%}
+</div>

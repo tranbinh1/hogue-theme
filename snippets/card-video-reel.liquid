@@ -1,0 +1,138 @@
+{% comment %}
+  Renders a video reel card
+
+  Accepts:
+  - card: {Object} - block setting (required)
+  - sizes: {String} - sizes attribute for the image (optional)
+  Usage:
+  {% render 'card-video-reel', card: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign card_product = card.product
+  assign current_variant = card_product.selected_or_first_available_variant
+  assign variant_id = card.variant_id | strip
+  if card_product != blank and variant_id != blank
+    for product_variant in card_product.variants
+      assign product_variant_id = product_variant.id | append: ''
+      if product_variant_id == variant_id
+        assign current_variant = product_variant
+        break
+      endif
+    endfor
+  endif
+  assign has_video = false
+  assign element_tag = 'div'
+  assign video = card.video
+  assign video_url = card.video_url
+  if video != null or video_url != null
+    assign has_video = true
+    assign element_tag = 'video-media'
+    assign video_id = video.id | default: video_url.id
+    assign video_alt = 'video.load_video' | t: description: video.alt | escape
+    assign video_description = card.video_description | default: video_alt
+    assign enable_structured_data_schema = card.enable_structured_data_schema
+  else
+    assign enable_structured_data_schema = false
+  endif
+  if is_duplicate
+    assign enable_structured_data_schema = false
+  endif
+  assign image = card.video.preview_image | default: card.image
+  assign default_width = default_width | default: 1500
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  assign image_overlay_opacity = card.image_overlay_opacity
+  assign enable_custom_colors = card.enable_custom_colors
+  if enable_custom_colors
+    assign image_overlay_color = card.image_overlay_color
+    assign image_overlay_gradient = card.overlay_gradient
+  endif
+-%}
+<div class="card-wrapper video-reel-card-wrapper overflow-hidden w-full">
+  <div class="card card-video-reel border-box">
+    <div class="card__inner relative">
+      <div class="card__media"
+        {% if card_product != blank %}
+          title="{% render 'product-variant-media-title', product: card_product, variant: current_variant %}"
+        {% endif %}
+      >
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+          {%- if image_overlay_opacity != 0 -%}
+            style="
+              --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+              {% if enable_custom_colors %}
+              --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+              --overlay-color: rgb({{ image_overlay_color.rgba }});
+              {% endif %}
+            "
+          {%- endif -%}
+        >
+          <{{ element_tag }} class="media media--transparent media--{{ image_hover_effect }}"
+            {% if has_video %}
+              data-media-id="{{ video_id }}"
+              {% unless video %}
+                host="{{ video_url.type }}"
+              {% endunless %}
+            {% endif %}
+          >
+            {%- if has_video -%}
+              <button class="media__poster media__poster--transparent" type="button" aria-label="{{ video_alt }}" id="Deferred-Poster-{{ video_id }}">
+            {%- endif -%}
+              {%- if image != blank -%}
+                {% render 'image',
+                  image: image,
+                  class: 'motion-reduce',
+                  loading: 'lazy',
+                  sizes: sizes,
+                  widths: '275, 550, 710, 1420',
+                  default_width: default_width
+                %}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+            {%- if has_video -%}
+              </button>
+              <template>
+                {% render 'video',
+                  video: video,
+                  video_url: video_url,
+                  video_id: video_id,
+                  video_alt: video_alt,
+                  enable_video_looping: true,
+                  enable_video_autoplay: true
+                %}
+              </template>
+              {%- if show_play_pause_button -%}
+                {% render 'video-toggle-button',
+                  video_id: video_id,
+                  is_play: true
+                %}
+              {%- endif -%}
+              {%- if show_muted_unmuted_button -%}
+                {% render 'video-volumn-button',
+                  video_id: video_id,
+                  is_muted: true
+                %}
+              {%- endif -%}
+            {%- endif -%}
+          </{{ element_tag }}>
+        </image-animation>
+      </div>
+    </div>
+  </div>
+  {%- if enable_structured_data_schema -%}
+    {%- liquid
+      capture video_schema
+        render 'video-schema', video: video, video_url: video_url, video_description: video_description, video_preview: image, video_heading: card.video_heading, section_id: section.id
+      endcapture
+    -%}
+    <script type="application/ld+json">
+      {
+        "@context": "http://schema.org",
+        {{ video_schema }}
+      }
+    </script>
+  {%- endif -%}
+</div>

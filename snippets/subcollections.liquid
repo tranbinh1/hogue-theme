@@ -1,0 +1,184 @@
+{%- liquid
+  assign current_items = ''
+  assign parent_link = collection
+  assign parent_link_title = collection.title
+  assign parent_link_url = collection.url
+  assign count_subcollections = 0
+  assign subcollections_list = ''
+  assign subcollections_list_title = ''
+  assign subcollection_active = ''
+  for link in subcollections.links
+    if link.active and link.levels == 0
+      if link.type == 'collection_link'
+        assign parent = subcollections
+        assign parent_links = subcollections.links
+      endif
+    endif
+    if link.active and link.levels > 0 and link.child_active == false
+      unless current_items contains link.title or current_items contains link.object.title
+        for subcollection_link in link.links
+          if subcollection_link.type == 'collection_link'
+            if subcollections_list != ''
+              assign subcollections_list = subcollections_list | append: ','
+            endif
+            assign subcollections_list = subcollections_list | append: subcollection_link.object.handle
+            if subcollections_list_title != ''
+              assign subcollections_list_title = subcollections_list_title | append: ','
+            endif
+            assign subcollections_list_title = subcollections_list_title | append: subcollection_link.title
+            assign count_subcollections = count_subcollections | plus: 1
+          endif
+        endfor
+        assign current_items = current_items | append: link.title | append: link.object.title
+      endunless
+    endif
+    for sub_link in link.links
+      if sub_link.active and sub_link.levels == 0
+        if sub_link.type == 'collection_link'
+          assign parent = link
+          assign parent_links = link.links
+        endif
+      endif
+      if sub_link.active and sub_link.levels > 0 and sub_link.child_active == false
+        unless current_items contains sub_link.title or current_items contains sub_link.object.title
+          for subcollection_link in sub_link.links
+            if subcollection_link.type == 'collection_link'
+              unless sub_link.url == subcollection_link.url
+                if subcollections_list != ''
+                  assign subcollections_list = subcollections_list | append: ','
+                endif
+                assign subcollections_list = subcollections_list | append: subcollection_link.object.handle
+                if subcollections_list_title != ''
+                  assign subcollections_list_title = subcollections_list_title | append: ','
+                endif
+                assign subcollections_list_title = subcollections_list_title | append: subcollection_link.title
+                assign count_subcollections = count_subcollections | plus: 1
+              endunless
+            endif
+          endfor
+          assign current_items = current_items | append: sub_link.title | append: sub_link.object.title
+        endunless
+      endif
+      for sub_sub_link in sub_link.links
+        if sub_sub_link.active and sub_sub_link.levels == 0
+          if sub_sub_link.type == 'collection_link'
+            assign parent = sub_link
+            assign parent_links = sub_link.links
+          endif
+        endif
+        if sub_sub_link.active and sub_sub_link.url == sub_link.url
+          unless current_items contains sub_sub_link.title or current_items contains sub_sub_link.object.title
+            for subcollection_link in sub_link.links
+              if subcollection_link.type == 'collection_link'
+                unless sub_link.url == subcollection_link.url
+                  if subcollections_list != ''
+                    assign subcollections_list = subcollections_list | append: ','
+                  endif
+                  assign subcollections_list = subcollections_list | append: subcollection_link.object.handle
+                  if subcollections_list_title != ''
+                    assign subcollections_list_title = subcollections_list_title | append: ','
+                  endif
+                  assign subcollections_list_title = subcollections_list_title | append: subcollection_link.title
+                  assign count_subcollections = count_subcollections | plus: 1
+                endunless
+              endif
+            endfor
+            assign current_items = current_items | append: sub_sub_link.title | append: sub_sub_link.object.title
+          endunless
+        elsif sub_sub_link.active and sub_sub_link.levels > 0
+          unless current_items contains sub_sub_link.title or current_items contains sub_sub_link.object.title
+            for subcollection_link in sub_sub_link.links
+              if subcollection_link.type == 'collection_link'
+                unless sub_sub_link.url == subcollection_link.url
+                  if subcollections_list != ''
+                    assign subcollections_list = subcollections_list | append: ','
+                  endif
+                  assign subcollections_list = subcollections_list | append: subcollection_link.object.handle
+                  if subcollections_list_title != ''
+                    assign subcollections_list_title = subcollections_list_title | append: ','
+                  endif
+                  assign subcollections_list_title = subcollections_list_title | append: subcollection_link.title
+                  assign count_subcollections = count_subcollections | plus: 1
+                endunless
+              endif
+            endfor
+            assign current_items = current_items | append: sub_sub_link.title | append: sub_sub_link.object.title
+          endunless
+        endif
+      endfor
+    endfor
+  endfor
+  if count_subcollections == 0
+    if parent_links.size > 0
+      assign parent_link = parent.object
+      assign parent_link_title = parent_link.title
+      assign parent_link_url = parent_link.url
+      for link in parent_links
+        if link.active
+          assign subcollection_active = link
+        endif
+        unless current_items contains link.title or current_items contains link.object.title
+          if link.type == 'collection_link'
+            if subcollections_list != ''
+              assign subcollections_list = subcollections_list | append: ','
+            endif
+            assign subcollections_list = subcollections_list | append: link.object.handle
+            if subcollections_list_title != ''
+              assign subcollections_list_title = subcollections_list_title | append: ','
+            endif
+            assign subcollections_list_title = subcollections_list_title | append: link.title
+            assign count_subcollections = count_subcollections | plus: 1
+            assign current_items = current_items | append: link.title | append: link.object.title
+          endif
+        endunless
+      endfor
+    endif
+  endif
+-%}
+{%- if count_subcollections > 0 -%}
+  {%- liquid
+    assign subcollections_list = subcollections_list | split: ','
+    assign subcollections_list_title = subcollections_list_title | split: ','
+    assign has_show_more = false
+    if count_subcollections > 8
+      assign has_show_more = true
+    endif
+  -%}
+  <ul class="[subcollections_class] list-unstyled" role="list">
+    {%- if parent_link != blank -%}
+      <li class="[subcollections_item_class]" role="listitem">
+        <a href="{% render 'hunting-url', url: parent_link_url %}" class="link link--hover{% if subcollection_active == '' %} link--active{% endif %}">
+          <span>{{ 'subcollections.all' | t: collection_name: parent_link_title }}</span>
+        </a>
+      </li>
+    {%- endif -%}
+    {%- for subcollection_link in subcollections_list -%}
+      {%- assign subcollection = collections[subcollection_link] -%}
+      {%- if subcollection != empty -%}
+        {%- liquid
+          assign collection_title = subcollections_list_title[forloop.index0] | default: subcollection.title
+          assign collection_url = subcollection.url
+        -%}
+        <li class="[subcollections_item_class]{% if has_show_more and forloop.index > 8 %} show-more-item hidden{% endif %}" role="listitem">
+          <a href="{% render 'hunting-url', url: collection_url %}" class="link link--hover{% if subcollection_active.title contains collection_title or subcollection_active.object.title contains collection_title %} link--active{% endif %}">
+            <span>{{ collection_title }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if has_show_more -%}
+      <li class="[subcollections_item_class] [subcollections_item_class]--show-more" role="listitem">
+        <show-more-button class="show-more-button block left no-js-hidden">
+          <button class="show-more-button__button appearance-none inline-flex items-center cursor-pointer text-body text-small" id="Show-More-Subcollections"
+            type="button"
+            data-show-more-text="{{ 'subcollections.show_more' | t }}"
+            data-show-less-text="{{ 'subcollections.show_less' | t }}"
+          >
+            <span>{{ 'subcollections.show_more' | t }}</span>
+            <svg class="icon icon-caret" aria-hidden="true" focusable="false"><use href="#icon-caret"></svg>
+          </button>
+        </show-more-button>
+      </li>
+    {%- endif -%}
+  </ul>
+{%- endif -%}

@@ -1,0 +1,1215 @@
+{% comment %} TODO: assign `product.selected_or_first_available_variant` to variable and replace usage to reduce verbosity {% endcomment %}
+{%- liquid
+  assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+  assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+  if disable_image_loading_effect
+    assign image_loading_effect = 'none'
+  else
+    assign image_loading_effect = settings.image_loading_effect
+  endif
+  if disable_image_hover_effect
+    assign image_hover_effect = 'none'
+  else
+    assign image_hover_effect = settings.image_hover_effect
+  endif
+  assign current_variant = product.selected_or_first_available_variant
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    capture hunting_variant_id
+      render 'hunting-variant-id', product: product
+    endcapture
+    assign hunting_variant_id = hunting_variant_id | strip | plus: 0
+    assign current_variant = product.variants | where: 'id', hunting_variant_id | first
+    assign variant_resolved = true
+  endif
+  assign product_form_id = 'product-form-' | append: section.id
+-%}
+<div id="MainProduct-{{ section.id }}" data-section="{{ section.id }}">
+  {{ 'section-product.css' | asset_url | stylesheet_tag }}
+  <div class="product product--quick-add product--left{% if product.media.size == 0 %} product--no-media{% endif %} clearfix">
+    <div class="product__media-wrapper product__item">
+      <div class="product-media">
+        {%- liquid
+          assign media_count = product.media.size
+          assign page_width = settings.page_width
+        -%}
+        {%- capture sizes -%}   
+          (min-width: {{ page_width }}px) {{ page_width | minus: 100 | round }}px, (min-width: 1033px) calc(100vw - 10rem), (min-width: 750px) calc((100vw - 11.5rem) / 2), calc(100vw - 4rem)
+        {%- endcapture -%}
+        <div
+          id="GalleryViewerQuickAdd-{{ section.id }}"
+          class="product-media__list"
+          role="region"
+          aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
+        >
+          <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
+          {%- if media_count > 0 -%}
+            {%- liquid
+              assign featured_media = current_variant.featured_media
+              if featured_media == nil or featured_media.media_type != 'image'
+                assign featured_media = product.media | where: 'media_type', 'image' | first
+              endif
+            -%}
+            <div class="product-images">
+              <div class="product-main-image block relative">
+                <div class="product__media">
+                  {%- if featured_media != nil -%}
+                    {%- liquid
+                      assign media_ratio = section.settings.media_ratio
+                      if media_ratio == 'adapt'
+                        assign ratio = featured_media.preview_image.aspect_ratio | default: 1
+                      endif
+                    -%}
+                    <div class="product__media-item product__media-item--image" data-media-id="{{ section.id }}-{{ featured_media.id }}">
+                      <image-animation class="media-wrapper media-wrapper--style" data-image-animate="{{ image_loading_effect }}">
+                        <div class="media media--transparent media--{{ media_ratio }} media--{{ image_hover_effect }}"
+                          {% if media_ratio == 'adapt' %}
+                            style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+                          {% endif %}
+                        >
+                          {% render 'image',
+                            image: featured_media.preview_image,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            sizes: sizes,
+                            widths: '275, 550, 710, 1420',
+                            default_width: 1500
+                          %}
+                        </div>
+                      </image-animation>
+                    </div>
+                  {%- else -%}
+                    <div class="product__media-item product__media-item--image">
+                      <div class="media-wrapper media-wrapper--style">
+                        <div class="media media--transparent media--square media--fit-contain">
+                          {%- assign placeholder_image = settings.product_placeholder_image -%}
+                          {%- render 'placeholder-image',
+                            placeholder_image: placeholder_image,
+                            placeholder_default: 'product-1',
+                            placeholder_alt: product.title,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            sizes: sizes,
+                            widths: '275, 550, 710, 1420',
+                            default_width: 1500
+                          -%}
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- else -%}
+            <div class="product-images">
+              <div class="product-main-image block relative">
+                <div class="product__media">
+                  <div class="product__media-item product__media-item--image">
+                    <div class="media-wrapper media-wrapper--style">
+                      <div class="media media--transparent media--square media--fit-contain">
+                        {%- assign placeholder_image = settings.product_placeholder_image -%}
+                          {%- render 'placeholder-image',
+                            placeholder_image: placeholder_image,
+                            placeholder_default: 'product-1',
+                            placeholder_alt: product.title,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            sizes: sizes,
+                            widths: '275, 550, 710, 1420',
+                            default_width: 1500
+                          -%}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+    <div class="product__info-wrapper product__item">
+      <product-info
+        id="ProductInfo-{{ section.id }}"
+        data-section="{{ section.id }}"
+        data-url="{{ product.url | split: "?" | first }}?view={% if template.suffix == 'quick-add-hunting' %}quick-add-hunting{% else %}quick-add{% endif %}"
+        class="product-info block"
+      >
+        {% render 'product-info',
+          product: product,
+          variant: current_variant,
+          variant_resolved: variant_resolved,
+          section: section,
+          product_form_id: product_form_id,
+          is_quick_add: true
+        %}
+      </product-info>
+    </div>
+  </div>
+  {%- liquid
+    assign files = 'product.js,'
+    if product.variants.size > 1
+      assign files = files | append: 'product-variant-picker.js'
+    endif
+    assign files = files | split: ','
+  -%}
+  <script>
+    {%- for file in files -%}
+      {%- if file != blank -%}
+        {%- liquid
+          assign file_id = file | replace: ".js", "-js" | strip | append: "-file"
+          assign file_name = file_id | replace: "-", "_"
+        -%}
+        if (!document.querySelector(`#{{ file_id }}`)) {
+          let {{ file_name }} = document.createElement('script');
+          {{ file_name }}.setAttribute('src', `{{ file | asset_url }}`);
+          {{ file_name }}.setAttribute('id', '{{ file_id }}');
+          document.body.appendChild({{ file_name }});
+        }
+      {%- endif -%}
+    {%- endfor -%}
+  </script>
+</div>
+{% schema %}
+{
+  "name": "Product",
+  "tag": "section",
+  "class": "section section-main-product",
+  "blocks": [
+    {
+      "type": "divider",
+      "name": "Divider",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Border"
+        },
+        {
+          "type": "select",
+          "id": "border_style",
+          "label": "Border style",
+          "default": "solid",
+          "options": [
+            {
+              "label": "Solid",
+              "value": "solid"
+            },
+            {
+              "label": "Dashed",
+              "value": "dashed"
+            },
+            {
+              "label": "Dotted",
+              "value": "dotted"
+            },
+            {
+              "label": "Double",
+              "value": "double"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "border_thickness",
+          "label": "Thickness",
+          "min": 0.5,
+          "max": 5,
+          "step": 0.5,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "range",
+          "id": "corner_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Border color",
+          "default": "#E6E6E6",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "text_font",
+          "options": [
+            {
+              "value": "body",
+              "label": "Body font"
+            },
+            {
+              "value": "heading",
+              "label": "Heading font"
+            }
+          ],
+          "default": "heading",
+          "label": "Font"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 40,
+          "min": 14,
+          "max": 60,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 40,
+          "min": 14,
+          "max": 40,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px"
+        },
+        {
+          "type": "select",
+          "id": "text_style",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "uppercase",
+              "label": "Uppercase"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            }
+          ],
+          "default": "none",
+          "label": "Text transform"
+        },
+        {
+          "type": "select",
+          "id": "text_thickness",
+          "options": [
+            {
+              "value": "thin",
+              "label": "Thin"
+            },
+            {
+              "value": "extra-light",
+              "label": "Extra light"
+            },
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "regular",
+              "label": "Regular"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "semibold",
+              "label": "Semibold"
+            },
+            {
+              "value": "bold",
+              "label": "Bold"
+            },
+            {
+              "value": "extrabold",
+              "label": "Extra bold"
+            },
+            {
+              "value": "black",
+              "label": "Black"
+            }
+          ],
+          "default": "medium",
+          "label": "Text weight",
+          "info": "The thickness available depend on the font that is currently set"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+     {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "<p>Give your customers some information of your product</p>",
+          "label": "Text"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 14,
+          "min": 14,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 14,
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px"
+        },
+        {
+          "type": "select",
+          "id": "text_thickness",
+          "options": [
+            {
+              "value": "thin",
+              "label": "Thin"
+            },
+            {
+              "value": "extra-light",
+              "label": "Extra light"
+            },
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "regular",
+              "label": "Regular"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "semibold",
+              "label": "Semibold"
+            },
+            {
+              "value": "bold",
+              "label": "Bold"
+            },
+            {
+              "value": "extrabold",
+              "label": "Extra bold"
+            },
+            {
+              "value": "black",
+              "label": "Black"
+            }
+          ],
+          "default": "medium",
+          "label": "Text weight",
+          "info": "The thickness available depend on the font that is currently set"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_read_more_button",
+          "label": "Enable 'Read more' button",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "max_lines_desktop",
+          "default": 5,
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "label": "Maximum lines on desktop",
+          "visible_if": "{{ block.settings.enable_read_more_button == true }}"
+        },
+        {
+          "type": "range",
+          "id": "max_lines_mobile",
+          "default": 5,
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "label": "Maximum lines on mobile",
+          "visible_if": "{{ block.settings.enable_read_more_button == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "property",
+      "name": "Property",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "metafields",
+          "label": "Metafields",
+          "info": "Enter the namespace and key of each metafield on its own line.",
+          "placeholder": "custom.material\ncustom.size"
+        },
+        {
+          "type": "select",
+          "id": "metafield_source",
+          "options": [
+            {
+              "value": "variant",
+              "label": "Variant"
+            },
+            {
+              "value": "product",
+              "label": "Product"
+            }
+          ],
+          "default": "variant",
+          "label": "Metafield source",
+          "info": "Choose whether to render metafields from the product or selected variant."
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "sku",
+      "name": "SKU",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "inventory",
+      "name": "Inventory status",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "In stock colors"
+        },
+        {
+          "type": "color",
+          "id": "instock_background_color",
+          "label": "Background color",
+          "default": "#D4EDDA",
+          "alpha": true
+        },
+        {
+          "type": "color",
+          "id": "instock_text_color",
+          "label": "Text color",
+          "default": "#155724",
+          "alpha": true
+        },
+        {
+          "type": "header",
+          "content": "Low stock colors"
+        },
+        {
+          "type": "color",
+          "id": "lowstock_background_color",
+          "label": "Background color",
+          "default": "#F8D7DA",
+          "alpha": true
+        },
+        {
+          "type": "color",
+          "id": "lowstock_text_color",
+          "label": "Text color",
+          "default": "#721C24",
+          "alpha": true
+        },
+        {
+          "type": "header",
+          "content": "Out of stock colors"
+        },
+        {
+          "type": "color",
+          "id": "outofstock_background_color",
+          "label": "Background color",
+          "default": "#F8D7DA",
+          "alpha": true
+        },
+        {
+          "type": "color",
+          "id": "outofstock_text_color",
+          "label": "Text color",
+          "default": "#721C24",
+          "alpha": true
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_quantity_selector",
+          "default": false,
+          "label": "Show quantity selector"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "default": true,
+          "label": "Show dynamic checkout buttons",
+          "info": "Using the payment methods available on your store, customers see their preferred option, like PayPal or Apple Pay. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_gift_card_recipient",
+          "default": true,
+          "label": "Show recipient information form for gift cards",
+          "info": "Allows buyers to send gift cards on a scheduled date along with a personal message. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/add-gift-card-recipient-fields)"
+        },
+        {
+          "type": "header",
+          "content": "Add to cart button"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_subtotal",
+          "default": false,
+          "label": "Show subtotal"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "paragraph",
+          "content": "Add to cart button",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_text",
+          "label": "Text color",
+          "default": "#FFFFFF",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_background",
+          "label": "Background color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "add_to_cart_background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_border",
+          "label": "Border color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_text_hover",
+          "label": "Text color on hover",
+          "default": "#FFFFFF",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_background_hover",
+          "label": "Background color on hover",
+          "default": "#FFC233",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "add_to_cart_background_gradient_hover",
+          "label": "Background gradient on hover",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_border_hover",
+          "label": "Border color on hover",
+          "default": "#FFC233",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Learn more about [media types.](https://help.shopify.com/manual/products/product-media)"
+    },
+    {
+      "type": "select",
+      "id": "media_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to featured image"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (2:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (16:9)"
+        },
+        {
+          "value": "tall",
+          "label": "Tall (9:16)"
+        },
+        {
+          "value": "classic",
+          "label": "Classic (9:11)"
+        }
+      ],
+      "default": "adapt",
+      "label": "Media ratio"
+    },
+    {
+      "type": "header",
+      "content": "Animations"
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_loading_effect",
+      "label": "Disable the image loading effect",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_hover_effect",
+      "label": "Disable the image hover effect",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

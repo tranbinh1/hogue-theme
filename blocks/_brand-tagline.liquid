@@ -1,0 +1,158 @@
+{%- liquid
+  assign primary_text = block.settings.primary_text
+  assign secondary_text = block.settings.secondary_text
+  assign primary_color = block.settings.primary_color
+  assign secondary_color = block.settings.secondary_color
+  assign dot_color = block.settings.dot_color
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+-%}
+
+{%- if primary_text != blank or secondary_text != blank -%}
+  <div
+    class="brand-tagline__block element-spacing"
+    {{ block.shopify_attributes }}
+    style="
+      --brand-tagline-primary-color: {{ primary_color }};
+      --brand-tagline-secondary-color: {{ secondary_color }};
+      --brand-tagline-dot-color: {{ dot_color }};
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    "
+  >
+    <style>
+      .brand-tagline {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-size: 1.6rem;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .brand-tagline__primary {
+        color: var(--brand-tagline-primary-color);
+      }
+
+      .brand-tagline__secondary {
+        color: var(--brand-tagline-secondary-color);
+      }
+
+      .brand-tagline__dot {
+        flex: 0 0 auto;
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+        background: var(--brand-tagline-dot-color);
+      }
+    </style>
+    <div class="brand-tagline">
+      {%- if primary_text != blank -%}
+        <span class="brand-tagline__primary">{{ primary_text | escape }}</span>
+      {%- endif -%}
+      {%- if primary_text != blank and secondary_text != blank -%}
+        <span class="brand-tagline__dot" aria-hidden="true"></span>
+      {%- endif -%}
+      {%- if secondary_text != blank -%}
+        <span class="brand-tagline__secondary">{{ secondary_text | escape }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Brand tagline",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "primary_text",
+      "label": "Primary text",
+      "default": "HOGUE KNIVES"
+    },
+    {
+      "type": "text",
+      "id": "secondary_text",
+      "label": "Secondary text",
+      "default": "PRECISION GEAR"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "primary_color",
+      "label": "Primary text color",
+      "default": "#F5AA16"
+    },
+    {
+      "type": "color",
+      "id": "secondary_color",
+      "label": "Secondary text color",
+      "default": "#F2F2F2"
+    },
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Separator color",
+      "default": "#E6E6E6"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "Brand tagline"
+    }
+  ]
+}
+{% endschema %}

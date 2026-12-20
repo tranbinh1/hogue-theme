@@ -1,0 +1,125 @@
+.section__faqs .faqs__group-heading{
+  margin-top: 0;
+  margin-bottom: 2.4rem;
+}
+
+.section__faqs .faqs__group-heading :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.section__faqs .collapsible-content--textbox{
+  padding: 3.2rem 1.6rem;
+  border-radius: var(--corner-radius);
+  border: var(--border-thickness) var(--border-style) var(--color-border);
+}
+
+.section__faqs .collapsible-content--textbox:after{
+  content: '';
+  position: absolute;
+  inset: calc(var(--border-thickness) * -1);
+  border-radius: var(--corner-radius);
+  box-shadow: var(--shadow-horizontal-offset) var(--shadow-vertical-offset) var(--shadow-blur-radius) var(--color-shadow);
+  z-index: var(--z-index-lowest, -1);
+}
+
+.section__faqs .page-width--full .collapsible-content--textbox{
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+}
+
+.section__faqs .page-width--full .collapsible-content--textbox:after{
+  content: none;
+}
+
+.section__faqs .accordion{
+  border-bottom: .1rem solid var(--color-border);
+}
+
+.section__faqs .accordion:not(:last-child) {
+  margin-bottom: 1.6rem;
+}
+
+.section__faqs .accordion__details .accordion__summary {
+  --icon-size: 2.4rem;
+  padding-bottom: 1.6rem;
+}
+
+.section__faqs .accordion__details .accordion__summary > div{
+  padding-right: calc(var(--icon-size) + 0.8rem);
+}
+
+.section__faqs .accordion__details .accordion__icon {
+  --horizontal-size: 1.4rem;
+  --vertical-size: 0.2rem;
+}
+
+.section__faqs .accordion__details[open] .accordion__summary {
+  padding-bottom: 1.6rem;
+}
+
+.section__faqs .accordion__details .accordion__title {
+  font-family: var(--font-body-family);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: var(--heading-line-height, 1.2);
+  letter-spacing: var(--heading-letter-spacing, 0);
+  text-transform: capitalize;
+  color: rgba(var(--color-tab-heading, var(--color-foreground)), 1);
+}
+
+.section__faqs details[open] .accordion__title{
+  color: rgba(var(--color-tab-heading-active, var(--color-foreground)), 1);
+}
+
+.section__faqs .accordion__details .accordion__content {
+  border-top: none;
+  padding-top: 0rem;
+  padding-bottom: 1.6rem;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: rgba(var(--color-tab-content, var(--color-foreground)), 1);
+}
+
+@media screen and (min-width: 750px) {
+  .section__faqs .collapsible-content--textbox{
+    padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  } 
+
+  .section__faqs .accordion:not(:last-child){
+    margin-bottom: 2.4rem;
+  }
+
+  .section__faqs .accordion__details .accordion__content {
+    font-size: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__faqs .collapsible-content--textbox{
+    padding: clamp(2.4rem, 3.5vw, 5.6rem);
+  }
+
+  .section__faqs .accordion__details .accordion__title {
+    --icon-size: 3.2rem;
+    font-size: 2.4rem;
+  }
+
+  .section__faqs .accordion__details .accordion__icon {
+    --horizontal-size: 2rem;
+    --vertical-size: 0.2rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__faqs .collapsible-content--textbox{
+    padding: 5.6rem;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__faqs .collapsible-content--textbox{
+    padding-inline: 8rem;
+  }
+}

@@ -1,0 +1,78 @@
+{%- liquid
+  assign sort_by = results.sort_by | default: results.default_sort_by
+  if results.url
+    assign results_url = results.url
+  else
+    assign terms = results.terms | escape
+    assign results_url = '?q=' | append: terms | append: '&options%5Bprefix%5D=last&sort_by=' | append: sort_by
+  endif
+  capture icon_remove
+    echo '<svg aria-hidden="true" focusable="false" class="icon"><use href="#icon-remove"/></svg>'
+  endcapture
+-%}
+<div class="active-facets active-facets--{{ filter_type }}{% if total_active_values == 0 %} hidden{% endif %}">
+  {%- if results.filters != empty -%}
+    <div class="active-facets__header clearfix" id="{{ filter_type }}Header">
+      <facet-remove class="active-facets__clear-all float-end">
+        <a 
+          {% if total_active_values == 0 %}
+            role="link"
+            aria-disabled="true"
+          {% else %}
+            href="{{ results_url }}"
+          {% endif %}
+          class="active-facets__button--all text-body text-small link link--text link--hover uppercase focus-inset{% if total_active_values == 0 %} disabled{% endif %}"
+        >
+          <span>{{ 'products.facets.clear_all' | t }}</span>
+          <span class="visually-hidden">{{ 'products.facets.clear_all' | t }}</span>
+        </a>
+      </facet-remove>
+    </div>
+  {%- endif -%}
+  {%- if total_active_values > 0 -%}
+    <div class="active-facets__list flex flex-wrap gap-small align-center justify-start">
+      {%- capture facet_remove -%}
+        <facet-remove class="active-facets__item">
+          <a href="[url_to_remove]" class="active-facets__button inline-flex relative no-underline">
+            <span class="active-facets__button-inner flex items-center gap-0-4rem color-current">
+              <span class="text-body text-small color-current">[value_to_remove]</span>
+              {{ icon_remove }}
+              <span class="visually-hidden">{{ 'products.facets.clear_filter' | t }}</span>
+            </span>
+          </a>
+        </facet-remove>
+      {%- endcapture -%}
+      {%- liquid
+        for filter in results.filters
+          if filter.param_name == 'filter.v.m.custom.is_hogue_hunting'
+            continue
+          endif
+          for value in filter.active_values
+            assign url_to_remove = value.url_to_remove
+            assign value_to_remove = value.label | escape
+            echo facet_remove | replace: '[url_to_remove]', url_to_remove | replace: '[value_to_remove]', value_to_remove
+          endfor
+          if filter.type == 'price_range'
+            if filter.min_value.value != null or filter.max_value.value != null
+              assign url_to_remove = filter.url_to_remove
+              capture value_to_remove
+                if filter.min_value.value
+                  echo filter.min_value.value | money
+                else
+                  echo 0 | money
+                endif
+                echo ' - '
+                if filter.max_value.value
+                  echo filter.max_value.value | money
+                else
+                  echo filter.range_max | money
+                endif
+              endcapture
+              echo facet_remove | replace: '[url_to_remove]', url_to_remove | replace: '[value_to_remove]', value_to_remove
+            endif
+          endif
+        endfor
+      -%}
+    </div>
+  {%- endif -%}
+</div>

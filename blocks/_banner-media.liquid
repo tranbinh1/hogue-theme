@@ -1,0 +1,395 @@
+{%- doc -%}
+  @param {string} [loading] - Overrides image loading behavior.
+  @param {string} [fetch_priority] - Overrides image fetch priority.
+  @param {boolean} [use_parent_media_dimensions] - Uses media dimensions inherited from a parent component.
+  @param {string} [id_suffix] - Makes media element IDs unique when a captured block is rendered more than once.
+{%- enddoc -%}
+{% comment %}theme-check-disable UndefinedObject{% endcomment %}
+{%- liquid
+  assign element_tag = 'div'
+  assign image_behavior = block.settings.image_behavior
+  assign image_overlay_opacity = block.settings.image_overlay_opacity
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign image_overlay_color = block.settings.overlay_color
+    assign image_overlay_gradient = block.settings.overlay_gradient
+  endif
+  if block.settings.image != blank
+    assign desktop_image = block.settings.image
+    assign mobile_image = block.settings.mobile_image | default: desktop_image
+  elsif block.settings.mobile_image != blank
+    assign mobile_image = block.settings.mobile_image
+  endif
+  if block.settings.image_height == 'adapt'
+    assign desktop_ratio = desktop_image.aspect_ratio | default: 1
+    assign mobile_ratio = mobile_image.aspect_ratio | default: desktop_ratio
+  elsif block.settings.image_height == 'small'
+    assign desktop_ratio = 1.5
+    assign mobile_ratio = 1.5
+  elsif block.settings.image_height == 'medium'
+    assign desktop_ratio = 1.25
+    assign mobile_ratio = 1.25
+  elsif block.settings.image_height == 'large'
+    assign desktop_ratio = 1
+    assign mobile_ratio = 1
+  endif
+  assign image_min_height = block.settings.image_min_height
+  assign image_max_height = block.settings.image_max_height
+  assign has_video = false
+  assign video = block.settings.video
+  assign video_url = block.settings.video_url
+  if video != blank or video_url != blank
+    assign has_video = true
+    assign element_tag = 'video-media'
+    assign video_id = video.id | default: video_url.id
+    if id_suffix != blank
+      assign video_id = video_id | append: id_suffix
+    endif
+    assign video_alt = 'video.load_video' | t: description: video.alt | escape
+    assign video_heading = block.settings.video_heading | default: video_alt
+    assign video_description = block.settings.video_description | default: video_alt
+    if video.preview_image != blank
+      assign desktop_image = video.preview_image
+      assign mobile_image = video.preview_image
+    endif
+    assign enable_video_autoplay = block.settings.enable_video_autoplay
+    assign enable_video_looping = block.settings.enable_video_looping
+    assign show_play_pause_button = block.settings.show_play_pause_button
+    assign show_muted_unmuted_button = block.settings.show_muted_unmuted_button
+  endif
+  assign enable_structured_data_schema = block.settings.enable_structured_data_schema
+-%}
+<div
+  class="banner__media relative"
+  {{ block.shopify_attributes }}
+>
+  <div class="media-wrapper media-wrapper--style"
+    {%- if image_overlay_opacity != 0 -%}
+      style="
+        --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+        {% if enable_custom_colors %}
+          --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+          --overlay-color: rgb({{ image_overlay_color.rgba }});
+        {% endif %}
+      "
+    {%- endif -%}
+  >
+    <{{ element_tag }} class="media media--transparent media--ratio{% if image_behavior != 'none' %} media--{{ image_behavior }}{% endif %}{% if desktop_image == blank %} media--no-image{% endif %}"
+      {% unless use_parent_media_dimensions %}
+        style="
+          --max-height: {{ image_max_height }}px;
+          --min-height: {{ image_min_height }}px;
+          --ratio-desktop: {{ 1 | divided_by: desktop_ratio | times: 100 }}%;
+          --ratio-mobile: {{ 1 | divided_by: mobile_ratio | times: 100 }}%;
+        "
+      {% endunless %}
+      {% if has_video %}
+        data-media-id="{{ video_id }}"
+        {% if enable_video_autoplay %}
+          autoplay
+        {% endif %}
+        {% unless video %}
+          host="{{ video_url.type }}"
+        {% endunless %}
+      {% endif %}
+    >
+      {%- if has_video -%}
+        <button class="media__poster" type="button" aria-label="{{ video_alt }}" id="Deferred-Poster-{{ video_id }}">
+      {%- endif -%}
+        {%- if desktop_image != blank -%}
+          {%- liquid
+            assign sizes = '100vw'
+            assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+            if image_behavior == 'ambient'
+              assign sizes = '120vw'
+              assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
+            endif
+            if loading == blank
+              assign loading = 'lazy'
+              if section.index <= 2
+                assign loading = 'eager'
+              endif
+            endif
+            if fetch_priority == blank
+              assign fetch_priority = 'auto'
+              if section.index <= 2
+                assign fetch_priority = 'high'
+              endif
+            endif
+          -%}
+          {% render 'picture',
+            picture_classes: 'block absolute inset-0 w-full h-full overflow-hidden',
+            desktop_image: desktop_image,
+            mobile_image: mobile_image,
+            loading: loading,
+            sizes: sizes,
+            widths: widths,
+            default_width: 3840,
+            fetch_priority: fetch_priority
+          %}
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      {%- if has_video -%}
+          {%- unless enable_video_autoplay -%}
+            {% render 'video-icon' %}
+          {%- endunless -%}
+        </button>
+        <template>
+          {% render 'video',
+            video: video,
+            video_url: video_url,
+            video_id: video_id,
+            video_alt: video_alt,
+            enable_video_looping: enable_video_looping,
+            enable_video_autoplay: enable_video_autoplay
+          %}
+        </template>
+        {%- if show_muted_unmuted_button -%}
+          {% render 'video-volumn-button',
+            video_id: video_id,
+            is_muted: enable_video_autoplay
+          %}
+        {%- endif -%}
+        {%- if show_play_pause_button -%}
+          {% render 'video-toggle-button',
+            video_id: video_id,
+            is_play: enable_video_autoplay
+          %}
+        {%- endif -%}
+      {%- endif -%}
+    </{{ element_tag }}>
+  </div>
+  <!-- CUSTOM_REGION: MEDIA -->
+  {%- if enable_structured_data_schema -%}
+    {%- if video != blank or video_url != blank -%}
+      {%- liquid
+        assign poster = desktop_image | default: mobile_image
+        capture video_schema
+          render 'video-schema', video: video, video_url: video_url, video_description: video_description, video_preview: poster, video_heading: video_heading, section_id: section.id
+        endcapture
+      -%}
+      <script type="application/ld+json">
+        {
+          "@context": "http://schema.org",
+          {{ video_schema }}
+        }
+      </script>
+    {%- endif -%}
+  {%- endif -%}
+</div>
+{% comment %}theme-check-enable UndefinedObject{% endcomment %}
+{% schema %}
+{
+  "name": "Banner media",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Upload an image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "select",
+      "id": "image_height",
+      "options": [
+      {
+        "value": "adapt",
+        "label": "Adapt to image"
+      },
+      {
+        "value": "small",
+        "label": "Small"
+      },
+      {
+        "value": "medium",
+        "label": "Medium"
+      },
+      {
+        "value": "large",
+        "label": "Large"
+      }],
+      "default": "medium",
+      "label": "Image height",
+      "info": "For best results, use an image with a 3:2 aspect ratio. [Learn more](https://help.shopify.com/manual/shopify-admin/productivity-tools/image-editor#understanding-image-aspect-ratio)"
+    },
+    {
+      "type": "range",
+      "id": "image_min_height",
+      "min": 200,
+      "max": 600,
+      "step": 5,
+      "unit": "px",
+      "label": "Minimum height of the image",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "image_max_height",
+      "min": 200,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "label": "Maximum height of the image",
+      "default": 800
+    },
+    {
+      "type": "select",
+      "id": "image_behavior",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "ambient",
+        "label": "Ambient movement"
+      },
+      {
+        "value": "fixed",
+        "label": "Fixed background position"
+      }],
+      "default": "none",
+      "label": "Image behavior"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Image overlay opacity",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Shopify-hosted video"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "header",
+      "content": "Or embed video from URL",
+      "info": "Shows when no Shopify-hosted video is selected"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "accept": ["youtube", "vimeo"],
+      "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+      "label": "Video url",
+      "info": "Use a YouTube or Vimeo url"
+    },
+    {
+      "type": "header",
+      "content": "Video behavior",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_autoplay",
+      "label": "Enable video autoplay",
+      "info": "Video are muted automatically to allow autoplay",
+      "default": true,
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Play video on loop",
+      "default": true,
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_play_pause_button",
+      "label": "Show play / pause button",
+      "default": false,
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_muted_unmuted_button",
+      "label": "Show muted / unmuted button",
+      "default": false,
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Video heading",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "text",
+      "id": "video_heading",
+      "label": "Video heading",
+      "info": "Add a heading for the video structured data.",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Video description",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "text",
+      "id": "video_description",
+      "label": "Describe the video",
+      "info": "Describe the video for customers using screen readers. [Learn more](https://help.shopify.com/manual/online-store/themes/theme-structure/theme-features#video-block)",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Structured data schema"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_structured_data_schema",
+      "label": "Enable structured data schema",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000",
+      "alpha": true,
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "overlay_gradient",
+      "label": "Overlay gradient",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Banner media"
+    }
+  ]
+}
+{% endschema %}

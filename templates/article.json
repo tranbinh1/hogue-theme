@@ -1,0 +1,574 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {
+        "hide_on_mobile": false,
+        "hide_on_tablet": false,
+        "hide_on_desktop": false,
+        "section_width": "default",
+        "customize_width": 800,
+        "desktop_content_alignment": "left",
+        "mobile_content_alignment": "left",
+        "enable_custom_colors": true,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color_default": "#000000",
+        "text_color_active": "#6e6e6e",
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "padding_top_mobile": 10,
+        "padding_bottom_mobile": 10
+      }
+    },
+    "main": {
+      "type": "main-article",
+      "blocks": {
+        "tags": {
+          "type": "tags",
+          "settings": {
+            "tags_to_show": "1",
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 16
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {
+            "text_font": "heading",
+            "text_size_desktop": 56,
+            "text_size_mobile": 40,
+            "text_style": "uppercase",
+            "text_thickness": "extrabold",
+            "desktop_alignment": "left",
+            "mobile_alignment": "left",
+            "padding_top": 0,
+            "padding_bottom": 24,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 16
+          }
+        },
+        "content": {
+          "type": "content",
+          "settings": {
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717",
+            "padding_top": 16,
+            "padding_bottom": 40,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 24
+          }
+        },
+        "share": {
+          "type": "share",
+          "settings": {
+            "social_style": "circle",
+            "show_text_box": false,
+            "share_label": "SHARE THIS ARTICLE",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#171717",
+            "social_background": "#ffffff",
+            "social_icon": "#171717",
+            "padding_top": 16,
+            "padding_bottom": 0,
+            "padding_top_mobile": 8,
+            "padding_bottom_mobile": 0
+          }
+        },
+        "product_bundle": {
+          "type": "product_bundle",
+          "settings": {
+            "heading": "SHOP FEATURED ITEMS",
+            "heading_size_desktop": 40,
+            "heading_size_mobile": 28,
+            "heading_tag": "h3",
+            "text": "",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "desktop_alignment": "left",
+            "mobile_alignment": "left",
+            "show_content_in_box": true,
+            "border_style": "solid",
+            "border_thickness": 0,
+            "corner_radius": 0,
+            "shadow_horizontal_offset": 0,
+            "shadow_vertical_offset": 0,
+            "shadow_blur": 0,
+            "enable_custom_colors": true,
+            "heading_color": "#ffffff",
+            "text_color": "#ffffff",
+            "subtotal_background": "#ffffff",
+            "subtotal_background_gradient": "",
+            "subtotal_text_color": "#000000",
+            "add_to_cart_text": "#171717",
+            "add_to_cart_background": "#FFC233",
+            "add_to_cart_background_gradient": "",
+            "add_to_cart_border": "#FFC233",
+            "add_to_cart_text_hover": "#ffffff",
+            "add_to_cart_background_hover": "#171717",
+            "add_to_cart_background_gradient_hover": "",
+            "add_to_cart_border_hover": "#171717",
+            "content_background": "#242424",
+            "content_background_gradient": "",
+            "shadow_color": "#0000000d",
+            "border_color": "#000000"
+          }
+        }
+      },
+      "block_order": [
+        "tags",
+        "title",
+        "content",
+        "share",
+        "product_bundle"
+      ],
+      "settings": {
+        "section_width": "custom",
+        "customize_width": 1200,
+        "show_sticky_navigation": true,
+        "desktop_pagination_alignment": "center",
+        "mobile_pagination_alignment": "center",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "enable_custom_colors": true,
+        "background": "#F2F2F2",
+        "background_gradient": "",
+        "text_color": "#000000",
+        "padding_top": 56,
+        "padding_bottom": 56,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "name": "You May Also Like",
+      "settings": {
+        "products_to_show": 5,
+        "type": "list_products",
+        "collection": "",
+        "product_list": [
+          "ex-f01-fixed-blade",
+          "x1-microflip-button-lock-manual-flipper",
+          "deka-able-lock-manual-folder",
+          "mysto-able-lock-manual-folder",
+          "expel-replaceable-folding-scalpel"
+        ],
+        "caption": "",
+        "heading": "You May Also Like",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "medium",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "left",
+        "mobile_alignment": "center",
+        "section_layout": "slider",
+        "columns_desktop": 4,
+        "columns_tablet": 3,
+        "columns_mobile": "2",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 16,
+        "swipe_on_mobile": false,
+        "enable_spill": true,
+        "enable_keyboard_control": false,
+        "enable_mousewheel_control": false,
+        "slide_dots": "hide",
+        "slide_arrows": "show",
+        "grid_on_mobile": false,
+        "image_ratio": "square",
+        "enable_secondary_images": "second",
+        "show_badge": true,
+        "badge_position": "top left",
+        "show_vendor": false,
+        "enable_quick_add": true,
+        "enable_view_details": true,
+        "enable_structured_data_schema": false,
+        "enable_custom_colors": true,
+        "background": "#f2f2f2",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": false,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "media_with_content": {
+      "type": "media-with-content",
+      "blocks": {
+        "split-layout": {
+          "type": "_split-layout",
+          "static": true,
+          "settings": {
+            "desktop_media_placement": "text_first",
+            "mobile_media_placement": "image_first",
+            "spacing_grid_desktop": 0,
+            "spacing_grid_mobile": 16
+          },
+          "blocks": {
+            "split-media": {
+              "type": "_split-media",
+              "static": true,
+              "settings": {
+                "image": "shopify://shop_images/we-re-here-to-assist-you.jpg",
+                "image_height": "adapt",
+                "image_behavior": "none",
+                "image_overlay_opacity": 0,
+                "video_url": "",
+                "enable_video_autoplay": true,
+                "enable_video_looping": true,
+                "show_play_pause_button": false,
+                "video_description": "",
+                "enable_structured_data_schema": true,
+                "enable_custom_colors": false,
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              },
+              "blocks": {}
+            },
+            "split-content": {
+              "type": "_split-content",
+              "static": true,
+              "settings": {
+                "show_text_box": false,
+                "box_padding_desktop": 0,
+                "box_padding_mobile": 0,
+                "content_min_height": 300,
+                "desktop_content_position": "middle",
+                "desktop_content_alignment": "left",
+                "mobile_content_alignment": "left",
+                "enable_custom_colors": false,
+                "background": "#ffffff",
+                "background_gradient": "",
+                "text_color": "#171717"
+              },
+              "blocks": {
+                "heading": {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "We’re Here to Assist You",
+                    "heading_tag": "h2",
+                    "heading_font": "heading",
+                    "heading_size_desktop": 56,
+                    "heading_size_mobile": 40,
+                    "heading_thickness": "extrabold",
+                    "text_transform": "uppercase",
+                    "highlighted_text": "none",
+                    "enable_custom_colors": false,
+                    "heading_color": "#000000",
+                    "color_highlight": "",
+                    "background_highlight": "",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 24,
+                    "padding_bottom_mobile": 16
+                  },
+                  "blocks": {}
+                },
+                "text_PCyEaH": {
+                  "type": "_text",
+                  "settings": {
+                    "text": "<p>Our Hogue experts are ready to help you find the right gear for your needs, whether you need product recommendations, technical guidance, or help choosing the perfect setup.</p>",
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16,
+                    "text_thickness": "medium",
+                    "enable_read_more_button": false,
+                    "max_lines_desktop": 5,
+                    "max_lines_mobile": 5,
+                    "enable_custom_colors": false,
+                    "text_color": "#686868",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 16
+                  },
+                  "blocks": {}
+                },
+                "text_PCyEaG": {
+                  "type": "_text",
+                  "settings": {
+                    "text": "<p><a href=\"mailto:office@hogueinc.com\"><span style=\"text-decoration:underline\"><strong>office@hogueinc.com</strong></span><br/><a href=\"tel:1-800-438-4747\"><strong>1-800-438-4747</strong></a><br/>PO Box 91360, Henderson, NV 89009</p>",
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16,
+                    "text_thickness": "medium",
+                    "enable_read_more_button": false,
+                    "max_lines_desktop": 5,
+                    "max_lines_mobile": 5,
+                    "enable_custom_colors": false,
+                    "text_color": "#171717",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 16
+                  },
+                  "blocks": {}
+                },
+                "text_PCyEaC": {
+                  "type": "_text",
+                  "settings": {
+                    "text": "<p>Monday - Friday<br/><strong>10am - 6pm</strong></p>",
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16,
+                    "text_thickness": "medium",
+                    "enable_read_more_button": false,
+                    "max_lines_desktop": 5,
+                    "max_lines_mobile": 5,
+                    "enable_custom_colors": false,
+                    "text_color": "#171717",
+                    "padding_top": 0,
+                    "padding_bottom": 40,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 40
+                  },
+                  "blocks": {}
+                },
+                "buttons": {
+                  "type": "_buttons",
+                  "settings": {
+                    "direction": "horizontal",
+                    "spacing_grid_desktop": 0,
+                    "spacing_grid_mobile": 0,
+                    "padding_top": 0,
+                    "padding_bottom": 0,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 40
+                  },
+                  "blocks": {
+                    "button_crwKEN": {
+                      "type": "_button",
+                      "settings": {
+                        "button_label": "Speak with our experts",
+                        "button_link": "/",
+                        "button_type": "button",
+                        "button_style": "default",
+                        "button_size": "large",
+                        "button_shape": "shape-default",
+                        "button_outlined": false,
+                        "button_full_width": false
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "button_crwKEN"
+                  ]
+                }
+              },
+              "block_order": [
+                "heading",
+                "text_PCyEaH",
+                "text_PCyEaG",
+                "text_PCyEaC",
+                "buttons"
+              ]
+            }
+          },
+          "block_order": []
+        }
+      },
+      "custom_css": [
+        ".heading__block, .heading__block * { line-height: 1; }"
+      ],
+      "settings": {
+        "full_width": true,
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "icon_with_text_3": {
+      "type": "icon-with-text-3",
+      "blocks": {
+        "item_P6PXWa3": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/made-in-the-usa.png",
+            "icon_svg": "",
+            "heading": "MADE IN THE USA",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Proudly manufactured with high-quality U.S.-sourced materials.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz4": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/precision-engineered.png",
+            "icon_svg": "",
+            "heading": "Precision Engineered",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Built to exacting standards for dependable performance and lasting quality.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_ekMD371": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/new-premium-materials.png",
+            "icon_svg": "",
+            "heading": "Premium Materials",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Purpose-selected steels and handle materials balance durability, performance, and aesthetics.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz2": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/lifetime-warranty.png",
+            "icon_svg": "",
+            "heading": "Lifetime Warranty",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Hogue Knives feature a limited lifetime warranty against material and workmanship defects.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        }
+      },
+      "block_order": [
+        "item_P6PXWa3",
+        "item_RX86rz4",
+        "item_ekMD371",
+        "item_RX86rz2"
+      ],
+      "name": "Value propositions",
+      "settings": {
+        "caption": "",
+        "heading": "",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "columns_desktop": 4,
+        "columns_tablet": 2,
+        "columns_mobile": "1",
+        "spacing_grid_desktop": 80,
+        "spacing_grid_mobile": 32,
+        "swipe_on_mobile": false,
+        "background_size": "cover",
+        "background_position": "center",
+        "background_attachment": "scroll",
+        "background_repeat": "no-repeat",
+        "background_opacity": 100,
+        "background_mix_blend_mode": "normal",
+        "enable_custom_colors": true,
+        "background": "#3b3b3b",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "main",
+    "featured_collection",
+    "media_with_content",
+    "icon_with_text_3"
+  ]
+}

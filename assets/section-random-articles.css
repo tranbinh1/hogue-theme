@@ -1,0 +1,9 @@
+.section__random-articles .card-article {
+  --blog-card-title-font-size-desktop: 1.8rem;
+  --blog-card-title-font-size-mobile: 1.6rem;
+  --blog-card-title-font-size-tablet: 1.6rem;
+}
+
+.section__random-articles .card-article .card__content {
+  padding: 1.6rem 0 0 0;
+}

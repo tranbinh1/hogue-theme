@@ -1,0 +1,290 @@
+{%- if block.settings.menu != blank and block.settings.menu.links != empty -%}
+  <div class="aside__block" {{ block.shopify_attributes }}>
+    {%- liquid
+      assign menu = block.settings.menu
+      assign show_content_in_box = block.settings.show_content_in_box
+      if show_content_in_box
+        assign background_color = block.settings.background
+        assign background_gradient = block.settings.background_gradient | default: background_color
+        assign text_color = block.settings.text_color
+      endif
+    -%}
+    <div class="linkslist{% if show_content_in_box %} linkslist--background gradient{% endif %}"
+      {% if show_content_in_box %}
+      style="
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      "
+      {%- endif -%}
+    >
+      {%- if block.settings.background_image != blank -%}
+        {%- render 'lazyload-background', target: block -%}
+      {%- endif -%}
+      <ul class="flex flex-column gap-medium list-unstyled" role="list">
+        {%- for link in menu.links -%}
+          <li>
+            <a href="{{ link.url }}" class="link link--hover link--text list-menu__item{% if link.active %} link--active link--underline list-menu__item--active{% endif %}">
+              <span>{{ link.title }}</span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Links list",
+  "tag": null,
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "Choose a menu",
+      "info": "Displays only top-level menu items. To add a menu, go to your [menus](/admin/content/menus)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_content_in_box",
+      "label": "Show content in a styled box",
+      "default": false,
+      "info": "Enable this to wrap the content inside a bordered container"
+    },
+    {
+      "type": "header",
+      "content": "Background image",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "id": "background_image",
+      "type": "image_picker",
+      "label": "Upload a background image",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "id": "background_size",
+      "type": "select",
+      "label": "Background size",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        },
+        {
+          "value": "auto",
+          "label": "Auto"
+        }
+      ],
+      "default": "cover",
+      "visible_if": "{{ block.settings.show_content_in_box == true and block.settings.background_image != blank }}"
+    },
+    {
+      "id": "background_position",
+      "type": "select",
+      "label": "Background position",
+      "options": [
+        {
+          "value": "left top",
+          "label": "Top left"
+        },
+        {
+          "value": "center top",
+          "label": "Top center"
+        },
+        {
+          "value": "right top",
+          "label": "Top right"
+        },
+        {
+          "value": "left center",
+          "label": "Center left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right center",
+          "label": "Center right"
+        },
+        {
+          "value": "left bottom",
+          "label": "Bottom left"
+        },
+        {
+          "value": "center bottom",
+          "label": "Bottom center"
+        },
+        {
+          "value": "right bottom",
+          "label": "Bottom right"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ block.settings.show_content_in_box == true and block.settings.background_image != blank }}"
+    },
+    {
+      "id": "background_attachment",
+      "type": "select",
+      "label": "Background attachment",
+      "options": [
+        {
+          "value": "scroll",
+          "label": "Default"
+        },
+        {
+          "value": "fixed",
+          "label": "Fixed (Parallax effect)"
+        }
+      ],
+      "default": "scroll",
+      "visible_if": "{{ block.settings.show_content_in_box == true and block.settings.background_image != blank }}"
+    },
+    {
+      "id": "background_repeat",
+      "type": "select",
+      "label": "Background repeat",
+      "options": [
+        {
+          "value": "no-repeat",
+          "label": "No repeat"
+        },
+        {
+          "value": "repeat",
+          "label": "Repeat"
+        },
+        {
+          "value": "repeat-x",
+          "label": "Repeat horizontally"
+        },
+        {
+          "value": "repeat-y",
+          "label": "Repeat vertically"
+        }
+      ],
+      "default": "no-repeat",
+      "visible_if": "{{ block.settings.show_content_in_box == true and block.settings.background_image != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "background_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Background opacity",
+      "default": 100,
+      "visible_if": "{{ block.settings.show_content_in_box == true and block.settings.background_image != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "background_mix_blend_mode",
+      "label": "Background blend mode",
+      "default": "normal",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "multiply",
+          "label": "Multiply"
+        },
+        {
+          "value": "screen",
+          "label": "Screen"
+        },
+        {
+          "value": "overlay",
+          "label": "Overlay"
+        },
+        {
+          "value": "darken",
+          "label": "Darken"
+        },
+        {
+          "value": "lighten",
+          "label": "Lighten"
+        },
+        {
+          "value": "color-dodge",
+          "label": "Color Dodge"
+        },
+        {
+          "value": "color-burn",
+          "label": "Color Burn"
+        },
+        {
+          "value": "hard-light",
+          "label": "Hard Light"
+        },
+        {
+          "value": "soft-light",
+          "label": "Soft Light"
+        },
+        {
+          "value": "difference",
+          "label": "Difference"
+        },
+        {
+          "value": "exclusion",
+          "label": "Exclusion"
+        },
+        {
+          "value": "hue",
+          "label": "Hue"
+        },
+        {
+          "value": "saturation",
+          "label": "Saturation"
+        },
+        {
+          "value": "color",
+          "label": "Color"
+        },
+        {
+          "value": "luminosity",
+          "label": "Luminosity"
+        }
+      ],
+      "visible_if": "{{ block.settings.show_content_in_box == true and block.settings.background_image != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#F5F5F5",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Links list"
+    }
+  ]
+}
+{% endschema %}

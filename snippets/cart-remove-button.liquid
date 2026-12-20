@@ -1,0 +1,19 @@
+<cart-remove-button
+  class="cart-remove-button inline-block leading-base"
+  id="Cart-Remove-{{ item.index | plus: 1 }}-{{ section_id }}"
+  data-index="{{ item.index | plus: 1 }}"
+  data-key="{{ item.key }}"
+>
+  <a
+    href="{{ item.url_to_remove }}"
+    class="link link--text link--hover text-body text-thickness-bold text-uppercase"
+    aria-label="{{ 'cart.remove_title' | t: title: item.title | escape }}"
+  >
+    {%- if show_text -%}
+    <span class="small-hide">{{ 'cart.remove' | t }}</span>
+    {%- endif -%}
+    <span class="svg-wrapper inline-flex items-center{% if show_text %} medium-hide large-up-hide{% endif %} color-current">
+      <svg aria-hidden="true" focusable="false" class="icon icon-trash"><use href="#icon-trash"/></svg>
+    </span>
+  </a>
+</cart-remove-button>

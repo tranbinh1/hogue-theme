@@ -1,0 +1,28 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign pick_up_availabilities = current_variant.store_availabilities | where: 'pick_up_enabled', true
+-%}
+<pickup-availability
+  class="product__pickup-availabilities block no-js-hidden"
+  {% if current_variant.available and pick_up_availabilities.size > 0 %}
+    available
+  {% endif %}
+  data-root-url="{{ routes.root_url }}"
+  data-variant-id="{{ current_variant.id }}"
+  data-has-only-default-variant="{{ product.has_only_default_variant }}"
+>
+  <template>
+    <pickup-availability-preview class="pickup-availability-preview flex align-center justify-between gap-small">
+      <div class="pickup-availability-info flex-auto rte">
+        <p>
+          <span>{{ 'products.product.pickup_availability.unavailable' | t }}</span>
+        </p>
+      </div>
+      <div class="shrink-none">
+        <button class="pickup-availability-button button button--small">
+          <span>{{ 'products.product.pickup_availability.refresh' | t }}</span>
+        </button>
+      </div>
+    </pickup-availability-preview>
+  </template>
+</pickup-availability>

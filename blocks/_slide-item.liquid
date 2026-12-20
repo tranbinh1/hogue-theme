@@ -1,0 +1,126 @@
+{% comment %}theme-check-disable UnusedAssign{% endcomment %}
+{%- liquid
+  assign loading = '[loading-' | append: block.id | append: ']'
+  assign fetch_priority = '[fetch_priority-' | append: block.id | append: ']'
+  capture banner_media
+    content_for 'block', type: '_banner-media', id: 'banner-media', loading: loading, fetch_priority: fetch_priority, use_parent_media_dimensions: true
+  endcapture
+  capture banner_content
+    content_for 'block', type: '_banner-content', id: 'banner-content'
+  endcapture
+  assign media_type = 'image'
+  if banner_media contains '<video-media'
+    assign media_type = 'video'
+  endif
+-%}
+{% comment %}theme-check-enable UnusedAssign{% endcomment %}
+<div
+  class="slideshow__item swiper-slide"
+  data-type="{{ media_type }}"
+  {{ block.shopify_attributes }}
+>
+  <div
+    class="banner relative"
+    id="Banner-{{ block.id }}"
+  >
+    {{ banner_media }}
+    {{ banner_content }}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Slide item",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "Slide item",
+      "blocks": [
+        {
+          "type": "_banner-media",
+          "static": true,
+          "id": "banner-media",
+          "settings": {
+            "image": "",
+            "mobile_image": "",
+            "image_height": "adapt",
+            "image_min_height": 300,
+            "image_max_height": 800,
+            "image_behavior": "none",
+            "image_overlay_opacity": 40,
+            "video": "",
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": true,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          }
+        },
+        {
+          "type": "_banner-content",
+          "static": true,
+          "id": "banner-content",
+          "settings": {
+            "desktop_content_width": "default",
+            "desktop_content_position": "middle-center",
+            "mobile_content_position": "middle",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center"
+          },
+          "blocks": [
+            {
+              "type": "_heading",
+              "settings": {
+                "heading": "Add text as a heading",
+                "heading_size_desktop": 80,
+                "heading_size_mobile": 32,
+                "heading_tag": "h2",
+                "highlighted_text": "none",
+                "enable_custom_colors": true,
+                "heading_color": "#ffffff",
+                "color_highlight": "",
+                "background_highlight": "",
+                "padding_top": 0,
+                "padding_bottom": 40,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 16
+              }
+            },
+            {
+              "type": "_buttons",
+              "settings": {
+                "direction": "horizontal",
+                "spacing_grid_desktop": 0,
+                "spacing_grid_mobile": 0,
+                "padding_top": 8,
+                "padding_bottom": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0
+              },
+              "blocks": [
+                {
+                  "type": "_button",
+                  "settings": {
+                    "button_label": "Shop Now",
+                    "button_link": "shopify://collections/all",
+                    "button_type": "button",
+                    "button_style": "default",
+                    "button_size": "large",
+                    "button_shape": "shape-default",
+                    "button_outlined": false,
+                    "button_full_width": false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,169 @@
+{% comment %}
+  Renders a text overlay card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-text-overlay', card_text_overlay: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign show_image = card_text_overlay.show_image
+  assign enable_custom_colors = card_text_overlay.enable_custom_colors
+  if show_image
+    assign image_overlay_opacity = card_text_overlay.image_overlay_opacity
+    if enable_custom_colors
+      assign image_overlay_color = card_text_overlay.overlay_color
+      assign image_overlay_gradient = card_text_overlay.overlay_gradient
+    endif
+    assign default_width = default_width | default: 1500
+    assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+    assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  endif
+  if enable_custom_colors
+    assign background_color = card_text_overlay.background
+    assign background_gradient = card_text_overlay.background_gradient | default: background_color
+    assign heading_color = card_text_overlay.heading_color
+    assign text_color = card_text_overlay.text_color
+  endif
+-%}
+<div class="card-wrapper relative">
+  <div class="card card-text-overlay{% unless show_image %} not-image{% endunless %}"
+    {%- if enable_custom_colors -%}
+      style="
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+      "
+    {%- endif -%}
+  >
+    <div class="card__inner relative">
+      {%- if show_image -%}
+        <div class="card__media">
+          <image-animation
+            class="card__media-wrapper media-wrapper media-wrapper--style"
+            data-image-animate="{{ image_loading_effect }}"
+            {%- if image_overlay_opacity != 0 -%}
+              style="
+                --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+                {% if enable_custom_colors %}
+                --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+                --overlay-color: rgb({{ image_overlay_color.rgba }});
+                {% endif %}
+              "
+            {%- endif -%}
+          >
+            <div class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+              {% if media_aspect_ratio == 'adapt' %}
+                style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+              {% endif %}
+            >
+              {%- if card_text_overlay.image != blank -%}
+                {% render 'image',
+                  image: card_text_overlay.image,
+                  class: 'motion-reduce',
+                  loading: 'lazy',
+                  sizes: sizes,
+                  widths: '275, 550, 710, 1420',
+                  default_width: default_width
+                %}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                <span class="visually-hidden">{{ card_text_overlay.heading | default: shop.name | escape }}</span>
+              {%- endif -%}
+            </div>
+          </image-animation>
+        </div>
+      {%- endif -%}
+      {%- if card_text_overlay.heading != blank or card_text_overlay.description != blank or card_text_overlay.button_label != blank -%}
+        {%- liquid
+          assign desktop_content_position = card_text_overlay.desktop_content_position
+          assign mobile_content_position = card_text_overlay.mobile_content_position
+          assign desktop_content_alignment = card_text_overlay.desktop_content_alignment
+          assign mobile_content_alignment = card_text_overlay.mobile_content_alignment
+          capture content_class
+            echo 'flex flex-column items-' 
+            echo desktop_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center'
+            echo ' items-'
+            echo mobile_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center'
+            echo '-small '
+            echo desktop_content_alignment
+            echo ' '
+            echo mobile_content_alignment
+            echo '-small'
+          endcapture
+        -%}
+        <div class="card__content {{ content_class }}">
+          <div class="card__information">
+            {%- if card_text_overlay.heading != blank -%}
+              {%- liquid
+                assign heading_size_desktop = card_text_overlay.heading_size_desktop
+                assign heading_size_mobile = card_text_overlay.heading_size_mobile
+                assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+              -%}
+              <h3 class="card__heading"
+                style="
+                  --card-heading-font-size-desktop: {{ heading_size_desktop }}px;
+                  --card-heading-font-size-tablet: {{ heading_size_tablet }}px;
+                  --card-heading-font-size-mobile: {{ heading_size_mobile }}px;
+                  {% if enable_custom_colors %}
+                    --text-color: rgb({{ heading_color.rgba }});
+                  {% endif %}
+                "
+              >{{ card_text_overlay.heading | split: ':' | join: ':<br>' }}</h3>
+            {%- endif -%}
+          </div>
+          {%- if card_text_overlay.description != blank or card_text_overlay.button_label != blank -%}
+            <div class="card__information card__information--overlay {{ content_class }} gradient">
+              {%- if card_text_overlay.description != blank -%}
+                {%- liquid
+                  assign text_size_desktop = card_text_overlay.text_size_desktop
+                  assign text_size_mobile = card_text_overlay.text_size_mobile
+                  assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+                -%}
+                <div class="card__text inline-{{ desktop_content_alignment }} inline-{{ mobile_content_alignment }}-small">
+                  {%- capture text_style -%}
+                    style="
+                      --text-size-desktop: {{ text_size_desktop }}px;
+                      --text-size-tablet: {{ text_size_tablet }}px;
+                      --text-size-mobile: {{ text_size_mobile }}px;
+                      {% if enable_custom_colors %}
+                      --text-color: rgb({{ text_color.rgba }});
+                      {% endif %}
+                    "
+                  {%- endcapture -%}
+                  {% render 'text', text: card_text_overlay.description, text_class: 'text-size', text_style: text_style %}
+                </div>
+              {%- endif -%}
+              {%- if card_text_overlay.button_label != blank -%}
+                <div class="card__buttons">
+                  <div class="card__button">
+                    {% render 'button',
+                      button_label: card_text_overlay.button_label,
+                      button_link: card_text_overlay.button_link,
+                      button_type: card_text_overlay.button_type,
+                      button_style: card_text_overlay.button_style,
+                      button_size: card_text_overlay.button_size,
+                      button_shape: card_text_overlay.button_shape,
+                      button_outlined: card_text_overlay.button_outlined,
+                      button_class: ''
+                    %}
+                  </div>
+                </div>
+              {%- endif -%}
+            </div>
+            <div class="card-toggle absolute top-auto no-js-hidden">
+              <button
+                class="card-toggle__button inline-flex items-center overflow-hidden cursor-pointer rounded-full appearance-none focus-inset"
+                type="button"
+                onclick="this.closest('.card').classList.toggle('show-content')"
+                aria-label="{{ 'general.read_more' | t }}"
+              >
+                <span class="card-toggle__button-icon size-full"></span>
+              </button>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

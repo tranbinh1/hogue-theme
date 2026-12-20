@@ -1,0 +1,18 @@
+{%- liquid
+  case message_type
+    when "success"
+      assign message_prefix = "Successful"
+    when "info"
+      assign message_prefix = "Info Message"
+    when "error"
+      assign message_prefix = "Error"
+  endcase
+-%}
+<div class="form__message form__message--{{ message_type }} no-js-hidden" id="{{ message_id }}" {{ message_attribute }}>
+  <div class="form__message-box inline-flex" role="alert">
+    <span class="svg-wrapper inline-flex items-center">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-{{ message_type }}"></svg>
+    </span>
+    <div class="form__message-text text-body"><span class="text-thickness-semibold">{{ message_prefix }}:</span>&nbsp;{{ message_content }}</div>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+{%- liquid
+  assign default_maximum_items = 2
+  assign has_show_more = false
+  if item.item_components.size > default_maximum_items
+    assign has_show_more = true
+  endif
+-%}
+<ul class="cart-items__bundle list-unstyled{% if has_show_more %} parent-wrap{% endif %}">
+  {%- for component in item.item_components -%}
+    <li {% if has_show_more and forloop.index > default_maximum_items %} class="show-more-item hidden"{% endif %}>
+      <div class="cart-items__bundle-product flex align-center">
+        <div class="cart-items__bundle-media">
+          <div class="media-wrapper media-wrapper--style">
+            <div class="media media--transparent media--square media--fit-cover">
+              {%- if component.image -%}
+                {%- liquid
+                  assign image_width = 40
+                  assign image_height = image_width | divided_by: component.image.aspect_ratio | ceil
+                -%}
+                {% render 'image',
+                  image: component.image,
+                  class: 'motion-reduce',
+                  loading: 'lazy',
+                  image_width: image_width,
+                  image_height: image_height,
+                  default_width: 80
+                %}
+              {%- else -%}
+                {%- liquid
+                  assign placeholder_image = settings.product_placeholder_image
+                  if placeholder_image != blank
+                    assign image_width = 40
+                    assign image_height = image_width | divided_by: placeholder_image.aspect_ratio | ceil
+                  endif
+                  assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                  assign placeholder = 'product-' | append: placeholder_index
+                -%}
+                {%- render 'placeholder-image',
+                  placeholder_image: placeholder_image,
+                  placeholder_default: placeholder,
+                  placeholder_alt: item.product.title,
+                  class: 'motion-reduce',
+                  loading: 'lazy',
+                  image_width: image_width,
+                  image_height: image_height,
+                  default_width: 80
+                -%}
+              {%- endif -%}
+            </div>
+          </div>
+        </div>
+        <div class="cart-items__bundle-content flex flex-column grow-full">
+          <span class="title text-body text-xsmall">{{ component.quantity }} x {{ component.product.title }}</span>
+          {%- if component.product.has_only_default_variant == false -%}
+            <span class="variant text-body text-xsmall">{{ component.variant.title }}</span>
+          {%- endif -%}
+        </div>
+      </div>
+    </li>
+  {%- endfor -%}
+  {%- if has_show_more -%}
+    <li>
+      <show-more-button class="show-more-button block left no-js-hidden">
+        <button class="show-more-button__button appearance-none inline-flex items-center cursor-pointer text-body text-xsmall"
+          id="Show-More-{{ section.id }}"
+          type="button"
+          data-show-more-text="{{ 'cart.component.show_more' | t }}"
+          data-show-less-text="{{ 'cart.component.show_less' | t }}"
+        >
+          <span>{{ 'cart.component.show_more' | t }}</span>
+          <svg class="icon icon-caret" aria-hidden="true" focusable="false"><use href="#icon-caret"></svg>
+        </button>
+      </show-more-button>
+    </li>
+  {%- endif -%}
+</ul>

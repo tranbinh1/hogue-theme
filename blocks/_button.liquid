@@ -1,0 +1,232 @@
+{%- if block.settings.button_label != blank -%}
+  {%- liquid
+    assign button_class = ''
+    assign button_label = block.settings.button_label
+    assign button_link = block.settings.button_link
+    assign button_type = block.settings.button_type
+    assign button_target = block.settings.button_target
+    assign button_icon = block.settings.button_icon
+    if button_type == 'button'
+      assign button_style = block.settings.button_style
+      assign button_size = block.settings.button_size
+      assign button_shape = block.settings.button_shape
+      assign button_outlined = block.settings.button_outlined
+      assign button_full_width = block.settings.button_full_width
+      if button_full_width
+        assign button_class = 'button--full-width'
+      endif
+    endif
+    capture button_attributes
+      echo block.shopify_attributes
+      if button_type == 'button' and button_icon != blank and block.settings.enable_custom_colors == true
+        echo ' style="'
+        if block.settings.icon_color != blank
+          echo '--button-icon-color: ' | append: block.settings.icon_color | append: ';'
+        endif
+        if block.settings.icon_background != blank
+          echo '--button-icon-background: ' | append: block.settings.icon_background | append: ';'
+        endif
+        if block.settings.icon_hover_color != blank
+          echo '--button-icon-hover-color: ' | append: block.settings.icon_hover_color | append: ';'
+        endif
+        if block.settings.icon_hover_background != blank
+          echo '--button-icon-hover-background: ' | append: block.settings.icon_hover_background | append: ';'
+        endif
+        echo '"'
+      endif
+    endcapture
+    render 'button', button_label: button_label, button_link: button_link, button_target: button_target, button_icon: button_icon, button_type: button_type, button_style: button_style, button_size: button_size, button_shape: button_shape, button_class: button_class, button_outlined: button_outlined, button_attributes: button_attributes
+  -%}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Button",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_label",
+      "default": "Button label",
+      "label": "Button label",
+      "info": "Leave the label blank to hide the button"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "visible_if": "{{ block.settings.button_label != blank }}"
+    },
+    {
+      "type": "liquid",
+      "id": "button_icon",
+      "label": "Button icon",
+      "visible_if": "{{ block.settings.button_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "button_target",
+      "options": [
+        {
+          "value": "_self",
+          "label": "Same tab"
+        },
+        {
+          "value": "_blank",
+          "label": "Open in a new tab"
+        }
+      ],
+      "default": "_self",
+      "label": "Button target",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_link != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "button_type",
+      "options": [
+        {
+          "value": "link",
+          "label": "Link"
+        },
+        {
+          "value": "button",
+          "label": "Button"
+        }
+      ],
+      "default": "button",
+      "label": "Button type",
+      "visible_if": "{{ block.settings.button_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "options": [
+        {
+          "value": "default",
+          "label": "Primary button"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary button"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary button"
+        }
+      ],
+      "default": "default",
+      "label": "Button style",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "medium",
+      "label": "Button size",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "button_shape",
+      "options": [
+        {
+          "value": "shape-default",
+          "label": "Default"
+        },
+        {
+          "value": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "value": "round",
+          "label": "Round"
+        }
+      ],
+      "default": "shape-default",
+      "label": "Button shape",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_outlined",
+      "default": false,
+      "label": "Make the button outlined",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_full_width",
+      "label": "Make the button full width",
+      "default": false,
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false,
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_icon != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Default",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_icon != blank and block.settings.button_type == 'button' and block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_icon != blank and block.settings.button_type == 'button' and block.settings.enable_custom_colors == true }}",
+      "default": "#171717"
+    },
+    {
+      "type": "color",
+      "id": "icon_background",
+      "label": "Icon background color",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_icon != blank and block.settings.button_type == 'button' and block.settings.enable_custom_colors == true }}",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "paragraph",
+      "content": "On hover",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_icon != blank and block.settings.button_type == 'button' and block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_color",
+      "label": "Icon color",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_icon != blank and block.settings.button_type == 'button' and block.settings.enable_custom_colors == true }}",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "icon_hover_background",
+      "label": "Icon background color",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_icon != blank and block.settings.button_type == 'button' and block.settings.enable_custom_colors == true }}",
+      "default": "#171717"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Button"
+    }
+  ]
+}
+{% endschema %}

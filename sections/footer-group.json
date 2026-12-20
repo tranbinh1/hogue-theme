@@ -1,0 +1,293 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "Footer",
+  "type": "footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "divider-top": {
+          "type": "_divider",
+          "name": "Divider - Top",
+          "disabled": true,
+          "static": true,
+          "settings": {
+            "border_style": "solid",
+            "border_thickness": 1,
+            "corner_radius": 0,
+            "enable_custom_colors": true,
+            "border_color": "#3d3d3d",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0
+          },
+          "blocks": {}
+        },
+        "divider-bottom": {
+          "type": "_divider",
+          "name": "Divider - Bottom",
+          "static": true,
+          "settings": {
+            "border_style": "solid",
+            "border_thickness": 1,
+            "corner_radius": 0,
+            "enable_custom_colors": true,
+            "border_color": "#ffffff33",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0
+          },
+          "blocks": {}
+        },
+        "back-to-top": {
+          "type": "_back-to-top",
+          "disabled": true,
+          "static": true,
+          "settings": {
+            "position": "right",
+            "label": "",
+            "enable_custom_colors": true,
+            "background": "#000000",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "label_background": "#171717",
+            "label_text_color": "#ffffff"
+          },
+          "blocks": {}
+        },
+        "footer-top-group": {
+          "type": "_footer-top-group",
+          "static": true,
+          "settings": {
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "heading_font": "heading",
+            "heading_size_desktop": 18,
+            "heading_size_mobile": 24,
+            "heading_text_style": "uppercase",
+            "heading_text_thickness": "700",
+            "heading_letter_spacing": 0,
+            "heading_line_height": 100,
+            "link_font": "body",
+            "link_text_size": 16,
+            "link_text_style": "capitalize",
+            "link_text_thickness": "bold",
+            "link_text_letter_spacing": 0,
+            "link_text_line_height": 100,
+            "text_font": "body",
+            "text_size_desktop": 16,
+            "text_size_mobile": 18,
+            "text_letter_spacing": 0,
+            "text_line_height": 150,
+            "enable_custom_colors": false,
+            "background": "#f5f5f5",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "padding_top": 0,
+            "padding_bottom": 24,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 16
+          },
+          "blocks": {
+            "brand_information": {
+              "type": "_footer-brand-information",
+              "settings": {
+                "image": "{{ shop.brand.logo }}",
+                "image_width": 195,
+                "heading": "",
+                "description": "<p><a href=\"mailto:office@hogueinc.com\"><span style=\"text-decoration:underline\"><strong>office@hogueinc.com</strong></span></a><br/><a href=\"tel:1-800-438-4747\"><strong>1-800-438-4747</strong></a><br/><strong>PO Box 91360, Henderson, NV 89009</strong></p>"
+              },
+              "blocks": {}
+            },
+            "link_list_cYYpKr": {
+              "type": "_footer-link-list",
+              "settings": {
+                "enable_collapsible_content": true,
+                "heading": "Products",
+                "menu": "footer-products"
+              },
+              "blocks": {}
+            },
+            "link_list_iTDzQR": {
+              "type": "_footer-link-list",
+              "settings": {
+                "enable_collapsible_content": true,
+                "heading": "Support",
+                "menu": "footer-account"
+              },
+              "blocks": {}
+            },
+            "link_list_iTDzQQ": {
+              "type": "_footer-link-list",
+              "settings": {
+                "enable_collapsible_content": true,
+                "heading": "Company",
+                "menu": "footer-company"
+              },
+              "blocks": {}
+            },
+            "email_form": {
+              "type": "_footer-email-form",
+              "settings": {
+                "heading": "JOIN THE HOGUE KNIVES COMMUNITY",
+                "description": "<p>Stay updated on all things Hogue Knives, including new product drops, limited edition releases, sales, and special offers — delivered straight to your inbox.</p>",
+                "button_label": "GET UPDATES",
+                "button_style": "default",
+                "button_outlined": false,
+                "enable_follow_on_shop": false,
+                "enable_custom_colors": true,
+                "input_background": "#0b0c0e",
+                "input_color": "#ffffff",
+                "input_placeholder": "#9e9e9e",
+                "input_border_color": "#2a2e35"
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "brand_information",
+            "link_list_cYYpKr",
+            "link_list_iTDzQR",
+            "link_list_iTDzQQ",
+            "email_form"
+          ]
+        },
+        "footer-middle-group": {
+          "type": "_footer-middle-group",
+          "disabled": true,
+          "static": true,
+          "settings": {
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "background": "#f5f5f5",
+            "background_gradient": "",
+            "text_color": "#171717",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0
+          },
+          "blocks": {
+            "footer-social-icon": {
+              "type": "_footer-social-icon",
+              "static": true,
+              "settings": {
+                "social_style": "circle"
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": []
+        },
+        "footer-bottom-group": {
+          "type": "_footer-bottom-group",
+          "static": true,
+          "settings": {
+            "text_font": "body",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "enable_custom_colors": false,
+            "background": "#f5f5f5",
+            "background_gradient": "",
+            "text_color": "#171717",
+            "padding_top": 24,
+            "padding_bottom": 24,
+            "padding_top_mobile": 16,
+            "padding_bottom_mobile": 16
+          },
+          "blocks": {
+            "footer-copyright": {
+              "type": "_footer-copyright",
+              "static": true,
+              "settings": {},
+              "blocks": {}
+            },
+            "footer-payment-method": {
+              "type": "_footer-payment-method",
+              "static": true,
+              "settings": {
+                "use_default_payment_icons": false,
+                "show_american_express": true,
+                "show_apple_pay": true,
+                "show_diners_club": true,
+                "show_discover": true,
+                "show_mastercard": true,
+                "show_shop_pay": true,
+                "show_visa": true,
+                "enable_follow_on_shop": true
+              },
+              "blocks": {}
+            },
+            "footer-policy-link": {
+              "type": "_footer-policy-link",
+              "disabled": true,
+              "static": true,
+              "settings": {
+                "policy_menu": ""
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": []
+        },
+        "footer-message": {
+          "type": "_footer-message",
+          "name": "Footer message",
+          "static": true,
+          "settings": {
+            "text": "If you are vision-impaired or have another impairment covered by the Americans with Disabilities Act (ADA) or a similar law, and you would like to discuss possible accommodations when using this website, please contact us at <a href=\"tel:1-800-438-4747\"><strong>1-800-438-4747</strong></a>.",
+            "text_font": "body",
+            "text_size_desktop": 14,
+            "text_size_mobile": 14,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": true,
+            "background": "#242424",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "padding_top": 16,
+            "padding_bottom": 16,
+            "padding_top_mobile": 16,
+            "padding_bottom_mobile": 16
+          },
+          "blocks": {}
+        }
+      },
+      "custom_css": [
+        "@media screen and (max-width: 749px) {.divider__block {display: none; }}"
+      ],
+      "settings": {
+        "background_size": "cover",
+        "background_position": "center",
+        "background_attachment": "scroll",
+        "background_repeat": "no-repeat",
+        "background_opacity": 100,
+        "background_mix_blend_mode": "normal",
+        "disable_image_loading_effect": true,
+        "disable_image_hover_effect": true,
+        "enable_custom_colors": true,
+        "background": "#000000",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "padding_top": 60,
+        "padding_bottom": 24,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 24
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

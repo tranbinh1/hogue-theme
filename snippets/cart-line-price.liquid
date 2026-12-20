@@ -1,0 +1,13 @@
+<div class="price price--medium right">
+  <div class="price__container inline-flex flex-wrap align-center">
+    <span class="price-item price-item--regular price-item--last">
+      <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+      {%- if settings.currency_code_enabled -%}
+        {{ item.final_line_price | money_with_currency }}
+      {%- else -%}
+        {{ item.final_line_price | money }}
+      {%- endif -%}
+    </span>
+  </div>
+  {%- render 'unit-price', target: item -%}
+</div>

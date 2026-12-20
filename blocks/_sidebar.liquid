@@ -1,0 +1,161 @@
+{%- doc -%}
+  @param {boolean} [show_sidebar] - Renders the sidebar unless explicitly set to false.
+{%- enddoc -%}
+{%- unless show_sidebar == false -%}
+{%- liquid
+  assign show_content_in_box = block.settings.show_content_in_box
+  if show_content_in_box
+    assign background_color = block.settings.background
+    assign background_gradient = block.settings.background_gradient | default: background_color
+    assign text_color = block.settings.text_color
+  endif
+-%}
+{%- capture blocks -%}
+  {%- if section.blocks.size > 0 -%}
+    {%- liquid
+      assign navigation_background_color = block.settings.navigation_background
+      assign navigation_background_gradient = block.settings.navigation_background_gradient | default: navigation_background_color
+      assign navigation_text_color = block.settings.navigation_text_color
+    -%}
+    <div class="aside__block">
+      <div class="aside-navigation linkslist linkslist--background block gradient" data-section="{{ section.id }}"
+        style="
+          --color-background: {{ navigation_background_color.red }},{{ navigation_background_color.green }},{{ navigation_background_color.blue }};
+          --gradient-background: {{ navigation_background_gradient }};
+          --color-foreground: {{ navigation_text_color.red }},{{ navigation_text_color.green }},{{ navigation_text_color.blue }};
+        "
+      >
+        <ul class="flex flex-column gap-small list-unstyled" role="list">[NAVIGATION]</ul>
+      </div>
+    </div>
+  {%- endif -%}
+  {% content_for "blocks" %}
+{%- endcapture -%}
+<div class="aside__groups">
+  <div class="toolbar flex align-center justify-between large-up-hide no-js-hidden">
+    <div class="toolbar__item toolbar__item--left">
+      <side-drawer-opener class="toolbar__button block" data-side-drawer="#Drawer-{{ block.id }}">
+        <button class="button button--medium button--default" type="button" aria-haspopup="dialog" aria-label="{{ 'aside.open_title' | t }}">
+          <span>{{ 'aside.title' | t }}</span>
+        </button>
+      </side-drawer-opener>
+    </div>
+  </div>
+  <aside
+    class="aside medium-hide small-hide"
+    {{ block.shopify_attributes }}
+  >
+    {%- if show_content_in_box -%}
+      <div
+        class="aside__wrapper gradient"
+        style="
+          --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+          --gradient-background: {{ background_gradient }};
+          --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+        "
+      >
+    {%- endif -%}
+      {{ blocks }}
+    {%- if show_content_in_box -%}
+      </div>
+    {%- endif -%}
+  </aside>
+  {%- assign drawer_heading = 'aside.title' | t -%}
+  <side-drawer class="drawer drawer--page drawer--small drawer--left" id="Drawer-{{ block.id }}">
+    <div class="drawer__container">
+      <div id="Drawer-Overlay-{{ block.id }}" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+      <div class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient" role="dialog" aria-modal="true" aria-label="{{ drawer_heading }}" tabindex="-1">
+        {%- render 'drawer-header',
+          drawer_heading: drawer_heading,
+          drawer_parent: 'side-drawer'
+        -%}
+        <div class="drawer__wrapper flex flex-column h-full scroll-visible scrollbar-none flex-full">
+          <div class="aside">
+            {{ blocks }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </side-drawer>
+</div>
+{%- endunless -%}
+{% schema %}
+{
+  "name": "Sidebar",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_linkslist"
+    },
+    {
+      "type": "_promotion-banner"
+    }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_content_in_box",
+      "label": "Show content in a styled box",
+      "default": false,
+      "info": "Enable this to wrap the content inside a bordered container"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "paragraph",
+      "content": "Text box",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "type": "color",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.show_content_in_box == true }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Navigation (if available)"
+    },
+    {
+      "type": "color",
+      "id": "navigation_background",
+      "label": "Background color",
+      "default": "#F5F5F5"
+    },
+    {
+      "type": "color",
+      "id": "navigation_background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible"
+    },
+    {
+      "type": "color",
+      "id": "navigation_text_color",
+      "label": "Text color",
+      "default": "#171717"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sidebar"
+    }
+  ]
+}
+{% endschema %}

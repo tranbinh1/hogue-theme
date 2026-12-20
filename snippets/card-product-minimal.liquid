@@ -1,0 +1,166 @@
+{% comment %}
+  Renders a product card
+
+  Usage:
+  {% render 'card-product' %}
+{% endcomment %}
+{%- liquid
+  assign hunting_hide_product = false
+  assign current_variant = card_product.selected_or_first_available_variant
+  assign featured_media = card_product.featured_media
+  assign card_product_url = card_product.url
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    capture hunting_card_variant_id
+      render 'hunting-variant-id', product: card_product
+    endcapture
+    if hunting_card_variant_id == blank
+      assign hunting_hide_product = true
+    else
+      assign hunting_card_variant_id = hunting_card_variant_id | strip | plus: 0
+      assign current_variant = card_product.variants | where: 'id', hunting_card_variant_id | first
+      assign variant_resolved = true
+      assign variant_for_price = current_variant
+      assign featured_media = current_variant.featured_media | default: featured_media
+      capture card_product_url
+        render 'hunting-url', url: current_variant.url
+      endcapture
+    endif
+  endif
+  assign enable_secondary_images = enable_secondary_images | default: 'none'
+  assign ratio = 1
+  if card_product.featured_image and media_aspect_ratio == 'adapt'
+    assign ratio = featured_media.aspect_ratio
+  endif
+  if ratio == 0 or ratio == null
+    assign ratio = 1
+  endif
+  assign content_alignment = content_alignment | default: settings.product_card_content_alignment
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  if image_hover_effect == 'none' and enable_secondary_images == 'second'
+    assign enable_secondary_images = 'none'
+  endif
+-%}
+{%- unless hunting_hide_product -%}
+<div class="card-wrapper product-card-wrapper relative"
+  {% if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting' %}
+    data-hunting-product-id="{{ card_product.id }}" data-hunting-variant-id="{{ current_variant.id }}"
+    data-hunting-sku="{{ current_variant.sku | escape }}" data-hunting-variant-title="{{ current_variant.title | escape }}"
+    data-hunting-price="{{ current_variant.price | divided_by: 100.0 }}"
+  {% endif %}>
+  <div
+    class="card card-product card--minimal border-box"
+    {% if card_product and card_product != empty %}
+    id="Card-Product-{{ section_id }}-{{ card_product.id }}"
+    {% endif %}
+  >
+    <div class="card__inner relative">
+      <div class="card__media">
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+          {% if marked %}
+            data-marked
+          {% endif %}
+        >
+          <div
+            class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+            {% if media_aspect_ratio == 'adapt' %}
+              style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+            {% endif %}
+          >
+            {% render 'product-image',
+              product: card_product,
+              featured_media: featured_media,
+              product_url: card_product_url,
+              enable_secondary_images: enable_secondary_images,
+              placeholder: placeholder,
+              sizes: sizes,
+              section_id: section_id,
+              class: ''
+            %}
+          </div>
+        </image-animation>
+        {%- if show_badge -%}
+          {% render 'product-badge',
+            product: card_product,
+            position: badge_position,
+            section_id: section_id,
+            class: 'card__badges'
+          %}
+        {%- endif -%}
+        <a
+          class="card__media-link"
+          {% if card_product and card_product != empty %}
+            href="{{ card_product_url }}"
+          {% else %}
+            role="link"
+            aria-disabled="true"
+          {% endif %}
+        >
+          <span class="visually-hidden">{{ card_product.title | escape }}</span>
+        </a>
+      </div>
+      <div class="card__content card__content--{{ content_alignment }} {{ content_alignment }}">
+        <div class="card__information w-full">
+          {%- if show_vendor -%}
+            <div class="card__vendor">
+              <span class="visually-hidden">{{ 'accessibility.vendor' | t }}</span>
+              {%- if card_product and card_product != empty -%}
+                {{ card_product.vendor }}
+              {%- else -%}
+                {{ 'products.product.vendor' | t }}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          <h3 class="card__heading">
+            {%- if card_product and card_product != empty -%}
+              <a href="{{ card_product_url }}" class="link link--text">
+                <span>{{ card_product.title | escape }}</span>
+              </a>
+            {%- else -%}
+              <a role="link" aria-disabled="true" class="link link--text">
+                <span>{{ 'onboarding.product_title' | t }}</span>
+              </a>
+            {%- endif -%}
+          </h3>
+          {%- if card_product and card_product != empty -%}
+            {% render 'price',
+              product: card_product,
+              variant: variant_for_price,
+              variant_resolved: variant_resolved,
+              use_variant: false,
+              price_class: 'card__price',
+              price_alignment: content_alignment
+            %}
+          {%- else -%}
+            {% render 'price',
+              product: '',
+              use_variant: false,
+              price_class: 'card__price',
+              price_alignment: content_alignment
+            %}
+          {%- endif -%}
+        </div>
+        {%- if show_quick_add -%}
+          {%- if card_product and card_product != empty -%}
+            {%- if current_variant.available -%}
+              <div class="card__information card__information--last w-auto shrink-none">
+                <div class="card__buttons card__buttons--icon w-full items-center no-js-hidden">
+                  <div class="card__quick-add">
+                    {%- render 'quick-add-icon',
+                      card_product: card_product,
+                      current_variant: current_variant,
+                      section_id: section_id
+                    -%}
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- else -%}<span hidden data-hunting-product-unavailable></span>{%- endunless -%}

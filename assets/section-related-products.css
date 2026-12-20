@@ -1,0 +1,35 @@
+.section__related-products .product-grid__item.swiper-slide {
+	height: auto;
+}
+
+.section__related-products .card-product{
+  box-shadow: var(--product-card-box-shadow);
+}
+
+.section__related-products :is(.card-wrapper, .card-product, .card__inner) {
+  height: 100%;
+}
+
+@media screen and (max-width: 1599px) {
+  .section__related-products .swiper-navigation.swiper-navigation--sides-offset {
+    --swiper-navigation-sides-offset: calc(-1 * var(--swiper-navigation-size)/2 + 0.8rem);
+  }
+}
+
+@media screen and (max-width: 1032px) {
+  .section__related-products .card-product .card__inner,
+  .section__related-products .card-product .card__content,
+  .section__related-products .card-product .card__information {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section__related-products .card-product .card__content,
+  .section__related-products .card-product .card__information {
+    flex: 1;
+  }
+
+  .section__related-products .card-product .card__extend-action {
+    margin-top: auto;
+  }
+}

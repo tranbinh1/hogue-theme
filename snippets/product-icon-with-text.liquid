@@ -1,0 +1,67 @@
+{% comment %}
+  Renders icon with text block
+
+  Accepts:
+  - block: {Object} passes in the block information.
+
+  Usage:
+  {% render 'product-icon-with-text' %}
+{% endcomment %}
+<ul class="icon-with-text icon-with-text--{{ layout }} col-{{ items_size }} flex{% if layout == 'vertical' %} flex-column items-start{% else %} flex-nowrap items-center{% endif %} list-unstyled"
+>
+  {%- for i in (1..3) -%}
+    {%- liquid
+      assign index = 'show_icon_' | append: i
+      assign show_icon = block.settings[index]
+      if show_icon
+        assign index = 'image_' | append: i
+        assign image = block.settings[index]
+        assign index = 'icon_svg_' | append: i
+        assign icon_svg = block.settings[index]
+      endif
+      assign index = 'heading_' | append: i
+      assign heading = block.settings[index]
+      assign index = 'text_' | append: i
+      assign text = block.settings[index]
+    -%}
+    {%- if show_icon or heading != blank or text != blank -%}
+      <li class="icon-with-text__item relative">
+        <div class="item flex{% if layout == 'vertical' %} align-center justify-start left{% else %} flex-column items-center center{% endif %}">
+          {%- if show_icon -%}
+            {%- if icon_svg != blank -%}
+              <span class="svg-wrapper block">{{ icon_svg }}</span>
+            {%- else -%}
+              <span class="media-wrapper block">
+                <span class="media media--transparent media--square">
+                  {%- if image != blank -%}
+                    {% render 'image',
+                      image: image,
+                      class: 'motion-reduce',
+                      loading: 'lazy',
+                      widths: '80, 160',
+                      sizes: '(min-width: 990px) 80px, 40px',
+                      default_width: 160
+                    %}
+                  {%- else -%}
+                    {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                    <span class="visually-hidden">{{ heading | default: shop.name | escape }}</span>
+                  {%- endif -%}
+                </span>
+              </span>
+            {%- endif -%}
+          {%- endif -%}
+          {%- if heading != blank or text != blank -%}
+            <div class="item__content">
+              {%- if heading != blank -%}
+                <h4 class="text-large inline-richtext">{{- heading -}}</h4>
+              {%- endif -%}
+              {%- if text != blank -%}
+                <div class="text-body text-small inline-richtext">{{- text -}}</div>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+</ul>

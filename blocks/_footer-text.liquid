@@ -1,0 +1,27 @@
+{%- if block.settings.description != blank -%}
+  {%- assign description = block.settings.description -%}
+  <div class="footer-block footer-block--text w-full" {{ block.shopify_attributes }}>
+    <div class="footer-block__details-content">
+      {% render 'text', text: description, text_class: 'footer-block__text' %}
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "description",
+      "default": "<p>Share contact information, store details, and brand content with your customers.</p>",
+      "label": "Description"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text"
+    }
+  ]
+}
+{% endschema %}

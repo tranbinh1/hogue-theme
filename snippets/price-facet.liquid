@@ -1,0 +1,58 @@
+<div class="facets__price-box flex align-center">
+  <div class="facets__price-item relative grow-full shrink-allowed">
+    <label class="visually-hidden" for="Filter-{{ filter.label | escape }}-GTE{{ id_append }}">
+      {{- 'products.facets.from' | t -}}
+    </label>
+    <input
+      class="field__input left"
+      name="{{ filter.min_value.param_name }}"
+      id="Filter-{{ filter.label | escape }}-GTE{{ id_append }}"
+      {%- if filter.min_value.value -%}
+        {%- if uses_comma_decimals -%}
+          value="{{ filter.min_value.value | money_without_currency | replace: '.', '' | replace: ',', '.' }}"
+        {%- else -%}
+          value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+        {%- endif %}
+      {%- endif -%}
+      type="number"
+      min="0"
+      placeholder="0"
+      {%- if uses_comma_decimals -%}
+        max="{{ filter.range_max | money_without_currency | replace: '.', '' | replace: ',', '.' }}"
+      {%- else -%}
+        max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+      {% endif %}
+    >
+    <span class="symbol absolute color-current">{{ cart.currency.symbol }}</span>
+  </div>
+  <div class="facets__price-item facets__price-item--seperate relative">
+    <span>-</span>
+  </div>
+  <div class="facets__price-item relative grow-full shrink-allowed">
+    <label class="visually-hidden" for="Filter-{{ filter.label | escape }}-LTE{{ id_append }}">
+      {{- 'products.facets.to' | t -}}
+    </label>
+    <input
+      class="field__input left"
+      name="{{ filter.max_value.param_name }}"
+      id="Filter-{{ filter.label | escape }}-LTE{{ id_append }}"
+      {%- if filter.max_value.value -%}
+        {%- if uses_comma_decimals -%}
+          value="{{ filter.max_value.value | money_without_currency | replace: '.', '' | replace: ',', '.' }}"
+        {%- else -%}
+          value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+        {%- endif %}
+      {%- endif -%}
+      type="number"
+      min="0"
+      {%- if uses_comma_decimals -%}
+        max="{{ filter.range_max | money_without_currency | replace: '.', '' | replace: ',', '.' }}"
+        placeholder="{{ filter.range_max | money_without_currency | replace: '.', '' | replace: ',', '.' }}"
+      {%- else -%}
+        max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+        placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+      {% endif %}
+    >
+    <span class="symbol absolute color-current">{{ cart.currency.symbol }}</span>
+  </div>
+</div>

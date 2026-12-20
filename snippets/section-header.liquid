@@ -1,0 +1,60 @@
+{%- if heading != blank or caption != blank or description != blank or button != blank or tabs.size > 0 -%}
+  <div class="section__header section__header--{{ desktop_alignment }} {{ desktop_alignment }} {{ mobile_alignment }}-small relative">
+    {%- if heading != blank or caption != blank or description != blank -%}
+      <div class="section__header-container inline-{{ desktop_alignment }} inline-{{ mobile_alignment }}-small flex-full w-full">
+        {%- if caption != blank -%}
+          <p class="section__header-caption">
+            {% render 'caption', caption: caption, caption_tag: 'span' %}
+          </p>
+        {%- endif -%}
+        {%- if heading != blank -%}
+          {% render 'heading', heading: heading, heading_tag: heading_tag, heading_style: heading_style, heading_class: 'section__header-heading' %}
+        {%- endif -%}
+        {%- if description != blank -%}
+          {% render 'text', text: description, text_class: 'section__header-text' %}
+        {%- endif -%}
+        {%- if tabs.size > 0 -%}
+          <div class="section__header-tabs">
+            <scroll-shadow class="scroll-shadow block">
+              <div class="tab__list-wrapper scroll-visible scroll-visible--horizontal scrollbar-none whitespace-nowrap">
+                <ul class="tab__list inline-flex flex-wrap scrollbar-none list-unstyled" role="list">
+                  {%- for tab in tabs -%}
+                    {%- liquid
+                      if tab.type == 'collection'
+                        assign collection = tab.settings.collection
+                        assign tab_heading = tab.settings.tab_heading | default: collection.title
+                        assign tab_url = collection.url
+                      elsif tab.type == 'blog'
+                        assign blog = tab.settings.blog
+                        assign tab_heading = tab.settings.tab_heading | default: blog.title
+                        assign tab_url = blog.url
+                      elsif tab.type == 'tab'
+                        assign tab_heading = tab.settings.tab_heading
+                        assign tab_url = ''
+                      endif
+                    -%}
+                    {%- unless tab_heading == blank -%}
+                      <li
+                        class="tab__list-item shrink-none block{% if forloop.first == true %} active{% endif %}"
+                        role="listitem"
+                        {{ tab.shopify_attributes }}
+                      >
+                        {%- render 'tab-opener', parent: 'tab-component', tab_id: tab.id, tab_heading: tab_heading, tab_url: tab_url, tab_class: 'tab__list-item-opener link link--text link--hover text-body text-small text-uppercase' -%}
+                      </li>
+                    {%- endunless -%}
+                  {%- endfor -%}
+                </ul>
+              </div>
+            </scroll-shadow>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if button != blank -%}
+      <div class="section__header-button shrink-none small-hide medium-hide">{{ button }}</div>
+    {%- endif -%}
+    {%- if attributes != blank -%}
+      {{ attributes }}
+    {%- endif -%}
+  </div>
+{%- endif -%}

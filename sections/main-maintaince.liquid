@@ -1,0 +1,180 @@
+{{ 'section-maintaince.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign desktop_content_alignment = section.settings.desktop_content_alignment
+  assign mobile_content_alignment = section.settings.mobile_content_alignment
+  assign enable_custom_colors = section.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = section.settings.background
+    assign background_gradient = section.settings.background_gradient | default: background_color
+    assign text_color = section.settings.text_color
+  endif
+-%}
+<div
+  class="section__main-maintaince spacing spacing-mobile gradient"
+  style="
+    {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    {% endif %}
+  "
+>
+  {%- if section.settings.background_image != blank -%}
+    {%- render 'lazyload-background', target: section -%}
+  {%- endif -%}
+  <div class="page-width page-width--full">
+    <div class="section__main max-w-full">
+      <div class="main-maintaince {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small w-full">
+        {%- content_for 'blocks' -%}
+      </div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Main maintenance",
+  "tag": "section",
+  "class": "section section-main-maintaince",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["password"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "center",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "header",
+      "content": "Background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Upload a background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image_mobile",
+      "label": "Upload a background image on mobile",
+      "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "background_size",
+      "label": "Background size",
+      "options": [
+        {"value": "cover", "label": "Cover"},
+        {"value": "contain", "label": "Contain"},
+        {"value": "auto", "label": "Auto"}
+      ],
+      "default": "cover",
+      "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "background_position",
+      "label": "Background position",
+      "options": [
+        {"value": "left top", "label": "Top left"},
+        {"value": "center", "label": "Center"},
+        {"value": "right bottom", "label": "Bottom right"}
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "background_attachment",
+      "label": "Background attachment",
+      "options": [
+        {"value": "scroll", "label": "Default"},
+        {"value": "fixed", "label": "Fixed (Parallax effect)"}
+      ],
+      "default": "scroll",
+      "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "background_repeat",
+      "label": "Background repeat",
+      "options": [
+        {"value": "no-repeat", "label": "No repeat"},
+        {"value": "repeat", "label": "Repeat"}
+      ],
+      "default": "no-repeat",
+      "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "background_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Background opacity",
+      "default": 100,
+      "visible_if": "{{ section.settings.background_image != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_image"
+    },
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "_text"
+    },
+    {
+      "type": "_links"
+    },
+    {
+      "type": "_buttons"
+    }
+  ]
+}
+{% endschema %}

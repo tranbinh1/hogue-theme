@@ -1,0 +1,286 @@
+.section__main-blog:has(.blog-navigation) {
+  padding-top: 0;
+}
+
+.section__main-blog .blog-navigation {
+  z-index: var(--z-index-temporary, 5);
+  margin-bottom: var(--padding-top-mobile);
+  transition: top var(--duration-default) ease;
+}
+
+.section-header.shopify-section-header-sticky:not(.shopify-section-header-hidden) ~ main.content-for-layout .blog-navigation{
+  top: var(--header-height, 0);
+}
+
+.section__main-blog .blog-navigation__label{
+  margin: 0;
+  color: rgb(var(--primary-brand-color-background));
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__main-blog .blog-navigation nav{
+  padding: 1.6rem 0;
+  gap: 2.4rem;
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__main-blog .blog-navigation__list li,
+.section__main-blog .blog-navigation__list li a,
+.section__main-blog .blog-navigation__list li a > span{
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__main-blog .blog-navigation__list li a.link--active{
+  color: currentColor;
+}
+
+.section__main-blog .blog-navigation__list li a.link--active > span{
+  background-size: 100% var(--text-decoration-thickness);
+}
+
+.section__main-blog .blog-articles .blog-articles__article {
+	height: auto;
+}
+
+.section__main-blog .blog-articles :is(.card-wrapper, .card-article, .card__inner) {
+  height: 100%;
+}
+
+.section__main-blog .blog-articles .card-article .card__inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.section__main-blog .blog-articles .card-article .card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.section__main-blog .blog-articles .card-article .card__information {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.section__main-blog .blog-articles .card-article .card__buttons {
+  margin-top: auto;
+}
+
+.section__main-blog .blog-articles .card-article .card__button {
+  line-height: var(--line-height-lowest, 1);
+  margin-top: 1rem;
+}
+
+@media screen and (min-width: 750px) {
+  .section__main-blog .blog-navigation {
+    margin-bottom: max(var(--padding-top-mobile), calc(.7 * var(--padding-top)));
+  }
+
+  .section__main-blog .blog-navigation nav{
+    padding-block: 2rem;
+  }
+
+  .section__main-blog .blog-navigation__list {
+    grid-gap: 2rem;
+  }
+
+  .section__main-blog .blog-articles .card-article .card__button {
+    margin-top: 1.2rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__main-blog .blog-navigation {
+    margin-bottom: var(--padding-top);
+  }
+
+  .section__main-blog .blog-navigation nav{
+    padding-block: 2rem;
+  }
+
+  .section__main-blog .blog-articles .card-article .card__button {
+    margin-top: 1.6rem;
+  }
+}
+
+/* Featured articles */
+.featured-articles .articles-header{
+  margin-bottom: 2.4rem;
+}
+
+.featured-articles .articles-header :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.featured-articles .articles-collage {
+  display: grid;
+  grid: auto-flow dense/repeat(1, minmax(0, 1fr));
+  gap: var(--gap-mobile, 1.6rem);
+}
+
+.featured-articles .articles-collage .article,
+.featured-articles .articles-grid .card-article{
+  --color-foreground: var(--global-color-foreground);
+  --color-background: var(--global-color-background);
+  --gradient-background: rgb(var(--color-background));
+}
+
+@media screen and (min-width: 750px) {
+  .featured-articles .articles-header{
+    margin-bottom: 3rem;
+  }
+  
+  .featured-articles .articles-collage {
+    gap: var(--gap-desktop, 1.6rem);
+  }
+
+  .featured-articles .articles-collage .article:nth-child(1) {
+    grid-column: span 2;
+  }
+}
+
+@media screen and (min-width: 750px) and (max-width: 1032px) {
+  .featured-articles .articles-collage--3-items {
+    grid: auto-flow dense/repeat(2, minmax(0, 1fr));
+  }
+
+  .featured-articles .articles-collage--2-items,
+  .featured-articles .articles-collage--4-items {
+    grid: auto-flow dense/repeat(3, minmax(0, 1fr));
+  }
+
+  .featured-articles .articles-collage--4-items .article:nth-child(1) {
+    grid-column: span 3;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .featured-articles .articles-header{
+    margin-bottom: 5.6rem;
+  }
+
+  .featured-articles .articles-collage {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+
+  .featured-articles .articles-collage--2-items {
+    grid-template-rows: 1fr;
+  }
+
+  .featured-articles .articles-collage .article,
+  .featured-articles .articles-collage--3-items .article:nth-child(1) {
+    position: relative;
+    grid-column: span 8;
+  }
+
+  .featured-articles .articles-collage .article .card__inner {
+    display: flex;
+    flex-direction: column;
+    line-height: var(--line-height-lowest, 1);
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(2), :nth-child(3)) .card__inner,
+  .featured-articles .articles-collage--4-items .article:nth-child(4) .card__inner {
+    flex-direction: row;
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(2), :nth-child(3)) .card__media,
+  .featured-articles .articles-collage--4-items .article:nth-child(4) .card__media {
+    flex: 0 0 40%;
+  }
+
+  .featured-articles .articles-collage--2-items .article:nth-child(2) .card__media {
+    flex: 0 0 100%;
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(1), :nth-child(2), :nth-child(3)) :is(.card-wrapper, .card, .card__inner, .card__media, .card__media-wrapper, .media),
+  .featured-articles .articles-collage--4-items .article:nth-child(4) :is(.card-wrapper, .card, .card__inner, .card__media, .card__media-wrapper, .media) {
+    height: 100%;
+  }
+
+  .featured-articles .articles-collage .article:nth-child(1) .card__content,
+  .featured-articles .articles-collage--2-items .article:nth-child(2) .card__content {
+    position: absolute;
+    inset: clamp(1.6rem, 3.5vw, 2.4rem);
+    inset-block-start: unset;
+    z-index: calc(var(--z-index-temporary, 5) - 3);
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(2), :nth-child(3)) .card__content,
+  .featured-articles .articles-collage--4-items .article:nth-child(4) .card__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+  }
+}
+
+@media screen and (min-width: 1033px) and (max-width: 1279px) {
+  .featured-articles .articles-collage .article:is(:nth-child(2), :nth-child(3)) .card__inner,
+  .featured-articles .articles-collage--4-items .article:nth-child(4) .card__inner {
+    display: grid;
+    grid-gap: 1rem;
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(1)) .media img,
+  .featured-articles .articles-collage--2-items .article:nth-child(2) .media img,
+  .featured-articles .articles-collage--4-items .article:nth-child(4) .media img {
+    object-fit: cover;
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(1)) .media img,
+  .featured-articles .articles-collage--2-items .article:is(:nth-child(2)) .media img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(2), :nth-child(3)) .media img,
+  .featured-articles .articles-collage--4-items .article:nth-child(4) .media img {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  .featured-articles .articles-collage {
+    grid-template-rows: 1fr 1fr;
+  }
+  
+  .featured-articles .articles-collage .article:nth-child(1) {
+    grid-column: span 12;
+    grid-row: span 2;
+  }
+
+  .featured-articles .articles-collage--4-items .article:nth-child(1) {
+    grid-row: span 3;
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(2), :nth-child(3)),
+  .featured-articles .articles-collage--4-items .article:nth-child(4) {
+    grid-column: span 12;
+  }
+
+  .featured-articles .articles-collage--2-items .article:is(:nth-child(1), :nth-child(2)) {
+    grid-column: span 12;
+    grid-row: span 1;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .featured-articles .articles-collage{
+    grid-template-columns: 78rem auto;
+  }
+
+  .featured-articles .articles-collage .article:nth-child(1),
+  .featured-articles .articles-collage .article:is(:nth-child(2),:nth-child(3)),
+  .featured-articles .articles-collage--4-items .article:nth-child(4){
+    grid-column: auto;
+  }
+
+  .featured-articles .articles-collage .article:is(:nth-child(2),:nth-child(3)) .card__media,
+  .featured-articles .articles-collage--4-items .article:nth-child(4) .card__media{
+    flex-basis: 38.2rem;
+  }
+}

@@ -1,0 +1,132 @@
+.section__collection-tabs .promotion-grid__item.swiper-slide,
+.section__collection-tabs .product-grid__item.swiper-slide {
+  height: auto;
+}
+
+.section__collection-tabs .card-product{
+  box-shadow: var(--product-card-box-shadow);
+}
+
+.section__collection-tabs :is(.card-wrapper, .card-product, .card__inner) {
+  height: 100%;
+}
+
+.section__collection-tabs .theme-swiper .swiper:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--scroll-padding);
+  height: 100%;
+  background: rgba(var(--color-background), 1);
+  z-index: calc(var(--z-index-temporary, 5) - 3);
+}
+
+.section__collection-tabs .card-promotion:has(.card__content.items-end) .media__control-button {
+  bottom: auto;
+  top: 1.6rem;
+}
+
+@media screen and (max-width: 749px) {
+  .section__collection-tabs .grid--2-col-mobile > .promotion-grid__item {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 1.6rem;
+  }
+
+  .section__collection-tabs .grid__item--first {
+    margin-bottom: 1.6rem;
+  }
+
+  .section__collection-tabs .promotion-card-wrapper,
+  .section__collection-tabs .promotion-card-wrapper > .card,
+  .section__collection-tabs .promotion-card-wrapper > .card :is(.card__inner, .card__media, .card__media-wrapper, .media) {
+    height: auto;
+  }
+
+  .section__collection-tabs .promotion-card-wrapper > .card .media.media--adapt {
+    padding-bottom: var(--ratio-mobile);
+  }
+
+  .section__collection-tabs .promotion-card-wrapper > .card .media.media--square {
+    padding-bottom: 100%;
+  }
+
+  .section__collection-tabs .card-promotion:has(.card__content.items-end-small) .media__control-button {
+    bottom: auto;
+    top: 1.6rem;
+  }
+}
+
+@media (min-width: 750px) and (max-width: 1032px) {
+  .section__collection-tabs .grid__item--first {
+    width: calc(33.33% - var(--grid-item-offset) * 1 / 2)!important;
+    max-width: calc(33.33% - var(--grid-item-offset) * 1 / 2)!important;
+  }
+
+  .section__collection-tabs .grid__item--last {
+    width: calc(66.67% - var(--grid-item-offset) * 1 / 2)!important;
+    max-width: calc(66.67% - var(--grid-item-offset) * 1 / 2)!important;
+  }
+
+  .section__collection-tabs .grid__item--first.medium-hide + .grid__item--last{
+    width: 100%!important;
+    max-width: 100%!important;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__collection-tabs .grid__item--first {
+    width: calc(25% - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(25% - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-tabs .grid__item--last {
+    width: calc(75% - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(75% - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-tabs .grid__item--first .card {
+    z-index: calc(var(--z-index-temporary, 5) - 3);
+  }
+
+  .section__collection-tabs:has(:is(.section__header--left)) .tab__content-item.has-banner .theme-swiper,
+  .section__collection-tabs:has(:is(.section__header--right)) .tab__content-item.has-banner .theme-swiper {
+    position: static;
+  }
+
+  .section__collection-tabs:has(:is(.section__header--left)) .tab__content-item.has-banner .swiper-button,
+  .section__collection-tabs:has(:is(.section__header--right)) .tab__content-item.has-banner .swiper-button {
+    top: -8rem;
+  }
+
+  .section__collection-tabs:has(:is(.section__header--left)) .tab__content-item.has-banner .swiper-button-prev {
+    left: auto;
+    right: 5.6rem;
+  }
+
+  .section__collection-tabs:has(:is(.section__header--left)) .tab__content-item.has-banner .swiper-button-next {
+    right: 0;
+  }
+
+  .section__collection-tabs:has(:is(.section__header--right)) .tab__content-item.has-banner .swiper-button-prev {
+    left: 0;
+  }
+
+  .section__collection-tabs:has(:is(.section__header--right)) .tab__content-item.has-banner .swiper-button-next {
+    right: auto;
+    left: 5.6rem;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__collection-tabs .grid__item--first {
+    width: calc(40rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(40rem - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__collection-tabs .grid__item--last {
+    width: calc(100% - 40rem - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(100% - 40rem - var(--grid-item-offset) * 1 / 2);
+  }
+}

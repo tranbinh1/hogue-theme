@@ -1,0 +1,480 @@
+{% comment %}
+  Renders a product media gallery.
+
+  Accepts:
+  - product: {Object} Product liquid object
+  Usage:
+  {% render 'product-media-gallery' %}
+{% endcomment %}
+{%- liquid
+  assign current_variant = variant | default: product.selected_or_first_available_variant
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    unless variant_resolved == true and variant != blank
+      capture hunting_variant_id
+        render 'hunting-variant-id', product: product
+      endcapture
+      assign hunting_variant_id = hunting_variant_id | strip | plus: 0
+      assign current_variant = product.variants | where: 'id', hunting_variant_id | first
+    endunless
+  endif
+  assign current_variant_media = current_variant.featured_media
+  assign current_variant_image = current_variant.featured_image
+  assign has_grouped_variant_media = false
+  assign variant_image_ids = product.images | where: 'attached_to_variant?', true | map: 'id'
+  assign sorted_media = product.media
+  assign variant_sku = current_variant.sku | strip | downcase
+  assign first_grouped_image = nil
+  assign grouped_media_ids = '|'
+  assign visible_media_ids = '|'
+  assign hidden_main_media = ''
+  assign hidden_thumbnail_media = ''
+-%}
+{%- unless is_quick_add == true or variant_sku == blank -%}
+  {%- for media in sorted_media -%}
+    {%- if media.media_type != 'image' -%}{%- continue -%}{%- endif -%}
+    {%- capture filter_sku -%}{% render 'product-media-filter-value', media: media, product: product %}{%- endcapture -%}
+    {%- assign filter_sku = filter_sku | downcase -%}
+    {%- if filter_sku == variant_sku -%}
+      {%- liquid
+        assign has_grouped_variant_media = true
+        assign grouped_media_ids = grouped_media_ids | append: media.id | append: '|'
+        assign first_grouped_image = first_grouped_image | default: media
+      -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+{%- liquid
+  assign media_count = 0
+  for media in sorted_media
+    assign media_token = media.id | prepend: '|' | append: '|'
+    assign media_is_visible = true
+    if is_quick_add != true and media.media_type == 'image'
+      if has_grouped_variant_media
+        unless grouped_media_ids contains media_token
+          assign media_is_visible = false
+        endunless
+      elsif hide_variants and current_variant_media != blank and media.id != current_variant_media.id and variant_image_ids contains media.id
+        assign media_is_visible = false
+      endif
+    endif
+    if media_is_visible
+      assign visible_media_ids = visible_media_ids | append: media.id | append: '|'
+      assign media_count = media_count | plus: 1
+    endif
+  endfor
+  if has_grouped_variant_media
+    assign featured_token = current_variant_media.id | prepend: '|' | append: '|'
+    unless grouped_media_ids contains featured_token
+      assign current_variant_media = first_grouped_image
+    endunless
+  endif
+  assign current_variant_media = current_variant_media | default: sorted_media.first
+  assign current_variant_image = current_variant_media.preview_image
+  assign current_variant_media_index = 0
+  for media in sorted_media
+    if media.id == current_variant_media.id
+      assign current_variant_media_index = forloop.index0
+      break
+    endif
+  endfor
+  assign highest_ratio = 0
+  if media_ratio == 'adapt'
+    if current_variant_media != null
+      if current_variant_media.media_type == 'image'
+        assign highest_ratio = current_variant_media.preview_image.aspect_ratio
+      else
+        assign highest_ratio = current_variant_media.aspect_ratio
+      endif
+    elsif current_variant_image != null
+      assign highest_ratio = current_variant_image.aspect_ratio
+    endif
+    if highest_ratio == 0 or highest_ratio == null
+      assign highest_ratio = 1
+    endif
+  endif
+  assign has_thumbnail = true
+  if is_quick_add == true
+    assign thumbnail_layout = 'hide'
+  endif
+  if gallery_layout == 'grid-1' or gallery_layout == 'grid-2' or gallery_layout == 'auto-stacked'
+    assign thumbnail_layout = 'hide'
+  endif
+  if thumbnail_layout == 'hide'
+    assign has_thumbnail = false
+  endif
+  if gallery_layout == 'auto-stacked'
+    if media_count == 2
+      assign auto_stacked_class = 'auto-stacked--first-last'
+    else
+      assign number = media_count | modulo : 3
+      if number == 0
+        assign auto_stacked_class = 'auto-stacked--tertiary'
+      elsif number == 1
+        assign auto_stacked_class = 'auto-stacked--tertiary-1-last'
+      elsif number == 2
+        assign auto_stacked_class = 'auto-stacked--tertiary-2-last'
+      else
+        assign auto_stacked_class = 'auto-stacked--first'
+      endif
+    endif
+  elsif gallery_layout == 'grid-2'
+    assign number = media_count | modulo : 2
+    if number == 1
+      assign stacked_class = 'large--last'
+    endif
+  endif
+  assign element_tag = 'div'
+  if media_modal_type == 'photoswipe'
+    assign element_tag = 'photoswipe-component'
+  endif
+-%}
+<div
+  id="MediaGallery-{{ section.id }}"
+  class="product-media__list"
+  data-grouped-variant-media="{{ has_grouped_variant_media }}"
+  data-variant-media-filter-enabled="{% if is_quick_add == true %}false{% else %}true{% endif %}"
+  data-variant-sku="{{ current_variant.sku | escape }}"
+  data-variant-media-id="{{ current_variant.featured_media.id }}"
+  data-hide-variants="{{ hide_variants }}"
+  data-variant-image-ids="{{ variant_image_ids | json | escape }}"
+  role="region"
+  aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
+>
+  <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
+  {%- if media_count > 0 -%}
+    <div class="product-images product-images--{{ gallery_layout | default: 'slider' }}{% if gallery_layout == 'auto-stacked' %} {{ auto_stacked_class }}{% elsif gallery_layout == 'grid-2' %} {{ stacked_class }}{% endif %} product-images--{{ thumbnail_layout | default: 'hide' }}-thumbnail">
+      <div class="product-main-image block relative">
+        {%- assign slider_id = section.id -%}
+        <theme-swiper
+          id="GalleryViewer-{{ slider_id }}"
+          class="theme-swiper"
+          loaded="true"
+          data-swiper='
+            {
+              "observer": true,
+              "observeParents": false,
+              "observeSlideChildren": true,
+              "preloadImages": false,
+              "direction": "horizontal",
+              "loop": false,
+              "watchSlidesProgress": true,
+              "speed": 500,
+              "slidesPerView": 1,
+              "autoplay": false,
+              "normalizeSlideIndex": true
+              {% unless is_quick_add == true %},
+                "autoHeight": true
+                {% if has_thumbnail == true %},
+                  "thumbs": {
+                    "swiper": "#Slider-Thumbnails-{{ slider_id }}",
+                    "autoScrollOffset": 0
+                  }
+                {% endif %}
+              {% else %},
+                "autoHeight": true,
+                "breakpoints": {
+                  "1033": {
+                    "autoHeight": false
+                  }
+                }
+              {% endunless %}
+            }
+          '
+          data-slider-id="{{ slider_id }}"
+          data-controlled-by="#GalleryThumbnails-{{ slider_id }}"
+        >
+          {%- unless is_quick_add == true -%}
+            <a
+              class="skip-to-content-link button button--default focus-inset visually-hidden"
+              href="#ProductInfo-{{ section.id }}"
+            >
+              <span>{{ 'accessibility.skip_to_target' | t: target: 'product information' }}</span>
+            </a>
+          {%- endunless -%}
+          <div class="swiper col-1" id="Slider-Gallery-{{ section.id }}">
+            <{{ element_tag }} class="product__media swiper-wrapper"
+              {% if element_tag == 'photoswipe-component' %}
+                data-pswp-options='{
+                  "arrowPrevSVG": "<svg class=\"icon icon-left-arrow\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#icon-left-arrow\"></use></svg>",
+                  "arrowNextSVG": "<svg class=\"icon icon-right-arrow\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#icon-right-arrow\"></use></svg>",
+                  "closeSVG": "<svg aria-hidden=\"true\" focusable=\"false\" class=\"icon icon-close\"><use href=\"#icon-close\"></use></svg>",
+                  "bgOpacity": 1,
+                  "bgClickAction": false,
+                  "counter": true,
+                  "children": "a",
+                  "loop": true,
+                  "zoom": false,
+                  "initialZoomLevel": "fit",
+                  "secondaryZoomLevel": 2,
+                  "maxZoomLevel": 1
+                }'
+              {% endif %}
+            >
+              {%- capture sizes -%}
+                {%- assign page_width = settings.page_width -%}
+                (min-width: {{ page_width }}px) {{ page_width | minus: 100 | round }}px, (min-width: 1033px) calc(100vw - 10rem), (min-width: 750px) calc((100vw - 11.5rem) / 2), calc(100vw - 4rem)
+              {%- endcapture -%}
+              {%- if current_variant_media != null -%}
+                <div
+                  class="product__media-item product__media-item--active product__media-item--{{ current_variant_media.media_type }} swiper-slide"
+                  id="Slide-{{ section.id }}-{{ current_variant_media.id }}"
+                  data-media-key="{{ current_variant_media.id }}"
+                  data-media-order="{{ current_variant_media_index }}"
+                  data-media-gallery="main"
+                  data-media-id="{{ section.id }}-{{ current_variant_media.id }}"
+                  data-type="{{ current_variant_media.media_type }}"
+                  {% render 'product-media-filter-attribute', media: current_variant_media, product: product %}
+                >
+                  {%- assign position = 1 -%}
+                  {% render 'product-media',
+                    product: product,
+                    media: current_variant_media,
+                    position: position,
+                    media_ratio: media_ratio,
+                    media_fit: media_fit,
+                    highest_ratio: highest_ratio,
+                    lazy_load: 'eager',
+                    sizes: sizes,
+                    xr_button: true,
+                    media_modal_type: media_modal_type,
+                    enable_video_looping: enable_video_looping,
+                    image_loading_effect: image_loading_effect,
+                    image_hover_effect: image_hover_effect,
+                    section_id: section.id
+                  %}
+                </div>
+              {%- endif -%}
+              {%- for media in sorted_media -%}
+                {%- unless media.id == current_variant_media.id -%}
+                  {%- liquid
+                    assign position = position | default: 0 | plus: 1
+                    assign lazy_load = 'lazy'
+                    assign fetchpriority = 'auto'
+                  -%}
+                  {%- capture media_markup -%}
+                    <div
+                      class="product__media-item product__media-item--{{ media.media_type }} swiper-slide"
+                      id="Slide-{{ section.id }}-{{ media.id }}"
+                      data-media-key="{{ media.id }}"
+                      data-media-order="{{ forloop.index0 }}"
+                      data-media-gallery="main"
+                      data-media-id="{{ section.id }}-{{ media.id }}"
+                      data-type="{{ media.media_type }}"
+                      {% render 'product-media-filter-attribute', media: media, product: product %}
+                    >
+                      {% render 'product-media',
+                        product: product,
+                        media: media,
+                        position: position,
+                        media_ratio: media_ratio,
+                        media_fit: media_fit,
+                        highest_ratio: highest_ratio,
+                        lazy_load: lazy_load,
+                        fetchpriority: fetchpriority,
+                        sizes: sizes,
+                        xr_button: true,
+                        media_modal_type: media_modal_type,
+                        enable_video_autoplay: enable_video_autoplay,
+                        enable_video_looping: enable_video_looping,
+                        image_loading_effect: image_loading_effect,
+                        image_hover_effect: image_hover_effect,
+                        section_id: section.id
+                      %}
+                    </div>
+                  {%- endcapture -%}
+                  {%- assign media_token = media.id | prepend: '|' | append: '|' -%}
+                  {%- if visible_media_ids contains media_token -%}
+                    {{- media_markup -}}
+                  {%- else -%}
+                    {%- assign hidden_main_media = hidden_main_media | append: media_markup -%}
+                  {%- endif -%}
+                {%- endunless -%}
+              {%- endfor -%}
+            </{{ element_tag }}>
+          </div>
+          {%- if product.media.size > 1 -%}
+            {%- liquid
+              assign navigation_class = 'swiper-navigation--sides-offset'
+              if gallery_layout != 'slider'
+                assign slide_arrows = 'hide'
+                assign slide_dots = 'hide_desktop'
+              endif
+            -%}
+            {% render 'slider-controls',
+              slide_arrows: slide_arrows,
+              navigation_class: navigation_class,
+              slide_dots: slide_dots,
+              pagination_class: '',
+              slider_id: slider_id
+            %}
+          {%- endif -%}
+        </theme-swiper>
+      </div>
+      {%- if has_thumbnail == true -%}
+        {%- liquid
+          assign direction = 'vertical'
+          assign thumbnail_slides_per_view = 4
+          assign thumbnail_desktop_columns = 1
+          if thumbnail_layout == 'bottom'
+            assign direction = 'horizontal'
+            assign thumbnail_slides_per_view = 5
+            assign thumbnail_desktop_columns = 5
+          endif
+        -%}
+        <div class="product-thumbnail relative{% if hide_thumbnail_on_mobile %} small-hide medium-hide{% endif %}">
+          {%- assign slider_id = section.id | append: '-Thumbnail' -%}
+          <theme-swiper
+            id="GalleryThumbnails-{{ section.id }}"
+            class="theme-swiper"
+            loaded="true"
+            data-swiper='
+              {
+                "observer": true,
+                "observeParents": false,
+                "observeSlideChildren": true,
+                "preloadImages": false,
+                "loop": false,
+                "watchSlidesProgress": true,
+                "speed": 500,
+                "slidesPerView": {{ thumbnail_slides_per_view }},
+                "direction": "horizontal",
+                "spaceBetween": 8,
+                "freeMode": false,
+                "autoplay": false,
+                "autoHeight": false,
+                "normalizeSlideIndex": true,
+                "slideToClickedSlide": true,
+                "breakpoints": {
+                  "750": {
+                    "spaceBetween": 12
+                  },
+                  "1033": {
+                    "direction": "{{ direction }}",
+                    "spaceBetween": 16,
+                    "autoHeight": false
+                  }
+                }
+              }
+            '
+            data-slider-id="{{ slider_id }}"
+            data-thumbs-for="GalleryViewer-{{ section.id }}"
+            data-control="#GalleryViewer-{{ section.id }}"
+          >
+            <div class="swiper col-{{ thumbnail_desktop_columns }} col-{{ thumbnail_slides_per_view }}-tablet col-{{ thumbnail_slides_per_view }}-mobile" id="Slider-Thumbnails-{{ section.id }}">
+              <div class="product__media swiper-wrapper">
+                {%- capture sizes -%}
+                  (min-width: {{ page_width }}px) calc(({{ page_width | minus: 100 | round }} - 4rem) / 4),
+                  (min-width: 1033px) calc(100vw - 4rem) / 4),
+                  (min-width: 750px) calc((100vw - 15rem) / 8),
+                  calc((100vw - 8rem) / 3)
+                {%- endcapture -%}
+                {%- if current_variant_media != null -%}
+                  <div
+                    class="product__media-item swiper-slide"
+                    id="Slide-Thumbnail-{{ section.id }}-{{ current_variant_media.id }}"
+                    data-type="{{ current_variant_media.media_type }}"
+                    data-media-key="{{ current_variant_media.id }}"
+                    data-media-order="{{ current_variant_media_index }}"
+                    data-media-gallery="thumbnail"
+                    {% render 'product-media-filter-attribute', media: current_variant_media, product: product %}
+                  >
+                    {% render 'product-thumbnail',
+                      product: product,
+                      media: current_variant_media,
+                      media_fit: media_fit,
+                      lazy_load: 'lazy',
+                      sizes: sizes,
+                      image_loading_effect: image_loading_effect,
+                      image_hover_effect: image_hover_effect
+                    %}
+                  </div>
+                {%- endif -%}
+                {%- for media in sorted_media -%}
+                  {%- unless media.id == current_variant_media.id -%}
+                    {%- capture thumbnail_markup -%}
+                      <div
+                        class="product__media-item swiper-slide"
+                        id="Slide-Thumbnail-{{ section.id }}-{{ media.id }}"
+                        data-type="{{ media.media_type }}"
+                        data-media-key="{{ media.id }}"
+                        data-media-order="{{ forloop.index0 }}"
+                        data-media-gallery="thumbnail"
+                        {% render 'product-media-filter-attribute', media: media, product: product %}
+                      >
+                        {% render 'product-thumbnail',
+                          product: product,
+                          media: media,
+                          media_fit: media_fit,
+                          lazy_load: 'lazy',
+                          sizes: sizes,
+                          image_loading_effect: image_loading_effect,
+                          image_hover_effect: image_hover_effect
+                        %}
+                      </div>
+                    {%- endcapture -%}
+                    {%- assign media_token = media.id | prepend: '|' | append: '|' -%}
+                    {%- if visible_media_ids contains media_token -%}
+                      {{- thumbnail_markup -}}
+                    {%- else -%}
+                      {%- assign hidden_thumbnail_media = hidden_thumbnail_media | append: thumbnail_markup -%}
+                    {%- endif -%}
+                  {%- endunless -%}
+                {%- endfor -%}
+              </div>
+            </div>
+            {%- if product.media.size > 1 -%}
+              {% render 'slider-controls',
+                slide_arrows: 'show',
+                navigation_class: 'swiper-navigation--sides-offset',
+                slide_dots: 'hide',
+                pagination_class: '',
+                slider_id: slider_id
+              %}
+            {%- endif -%}
+          </theme-swiper>
+        </div>
+      {%- endif -%}
+    </div>
+    <div hidden data-media-storage>
+      {{- hidden_main_media -}}
+      {{- hidden_thumbnail_media -}}
+    </div>
+  {%- else -%}
+    <div class="product-images">
+      <div class="product-main-image block relative">
+        {%- unless is_quick_add == true -%}
+          <a
+            class="skip-to-content-link button button--default focus-inset visually-hidden"
+            href="#ProductInfo-{{ section.id }}"
+          >
+            <span>{{ 'accessibility.skip_to_target' | t: target: 'product information' }}</span>
+          </a>
+        {%- endunless -%}
+        <div class="product__media">
+          <div class="product__media-item product__media-item--image">
+            <div class="media-wrapper media-wrapper--style">
+              <div class="media media--transparent media--square media--fit-{{ media_fit | default: 'cover' }}">
+                {%- assign placeholder_image = settings.product_placeholder_image -%}
+                {%- capture sizes -%}
+                  {%- assign page_width = settings.page_width -%}
+                  (min-width: {{ page_width }}px) {{ page_width | minus: 100 | round }}px, (min-width: 1033px) calc(100vw - 10rem), (min-width: 750px) calc((100vw - 11.5rem) / 2), calc(100vw - 4rem)
+                {%- endcapture -%}
+                {%- render 'placeholder-image',
+                  placeholder_image: placeholder_image,
+                  placeholder_default: 'product-1',
+                  placeholder_alt: product.title,
+                  class: 'motion-reduce',
+                  loading: 'eager',
+                  fetch_priority: 'high',
+                  sizes: sizes,
+                  widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946',
+                  default_width: 1946
+                -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+</div>

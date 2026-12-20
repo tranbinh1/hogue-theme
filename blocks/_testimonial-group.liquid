@@ -1,0 +1,195 @@
+{%- liquid
+  assign slide_effect = section.settings.slide_effect
+  assign auto_rotate = section.settings.auto_rotate
+  assign change_slides_speed = section.settings.change_slides_speed
+  assign slide_dots = section.settings.slide_dots
+  assign slide_arrows = section.settings.slide_arrows
+  assign is_first = false
+  if section.blocks.first.id == block.id
+    assign is_first = true
+  endif
+  assign tab_heading = block.settings.heading | default: 'Tab heading'
+-%}
+<div
+  class="[group_class]-item relative{% if is_first == true %} active{% endif %}"
+  id="Tab-{{ block.id }}"
+  data-tab-id="Tab-{{ block.id }}"
+  {% if is_first == true %}
+    loaded="loaded"
+  {% endif %}
+  role="tabpanel"
+  {{ block.shopify_attributes }}
+>
+  <!-- START: TAB -->
+  <li
+    class="tab__list-item shrink-none block{% if is_first == true %} active{% endif %}"
+    role="listitem"
+  >
+    {%- render 'tab-opener', parent: 'tab-component', tab_id: block.id, tab_heading: tab_heading, tab_url: '', tab_class: 'tab__list-item-opener tab__list-item-opener--button appearance-none w-auto h-auto cursor-pointer gradient text-body text-small capitalize focus-inset' -%}
+  </li>
+  <!-- END: TAB -->
+  <div class="testimonial__group">
+    <div class="testimonial__group-content">
+      {%- if is_first == false -%}
+        <template>
+      {%- endif -%}
+      {%- assign slider_id = section.id | append: '-' | append: block.id -%}
+      <theme-swiper
+        class="theme-swiper"
+        data-effect="{{ slide_effect }}"
+        data-swiper='
+          {
+            "observer": true,
+            "observeParents": false,
+            "observeSlideChildren": true,
+            "preloadImages": false,
+            "direction": "horizontal",
+            "loop": false,
+            "watchSlidesProgress": true,
+            "speed": "500",
+            "slidesPerView": 1,
+            {% if slide_effect == 'fade' %}
+              "effect": "fade",
+              "fadeEffect": {
+                "crossFade": true
+              },
+            {% endif %}
+            {% if auto_rotate %}
+            "autoplay": {
+              "delay": {{ change_slides_speed | times: 1000 }},
+              "disableOnInteraction": false,
+              "pauseOnMouseEnter": true
+            },
+            {% endif %}
+            "autoHeight": true
+          }
+        '
+        {% if auto_rotate %}
+          data-autoplay-delay="{{ change_slides_speed | times: 1000 }}"
+          style="--progress-duration: {{ change_slides_speed | times: 1000 }}ms;"
+        {% endif %}
+        id="Slider-{{ slider_id }}"
+        data-slider-id="{{ slider_id }}"
+      >
+        <div class="swiper col-1">
+          {%- capture testimonial_items -%}
+            {% content_for 'blocks' %}
+          {%- endcapture -%}
+          <div class="swiper-wrapper">
+            {{ testimonial_items | replace: '[slider_id]', slider_id }}
+          </div>
+        </div>
+        {% render 'slider-controls',
+          slide_arrows: slide_arrows,
+          navigation_class: '',
+          slide_dots: slide_dots,
+          pagination_class: '',
+          slider_id: slider_id
+        %}
+      </theme-swiper>
+      {%- if is_first == false -%}
+        </template>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+<!-- REGION -->
+{% schema %}
+{
+  "name": "Testimonial group",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_testimonial-item"
+    }
+  ],
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Heading"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonial group",
+      "settings": {
+        "heading": "Testimonial group"
+      },
+      "blocks": [
+        {
+          "type": "_testimonial-item",
+          "settings": {
+            "show_image": false,
+            "image": "",
+            "desktop_image_placement": "image_first",
+            "mobile_image_placement": "image_first",
+            "image_height": "adapt",
+            "image_behavior": "none",
+            "avatar": "",
+            "heading": "Add text as a heading",
+            "heading_size_desktop": 48,
+            "heading_size_mobile": 32,
+            "comment": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+            "text_size_desktop": 14,
+            "text_size_mobile": 14,
+            "name": "Name",
+            "rating": "5",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "show_text_box": false,
+            "product_1": "",
+            "horizontal_1": 55,
+            "vertical_1": 65,
+            "product_2": "",
+            "horizontal_2": 54,
+            "vertical_2": 6,
+            "product_3": "",
+            "horizontal_3": 54,
+            "vertical_3": 6,
+            "content_background": "#f0f0f0",
+            "content_background_gradient": "",
+            "content_text_color": "#171717"
+          }
+        },
+        {
+          "type": "_testimonial-item",
+          "settings": {
+            "show_image": false,
+            "image": "",
+            "desktop_image_placement": "image_first",
+            "mobile_image_placement": "image_first",
+            "image_height": "adapt",
+            "image_behavior": "none",
+            "avatar": "",
+            "heading": "Add text as a heading",
+            "heading_size_desktop": 48,
+            "heading_size_mobile": 32,
+            "comment": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+            "text_size_desktop": 14,
+            "text_size_mobile": 14,
+            "name": "Name",
+            "rating": "5",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "show_text_box": false,
+            "product_1": "",
+            "horizontal_1": 55,
+            "vertical_1": 65,
+            "product_2": "",
+            "horizontal_2": 54,
+            "vertical_2": 6,
+            "product_3": "",
+            "horizontal_3": 54,
+            "vertical_3": 6,
+            "content_background": "#f0f0f0",
+            "content_background_gradient": "",
+            "content_text_color": "#171717"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

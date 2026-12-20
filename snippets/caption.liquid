@@ -1,0 +1,12 @@
+{% comment %}
+  Renders a single line text
+
+  Usage:
+  {% render 'caption' %}
+{% endcomment %}
+<{{ caption_tag }} class="caption inline-block text-uppercase text-xsmall{% if caption_class != blank  %} {{ caption_class }}{% endif %}"
+  {{ caption_style }}
+  {{ caption_attributes }}
+>
+  {{ caption | escape }}
+</{{ caption_tag }}>

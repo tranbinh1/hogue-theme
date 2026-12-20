@@ -1,0 +1,111 @@
+{% comment %}
+  Renders facets (filtering and sorting)
+
+  Accepts:
+  - results: {Object} Collection or Search object
+  - total_active_values: {Number} Total active values
+  - filter_heading: {String} Filter and sort heading
+  - enable_filtering: {Boolean} Show filtering when true
+  - enable_sorting: {Boolean} Show sorting when true
+  - filter_type: {String} Type of filter
+  - filter_collapsible: {String}
+
+  Usage:
+  {% render 'facets', results: collection, filter_heading: filter_heading, total_active_values: total_active_values, enable_filtering: enable_filtering, enable_sorting: enable_sorting, filter_type: filter_type, filter_collapsible: filter_collapsible %}
+{% endcomment %}
+{%- liquid
+  assign hunting_filter_value = 'true'
+  for hunting_filter in results.filters
+    if hunting_filter.param_name == 'filter.v.m.custom.is_hogue_hunting'
+      assign hunting_filter_value = hunting_filter.true_value.value | default: 'true'
+      break
+    endif
+  endfor
+-%}
+{%- capture head_inputs -%}
+  {%- if template.suffix == 'hogue-hunting' -%}
+    <input type="hidden" name="seg" value="hunt">
+    <input type="hidden" name="view" value="hogue-hunting">
+    <input type="hidden" name="filter.v.m.custom.is_hogue_hunting" value="{{ hunting_filter_value | escape }}">
+  {%- endif -%}
+  {%- if results.terms -%}
+    <input type="hidden" name="q" value="{{ results.terms | escape }}">
+    <input name="options[prefix]" type="hidden" value="last">
+  {%- endif -%}
+  {%- if results.current_vendor or results.current_type -%}
+    <input type="hidden" name="q" value="{{ results.current_vendor }}{{ results.current_type }}">
+  {%- endif -%}
+{%- endcapture -%}
+{%- if filter_type != 'drawer' -%}
+  <div class="facets-container facets-container-{{ filter_type }}">
+    <facet-filters-form class="facets block">
+      <form id="FacetFiltersForm" class="facets__form facets__form--{{ filter_type }}">
+        {{ head_inputs }}
+        <div id="FacetsWrapperDesktop" class="main-facets-wrapper">
+          {%- if enable_filtering and filter_type == 'vertical' -%}
+            {% comment %} Pills are right below the title for filter type vertical {% endcomment %}
+            {% render 'active-facets',
+              results: results,
+              total_active_values: total_active_values,
+              filter_type: filter_type
+            %}
+          {%- endif -%}
+          {% comment %} Filters for filter {% endcomment %}
+          {% render 'filters',
+            results: results,
+            enable_filtering: enable_filtering,
+            enable_sorting: enable_sorting,
+            sub_collections: sub_collections,
+            filter_type: filter_type,
+            filter_collapsible: filter_collapsible,
+            step_value: step_value,
+            id_append: ''
+          %}
+        </div>
+      </form>
+    </facet-filters-form>
+  </div>
+{%- endif -%}
+{% comment %} Drawer and mobile filter {% endcomment %}
+<side-drawer class="facets-drawer drawer drawer--small drawer--right" id="Facets-Drawer-{{ section.id }}">
+  <div class="drawer__container">
+    <div id="Drawer-Overlay-Facets-{{ section.id }}" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+    <div class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient" role="dialog" aria-modal="true" aria-label="{{ filter_heading }}" tabindex="-1">
+      {%- render 'drawer-header',
+        drawer_heading: filter_heading,
+        drawer_parent: 'side-drawer'
+      -%}
+      <div class="drawer__wrapper flex flex-column h-full scroll-visible scrollbar-none flex-full">
+        <facet-filters-form class="facets facets--drawer grow-full block">
+          <form id="FacetFiltersFormDrawer" class="facets__form facets__form--drawer">
+            {{ head_inputs }}
+            <div id="FacetsWrapperDrawer" class="main-facets-wrapper">
+              {% comment %} Pills are right below the title for filter type vertical {% endcomment %}
+              {% render 'active-facets',
+                results: results,
+                total_active_values: total_active_values,
+                filter_type: 'drawer'
+              %}
+              {% comment %} Filters for drawer filter {% endcomment %}
+              {% render 'filters',
+                results: results,
+                enable_filtering: enable_filtering,
+                enable_sorting: enable_sorting,
+                sub_collections: sub_collections,
+                filter_type: 'drawer',
+                filter_collapsible: filter_collapsible,
+                step_value: step_value,
+                id_append: '-duplicate'
+              %}
+            </div>
+          </form>
+        </facet-filters-form>
+      </div>
+      <div class="drawer__sticky sticky top-auto bottom-0 left-0 border-box">
+        <button type="button" class="button button--large button--default button--full-width" onclick="this.closest('side-drawer').close()">
+          <span>{{ 'products.facets.apply' | t }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</side-drawer>

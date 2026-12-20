@@ -1,0 +1,56 @@
+.section__blog-tabs .card-article{
+  --blog-card-title-font-size-mobile: 2rem;
+  --blog-card-title-font-size-tablet: 2rem;
+  --blog-card-title-font-size-desktop: 2rem;
+}
+
+.section__blog-tabs .card-article .card__inner{
+  display: flex;
+  flex-direction: column;
+}
+
+.section__blog-tabs .card-article .card__content{
+  --color-foreground: inherit;
+  --color-background: inherit;
+  --gradient-background: inherit;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 1.6rem;
+}
+
+.section__blog-tabs .card-article .card__information{
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  justify-content: space-between;
+}
+
+.section__blog-tabs .card-article .card__heading{
+  margin-bottom: 1.6rem;
+}
+
+.section__blog-tabs .articles-grid .articles-grid__item.swiper-slide{
+  height: auto;
+}
+
+.section__blog-tabs .articles-grid .articles-grid__item :is(.card-wrapper, .card, .card__inner) {
+  height: 100%;
+}
+
+@media screen and (min-width: 750px) {
+  .section__blog-tabs .card-article .card__heading{
+    flex-grow: 1;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__blog-tabs .section__header{
+    margin-bottom: 4rem;
+  }
+
+  .section__blog-tabs .section__header--center:has(.section__header-button) .section__header-container{
+    max-width: 104.8rem;
+  }
+}

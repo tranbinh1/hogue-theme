@@ -1,0 +1,207 @@
+{%- liquid
+  assign show_text_box = block.settings.show_text_box
+  assign content_min_height = block.settings.content_min_height
+  assign desktop_content_position = block.settings.desktop_content_position
+  assign desktop_content_alignment = block.settings.desktop_content_alignment
+  assign mobile_content_alignment = block.settings.mobile_content_alignment
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if show_text_box
+    assign box_padding_desktop = block.settings.box_padding_desktop
+    assign box_padding_mobile = block.settings.box_padding_mobile
+    assign box_padding_tablet = box_padding_desktop | times: 0.7 | round | at_least: box_padding_mobile
+    if enable_custom_colors
+      assign background_color = block.settings.background
+      assign background_gradient = block.settings.background_gradient | default: background_color
+      assign text_color = block.settings.text_color
+    endif
+  endif
+-%}
+<div
+  class="banner__content banner__content-no-padding banner__content--{{ desktop_content_position }} grid__item relative border-box"
+  style="--min-height: {{ content_min_height }}px;"
+  {{ block.shopify_attributes }}
+>
+  <div
+    class="banner__box{% if show_text_box %} banner__box--textbox gradient{% endif %} border-box inline-flex w-full whitespace-normal"
+    {%- if show_text_box -%}
+      style="
+        --box-padding-desktop: {{ box_padding_desktop }}px;
+        --box-padding-tablet: {{ box_padding_tablet }}px;
+        --box-padding-mobile: {{ box_padding_mobile }}px;
+        {% if enable_custom_colors %}
+          --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+          --gradient-background: {{ background_gradient }};
+          --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+        {% endif %}
+      "
+    {%- endif -%}
+  >
+    <div class="banner__box-wrapper inline-flex flex-column {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small w-full flex-auto">
+      {% content_for 'blocks' %}
+      <!-- CUSTOM_REGION: CONTENT -->
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Split content",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_text_box",
+      "default": false,
+      "label": "Show the content inside a box"
+    },
+    {
+      "type": "range",
+      "id": "box_padding_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Box padding on desktop",
+      "default": 0,
+      "visible_if": "{{ block.settings.show_text_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "box_padding_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Box padding on mobile",
+      "default": 0,
+      "visible_if": "{{ block.settings.show_text_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "content_min_height",
+      "min": 200,
+      "max": 400,
+      "step": 5,
+      "unit": "px",
+      "label": "Minimum height of the content",
+      "default": 300
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "middle",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "middle",
+      "label": "Desktop content position",
+      "info": "On mobile devices, the content is positioned in the middle center"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "center",
+      "label": "Mobile content alignment"
+    },
+     {
+      "type": "header",
+      "content": "Color",
+      "visible_if": "{{ block.settings.show_text_box == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false,
+      "visible_if": "{{ block.settings.show_text_box == true }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Text box",
+      "visible_if": "{{ block.settings.show_text_box == true and block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.show_text_box == true and block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.show_text_box == true and block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.show_text_box == true and block.settings.enable_custom_colors == true }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_caption"
+    },
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "_text"
+    },
+    {
+      "type": "_buttons"
+    },
+    {
+      "type": "_links"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Split content",
+      "blocks": [
+        {
+          "type": "_heading"
+        },
+        {
+          "type": "_text"
+        },
+        {
+          "type": "_buttons"
+        }
+      ],
+      "settings": {
+        "show_text_box": false,
+        "box_padding_desktop": 80,
+        "box_padding_mobile": 16,
+        "content_min_height": 300,
+        "desktop_content_position": "middle",
+        "desktop_content_alignment": "left",
+        "mobile_content_alignment": "center",
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717"
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,74 @@
+{% comment %}
+  Renders a brand card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-brand', card_brand: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign default_width = default_width | default: 1500
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  assign media_aspect_ratio = media_aspect_ratio | default: 'adapt'
+  if media_aspect_ratio == 'adapt'
+    assign ratio = highest_ratio | default: card_brand.image.aspect_ratio
+    if ratio == 0 or ratio == null
+      assign ratio = 1
+    endif
+  endif
+-%}
+<div class="card-wrapper relative">
+  <div class="card card-brand">
+    <div class="card__inner relative">
+      <a
+        class="card__media"
+        {% if card_brand.url != blank %}
+          href="{{ card_brand.url }}"
+        {% else %}
+          role="link"
+          aria-disabled="true"
+        {% endif %}
+      >
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+          {% if marked %}
+            data-marked
+          {% endif %}
+        >
+          <div class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+            {% if media_aspect_ratio == 'adapt' %}
+              style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+            {% endif %}
+          >
+            {%- if card_brand.image != blank -%}
+              {% render 'image',
+                image: card_brand.image,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              %}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              <span class="visually-hidden">{{ card_brand.name | default: shop.name | escape }}</span>
+            {%- endif -%}
+          </div>
+        </image-animation>
+      </a>
+      {%- if card_brand.name != blank -%}
+        {%- assign content_alignment = card_brand.content_alignment -%}
+        <div class="card__content {{ content_alignment }} medium-hide small-hide">
+          <div class="card__information">
+            <h3 class="card__heading">
+              <span>{{ card_brand.name | escape }}</span>
+            </h3>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

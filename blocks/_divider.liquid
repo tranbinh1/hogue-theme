@@ -1,0 +1,169 @@
+{%- doc -%}
+  @param {boolean} [is_page_width]
+{%- enddoc -%}
+{%- liquid
+  assign border_thickness = block.settings.border_thickness | divided_by: 10.0
+  assign border_style = block.settings.border_style
+  assign corner_radius = block.settings.corner_radius | divided_by: 10.0
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign border_color = block.settings.border_color
+  endif
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+-%}
+{%- if is_page_width -%}
+  <div class="page-width">
+{%- endif -%}
+<div
+  class="divider__block element-spacing"
+  {{ block.shopify_attributes }}
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+  "
+>
+  <div class="divider center">
+    <span
+      class="divider-line block"
+      style="
+        {% if enable_custom_colors %}
+          --color-border: rgb({{ border_color.rgba }});
+        {% endif %}
+        --border-radius: {{ corner_radius }}rem;
+        --border-thickness: {{ border_thickness }}rem;
+        --border-style: {{ border_style }};
+      "
+    ></span>
+  </div>
+</div>
+{%- if is_page_width -%}
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Divider",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Border"
+    },
+    {
+      "type": "select",
+      "id": "border_style",
+      "label": "Border style",
+      "default": "solid",
+      "options": [
+        {
+          "label": "Solid",
+          "value": "solid"
+        },
+        {
+          "label": "Dashed",
+          "value": "dashed"
+        },
+        {
+          "label": "Dotted",
+          "value": "dotted"
+        },
+        {
+          "label": "Double",
+          "value": "double"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "border_thickness",
+      "label": "Thickness",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.5,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#E6E6E6",
+      "alpha": true,
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Divider"
+    }
+  ]
+}
+{% endschema %}

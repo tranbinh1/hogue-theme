@@ -1,0 +1,222 @@
+{%- if block.settings.heading != blank or block.settings.text != blank -%}
+  {%- liquid
+    assign heading = block.settings.heading
+    assign heading_size_desktop = block.settings.heading_size_desktop
+    assign heading_size_mobile = block.settings.heading_size_mobile
+    assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+    assign text = block.settings.text
+    assign text_size_desktop = block.settings.text_size_desktop
+    assign text_size_mobile = block.settings.text_size_mobile
+    assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+    assign padding_top = block.settings.padding_top
+    assign padding_bottom = block.settings.padding_bottom
+    assign padding_top_mobile = block.settings.padding_top_mobile
+    assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+    assign enable_custom_colors = block.settings.enable_custom_colors
+    if enable_custom_colors
+      assign background_color = block.settings.background
+      assign background_gradient = block.settings.background_gradient | default: background_color
+      assign text_color = block.settings.text_color
+    endif
+    assign desktop_content_alignment = block.settings.desktop_content_alignment
+    assign mobile_content_alignment = block.settings.mobile_content_alignment
+  -%}
+  <div
+    class="search-suggestion__block element-spacing"
+    {{ block.shopify_attributes }}
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+      {% if enable_custom_colors %}
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      {% endif %}
+    "
+  >
+    <div class="suggestion {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small inline-center">
+      {%- if heading != blank -%}
+        {%- capture heading_style -%}
+          style="
+            --text-size-desktop: {{ heading_size_desktop }}px;
+            --text-size-tablet: {{ heading_size_tablet }}px;
+            --text-size-mobile: {{ heading_size_mobile }}px;
+          "
+        {%- endcapture -%}
+        {% render 'heading', heading: heading, heading_tag: 'p', heading_class: 'suggestion__heading inline-richtext text-size text-font-body', heading_style: heading_style, highlighted_text: '' %}
+      {%- endif -%}
+      {%- if text != blank -%}
+        {%- capture text_style -%}
+          style="
+            --text-size-desktop: {{ text_size_desktop }}px;
+            --text-size-tablet: {{ text_size_tablet }}px;
+            --text-size-mobile: {{ text_size_mobile }}px;
+          "
+        {%- endcapture -%}
+        {% render 'text', text: text, text_class: 'suggestion__description text-size', text_style: text_style %}
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Search suggestion",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "default": "Search Tips",
+      "label": "Heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "default": 16,
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px",
+      "visible_if": "{{ block.settings.heading != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "default": 16,
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px",
+      "visible_if": "{{ block.settings.heading != blank }}"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "default": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>",
+      "label": "Content"
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "default": 16,
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "default": 16,
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "left",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "left",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search suggestion"
+    }
+  ]
+}
+{% endschema %}

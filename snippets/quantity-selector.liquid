@@ -1,0 +1,25 @@
+<label class="quantity__label visually-hidden" for="{{ input_id }}">{{ 'products.product.quantity.label' | t }}</label>
+<quantity-input class="quantity flex relative {{ classes }}">
+  <button class="quantity__button inline-flex items-center appearance-none cursor-pointer no-js-hidden" name="minus" type="button">
+    <span class="visually-hidden">{{- 'products.product.quantity.decrease' | t: product: product.title | escape -}}</span>
+    <span class="svg-wrapper inline-flex items-center pointer-events-none">
+      <svg class="icon icon-minus" aria-hidden="true" focusable="false"><use href="#icon-minus"></svg>
+    </span>
+  </button>
+  <input
+    class="quantity__input appearance-none w-full grow-full center"
+    type="number"
+    name="{{ input_name }}"
+    id="{{ input_id }}"
+    {{ input_attributes }}
+    inputmode="numeric"
+    autocomplete="off"
+    aria-label="{{ 'products.product.quantity.input_label' | t: product: product.title | escape }}"
+  >
+  <button class="quantity__button inline-flex items-center appearance-none cursor-pointer no-js-hidden" name="plus" type="button">
+    <span class="visually-hidden">{{- 'products.product.quantity.increase' | t: product: product.title | escape -}}</span>
+    <span class="svg-wrapper inline-flex items-center pointer-events-none">
+      <svg class="icon icon-plus" aria-hidden="true" focusable="false"><use href="#icon-plus"></svg>
+    </span>
+  </button>
+</quantity-input>

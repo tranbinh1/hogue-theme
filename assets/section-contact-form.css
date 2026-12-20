@@ -1,0 +1,102 @@
+.section__contact-form .contact--textbox {
+  --box-padding: var(--box-padding-mobile, 1.6rem);
+  padding: var(--box-padding);
+}
+
+.section__contact-form .contact :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.section__contact-form .contact .field__list li:not(:last-child) {
+  margin-bottom: 0.8rem;
+}
+
+.section__contact-form .contact .field__list--horizontal li:not(:last-child) {
+  margin-bottom: 0;
+  margin-right: 2.4rem;
+}
+
+.section__contact-form .contact input[type='checkbox'] ~ .text,
+.section__contact-form .contact input[type='radio'] ~ .text {
+  color: currentColor !important;
+}
+
+.section__contact-form .field{
+  --inputs-border-width: 0.1rem;
+  --input-border-color: #9E9E9E;
+  --input-placeholder: #9E9E9E;
+}
+
+.section__contact-form .field__label {
+  font-weight: 600;
+  gap: .8rem;
+}
+
+.section__contact-form .field__label > span[aria-hidden=true] {
+  font-size: 1.4rem;
+  color: #545454;
+}
+
+.section__contact-form .field__input {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.section__contact-form .textarea-element span {
+  font-weight: 600;
+  margin-top: .8rem;
+}
+
+.section__contact-form .text-area {
+  min-height: 11rem !important;
+}
+
+@media screen and (max-width: 749px) {
+  .section__contact-form .form__fields .form__field {
+    margin-bottom: 1.4rem;
+  }
+
+  .section__contact-form .form-group .form__buttons {
+    margin-top: 1.4rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__contact-form .contact--textbox {
+    --box-padding: var(--box-padding-tablet, 1.6rem);
+  }
+
+  .section__contact-form .contact .form__fields {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: var(--grid-base, 1.6rem);
+  }
+
+  .section__contact-form .contact .form__field {
+    margin-bottom: 0;
+  }
+
+  .section__contact-form .contact .form__field--full {
+    grid-column: span 2;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__contact-form .page-width.page-width--custom {
+    padding: 0;
+  }
+
+  .section__contact-form .contact--textbox {
+    --box-padding: var(--box-padding-desktop, 1.6rem);
+  }
+
+  .section__contact-form .contact .contact-form{
+    max-width: 100rem;
+    margin: 0 auto;
+  }
+
+  .section__contact-form .contact .form__buttons {
+    margin-top: 2.8rem;
+  }
+}

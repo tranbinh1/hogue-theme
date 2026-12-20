@@ -1,0 +1,220 @@
+{%- liquid
+  assign spacing_grid_desktop = block.settings.spacing_grid_desktop
+  assign spacing_grid_mobile = block.settings.spacing_grid_mobile
+  assign desktop_content_width = block.settings.desktop_content_width
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+  if desktop_content_width == 'custom'
+    assign desktop_customize_width = block.settings.desktop_customize_width
+  endif
+-%}
+<div
+  id="Banner-{{ block.id }}"
+  class="banner banner--grid grid grid--gap grid--2-col grid--1-col-mobile grid--1-col-tablet relative element-spacing"
+  style="
+    --gap-desktop: {{ spacing_grid_desktop }}px;
+    --gap-mobile: {{ spacing_grid_mobile }}px;
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if desktop_content_width == 'custom' %}
+      --desktop-customize-width: {{ desktop_customize_width }}px;
+    {% endif %}
+  "
+  {{ block.shopify_attributes }}
+>
+  {% content_for "block", type: "_split-media", id: "split-media" %}
+  {% content_for "block", type: "_split-content", id: "split-content" %}
+</div>
+
+{% schema %}
+{
+  "name": "Row split layout",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "spacing_grid_desktop",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "default": 0,
+      "unit": "px",
+      "label": "Gap on desktop"
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 24,
+      "unit": "px",
+      "label": "Gap on mobile"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_width",
+      "options": [
+        {
+          "value": "default",
+          "label": "Default width"
+        },
+        {
+          "value": "custom",
+          "label": "Customized width"
+        }
+      ],
+      "default": "default",
+      "label": "Desktop content width"
+    },
+    {
+      "type": "range",
+      "id": "desktop_customize_width",
+      "min": 400,
+      "max": 740,
+      "step": 4,
+      "default": 472,
+      "unit": "px",
+      "label": "Customize width",
+      "visible_if": "{{ block.settings.desktop_content_width == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Row split layout",
+      "blocks": [
+        {
+          "type": "_split-media",
+          "static": true,
+          "id": "split-media",
+          "settings": {
+            "image": "",
+            "image_height": "adapt",
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "video": "",
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": false,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          }
+        },
+        {
+          "type": "_split-content",
+          "static": true,
+          "id": "split-content",
+          "blocks": [
+            {
+              "type": "_heading",
+              "settings": {
+                "heading": "Some heading",
+                "heading_size_desktop": 40,
+                "heading_size_mobile": 40,
+                "heading_tag": "h2",
+                "enable_custom_colors": false,
+                "heading_color": "#171717",
+                "padding_top": 0,
+                "padding_bottom": 16,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 8
+              }
+            },
+            {
+              "type": "_text",
+              "settings": {
+                "text": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+                "text_size_desktop": 16,
+                "text_size_mobile": 16,
+                "enable_read_more_button": false,
+                "max_lines_desktop": 5,
+                "max_lines_mobile": 5,
+                "enable_custom_colors": false,
+                "text_color": "#171717",
+                "padding_top": 0,
+                "padding_bottom": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0
+              }
+            }
+          ],
+          "settings": {
+            "show_text_box": false,
+            "box_padding_desktop": 80,
+            "box_padding_mobile": 16,
+            "content_min_height": 300,
+            "desktop_content_position": "middle",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": false,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#171717"
+          }
+        }
+      ],
+      "settings": {
+        "spacing_grid_desktop": 0,
+        "spacing_grid_mobile": 24,
+        "desktop_content_width": "default",
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 20
+      }
+    }
+  ]
+}
+{% endschema %}

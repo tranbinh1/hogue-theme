@@ -1,0 +1,79 @@
+.section__images-banner .page-width--full .media-wrapper--style{
+  --media-border-width: 0px;
+  --media-radius: 0px;
+}
+
+.section__images-banner .images-banner__media .swiper-wrapper{
+  flex-wrap: nowrap;
+}
+
+.section__images-banner .banner__content{
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+  z-index: var(--z-index-flat, 1);
+}
+
+.section__images-banner .banner__text,
+.section__images-banner .banner__text > *{
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--line-height-tight, 1.2);
+}
+
+.section__images-banner .buttons .link {
+  --color-link: rgba(var(--global-color-inverse-foreground), 1);
+  --color-link-hover: rgba(var(--global-color-inverse-foreground), 1);
+  --color-link-active: rgba(var(--global-color-inverse-foreground), 1);
+}
+
+.section__images-banner .buttons .button{
+  min-width: 25rem;
+}
+
+.section__images-banner .swiper-pagination{
+  --swiper-pagination-bottom: 2.4rem;
+}
+
+@media screen and (max-width: 749px) {
+  .section__images-banner .banner__content{
+    height: fit-content;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .section__images-banner .buttons__block {
+    pointer-events: auto;
+  }
+
+  .section__images-banner .swiper-pagination .swiper-pagination-bullet {
+    overflow: visible;
+  }
+  .section__images-banner .swiper-pagination .swiper-pagination-bullet:after{
+    border-radius: 5rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__images-banner .images-banner__media .grid__item .media__control-button{
+    display: none;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__images-banner .banner__box-wrapper{
+    max-width: 104rem;
+  }
+  
+  .section__images-banner .page-width--full .banner__content.banner__content--top-left,
+  .section__images-banner .page-width--full .banner__content.banner__content--middle-left,
+  .section__images-banner .page-width--full .banner__content.banner__content--bottom-left {
+    padding-left: var(--padding-full-width);
+  }
+
+  .section__images-banner .page-width--full .banner__content.banner__content--top-right,
+  .section__images-banner .page-width--full .banner__content.banner__content--middle-right,
+  .section__images-banner .page-width--full .banner__content.banner__content--bottom-right {
+    padding-right: var(--padding-full-width);
+  }
+}

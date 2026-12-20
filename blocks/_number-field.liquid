@@ -1,0 +1,74 @@
+{%- if block.settings.label != blank -%}
+  {%- liquid
+    assign label = block.settings.label
+    assign placeholder = block.settings.placeholder
+    assign required = block.settings.required
+    assign full_width = block.settings.full_width
+  -%}
+  <div
+    class="text-field__block form__field{% if full_width %} form__field--full{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    <label class="field__label" for="form-number-{{ block.id }}">
+      {{ label }}
+      {%- if required -%}
+        <span aria-hidden="true">(Required)</span>
+      {%- endif -%}
+    </label>
+    <div class="field">
+      <input
+        type="number"
+        id="form-number-{{ block.id }}"
+        class="field__input"
+        name="contact[{{ label | capitalize }}]"
+        spellcheck="false"
+        autocapitalize="off"
+        value=""
+        {% if required %}
+          aria-required="true"
+          required
+        {% endif %}
+        {% if placeholder != blank %}
+          placeholder="{{ placeholder }}"
+        {% endif %}
+      >
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Number field",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make field full width",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "required",
+      "label": "Check for required field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Field label",
+      "default": "Field label"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Field placeholder",
+      "default": "Field placeholder"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Number field"
+    }
+  ]
+}
+{% endschema %}

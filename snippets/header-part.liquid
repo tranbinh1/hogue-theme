@@ -1,0 +1,48 @@
+{%- assign navigation = '' -%}
+{%- if menu_group contains '<!-- START: NAVIGATION -->' and menu_group contains '<!-- END: NAVIGATION -->' -%}
+  {%- assign navigation = menu_group | split: '<!-- START: NAVIGATION -->' | last | split: '<!-- END: NAVIGATION -->' | first -%}
+{%- endif -%}
+{%- assign menu_group = menu_group | replace: navigation, '' -%}
+{%- liquid
+  assign menu = settings.menu
+  assign hunting_menu = linklists['hogue-hunting']
+  if template.suffix == 'hogue-hunting' and hunting_menu != blank
+    assign menu = hunting_menu
+  endif
+-%}
+{%- if navigation != blank and menu != blank and menu.links.size > 0 -%}
+  {%- capture dropdown_icon -%}
+    <svg class="icon icon-caret" aria-hidden="true" focusable="false"><use href="#icon-menu-caret"></svg>
+  {%- endcapture -%}
+  {%- for link in menu.links -%}
+    {%- assign menu_item = link.title | handleize -%}
+    {%- assign flag_start = menu_item | prepend: '<!-- START: MEGAMENU - ' | append: ' -->' -%}
+    {%- assign flag_end = menu_item | prepend: '<!-- END: MEGAMENU - ' | append: ' -->' -%}
+    {%- if menu_group contains flag_start and menu_group contains flag_end -%}
+      {%- assign flag_region_start = menu_item | prepend: '<!-- START: REGION - ' | append: ' -->' -%}
+      {%- assign flag_region_end = menu_item | prepend: '<!-- END: REGION - ' | append: ' -->' -%}
+      {%- assign region = navigation | split: flag_region_start | last | split: flag_region_end | first -%}
+      {%- assign mega_menu = menu_group | split: flag_start | last | split: flag_end | first -%}
+      {%- assign menu_group = menu_group | replace: mega_menu, '' -%}
+      {%- capture element -%}
+        <header-menu class="header__menu header__menu--has-megamenu header__menu--has-icon block relative" level="1" nav-zone=".header__inline-menu">
+          <a id="HeaderMenu-{{ link.handle }}" class="header__menu-item list-menu__item list-menu__item--lv1 link link--text link--hover focus-inset" href="{% render 'hunting-url', url: link.url %}" data-menu-item="{{ menu_item }}">
+            <span>{{- link.title | escape -}}</span>
+            {{ dropdown_icon }}
+          </a>
+          {{ mega_menu }}
+        </header-menu>
+      {%- endcapture -%}
+      {%- assign navigation = navigation | replace: region, element -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign header_group = header_group | replace: '<!-- REGION: NAVIGATION -->', navigation -%}
+{{ header_group }}
+{{ menu_group }}
+{%- if menu_group contains '<!-- START: MEGAMENU' and menu_group contains '<!-- END: MEGAMENU' -%}
+  {%- liquid
+    assign files = 'mega-menu.js' | split: ','
+    render 'theme-loader', files: files
+  -%}
+{%- endif -%}

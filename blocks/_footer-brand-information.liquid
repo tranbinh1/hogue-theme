@@ -1,0 +1,111 @@
+{%- if block.settings.image != blank or block.settings.heading != blank or block.settings.description != blank -%}
+  {%- liquid
+    assign heading = block.settings.heading
+    assign description = block.settings.description
+    assign image = block.settings.image
+    assign has_social_icons = false
+    assign socials = 'Facebook|Instagram|YouTube|Twitter|Pinterest|TikTok|Tumblr|Snapchat|Vimeo|LinkedIn|Spotify|WhatsApp|Threads|KakaoTalk|LINE|Discord|Twitch|Weibo|WeChat|Shopify Inbox' | split: '|'
+    for social_link in socials
+      assign name = social_link | handleize
+      if shop.brand.metafields.social_links[name].value != blank
+        assign has_social_icons = true
+        break
+      endif
+    endfor
+  -%}
+  <div class="footer-block footer-block--brand-info w-full" {{ block.shopify_attributes }}>
+    {%- if heading != blank -%}
+      <h2 class="footer-block__heading inline-richtext">{{ heading }}</h2>
+    {%- endif -%}
+    <div class="footer-block__details-content">
+      {%- if image != blank -%}
+        {%- liquid
+          assign image_width = block.settings.image_width
+          assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+          assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+          if disable_image_loading_effect
+            assign image_loading_effect = 'none'
+          else
+            assign image_loading_effect = settings.image_loading_effect
+          endif
+          if disable_image_hover_effect
+            assign image_hover_effect = 'none'
+          else
+            assign image_hover_effect = settings.image_hover_effect
+          endif
+        -%}
+        {%- capture sizes -%}
+          (min-width: 750px) {{ image_width }}px, calc(100vw - 3rem)
+        {%- endcapture -%}
+        <div class="footer-block__image-wrapper">
+          <image-animation class="media-wrapper media-wrapper--style" data-image-animate="{{ image_loading_effect }}">
+            <div class="media media--fit media--transparent media--{{ image_hover_effect }}" style="--media-max-width: min(100%, {{ image_width }}px);">
+              {% render 'image',
+                image: image,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                default_width: 750,
+                sizes: sizes
+              %}
+            </div>
+          </image-animation>
+        </div>
+      {%- endif -%}
+      {%- if description != blank -%}
+        {% render 'text', text: description, text_class: 'footer-block__text' %}
+      {%- endif -%}
+      {%- if has_social_icons -%}
+        {%- render 'social-icons', class: 'footer-block__list-social', social_style: 'square' -%}
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Brand information",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Upload an image"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "min": 50,
+      "max": 550,
+      "step": 5,
+      "default": 100,
+      "unit": "px",
+      "label": "Image width",
+      "visible_if": "{{ block.settings.image != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Brand information"
+    }
+  ]
+}
+{% endschema %}

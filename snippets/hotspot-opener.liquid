@@ -1,0 +1,42 @@
+<hotspot-opener
+  class="hotspot-point block absolute{% if product == blank %} hidden{% endif %}"
+  data-target="#{% if target_id != blank %}{{ target_id }}{% else %}DRAWER-{{ drawer_id }}{% endif %}"
+  style="
+    --horizontal: {{ horizontal }}%;
+    --vertical: {{ vertical }}%;
+    --horizontal-mobile: {{ horizontal_mobile }}%;
+    --vertical-mobile: {{ vertical_mobile }}%;
+  "
+  id="POINT-{{ hotspot_id }}"
+  {% if index != blank %}
+    data-index="{{ index }}"
+  {% endif %}
+  {% if hotspot_attributes != blank %}
+    {{ hotspot_attributes }}
+  {% endif %}
+>
+  {%- if product != blank -%}
+    <button
+      id="POINT-BUTTON-{{ hotspot_id }}"
+      class="hotspot-point__button appearance-none flex items-center overflow-hidden cursor-pointer rounded-full color-current focus-inset no-js-hidden"
+      type="button"
+      aria-haspopup="dialog"
+      aria-label="{{ 'products.product.view_product' | t: product_name: product.title }}"
+    >
+      <span class="svg-wrapper inline-flex items-center rounded-full">
+        <svg aria-hidden="true" focusable="false" class="icon"><use href="#icon-shop-the-look"></use></svg>
+      </span>
+    </button>
+    <noscript>
+      <a
+        href="{{ variant.url | default: product.url }}"
+        class="hotspot-point__button appearance-none flex items-center overflow-hidden cursor-pointer rounded-full color-current focus-inset"
+      >
+        <span class="visually-hidden">{{- 'products.product.view_product' | t: product_name: product.title -}}</span>
+        <span class="svg-wrapper inline-flex items-center rounded-full">
+          <svg aria-hidden="true" focusable="false" class="icon"><use href="#icon-shop-the-look"></use></svg>
+        </span>
+      </a>
+    </noscript>
+  {%- endif -%}
+</hotspot-opener>

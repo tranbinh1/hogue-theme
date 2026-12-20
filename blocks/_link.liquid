@@ -1,0 +1,190 @@
+{%- if block.settings.link_label != blank -%}
+  {%- liquid
+    assign link_class = 'text-size'
+    assign link_label = block.settings.link_label
+    assign link_url = block.settings.link_url
+    assign link_target = block.settings.link_target
+    assign link_size_desktop = block.settings.link_size_desktop
+    assign link_size_mobile = block.settings.link_size_mobile
+    assign link_size_tablet = link_size_desktop | times: 0.7 | round | at_least: link_size_mobile
+    assign link_thickness = block.settings.link_thickness
+    assign enable_custom_colors = block.settings.enable_custom_colors
+    if enable_custom_colors
+      assign link_color = block.settings.link_color
+      assign link_color_hover = block.settings.link_color_hover
+      assign link_color_active = block.settings.link_color_active
+    endif
+    assign link_class = 'text-size text-thickness-' | append: link_thickness
+  -%}
+  <a
+    class="link{% unless enable_custom_colors %} link--text{% endunless %} link--hover{% if link_class != blank %} {{ link_class }}{% endif %} link--icon"
+    {% if link_url != blank %}
+      href="{{ link_url }}"
+      {% if link_target != blank %}
+      target="{{ link_target }}"
+      {% if link_target == '_blank' %}
+        rel="noopener noreferrer"
+      {% endif %}
+    {% endif %}
+    {% else %}
+      role="link"
+      aria-disabled="true"
+    {% endif %}
+    {{ block.shopify_attributes }}
+    style="
+      --text-size-desktop: {{ link_size_desktop }}px;
+      --text-size-tablet: {{ link_size_tablet }}px;
+      --text-size-mobile: {{ link_size_mobile }}px;
+      {% if enable_custom_colors %}
+        --color-link: rgb({{ link_color.rgba }});
+        --color-link-hover: rgb({{ link_color_hover.rgba }});
+        --color-link-active: rgb({{ link_color_active.rgba }});
+      {% endif %}
+    "
+  >
+    <span>{{ link_label }}</span>
+    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-link-caret"></svg>
+  </a>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Link",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "link_label",
+      "default": "Link label",
+      "label": "Link label",
+      "info": "Leave the label blank to hide the link"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link url",
+      "visible_if": "{{ block.settings.link_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "link_target",
+      "options": [
+        {
+          "value": "_self",
+          "label": "Same tab"
+        },
+        {
+          "value": "_blank",
+          "label": "Open in a new tab"
+        }
+      ],
+      "default": "_self",
+      "label": "Link target",
+      "visible_if": "{{ block.settings.link_label != blank and block.settings.link_url != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "link_size_desktop",
+      "default": 16,
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px",
+      "visible_if": "{{ block.settings.link_label != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "link_size_mobile",
+      "default": 12,
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px",
+      "visible_if": "{{ block.settings.link_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "link_thickness",
+      "options": [
+        {
+          "value": "thin",
+          "label": "Thin"
+        },
+        {
+          "value": "extralight",
+          "label": "Extra light"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "regular",
+          "label": "Regular"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "semibold",
+          "label": "Semibold"
+        },
+        {
+          "value": "bold",
+          "label": "Bold"
+        },
+        {
+          "value": "extrabold",
+          "label": "Extra bold"
+        },
+        {
+          "value": "black",
+          "label": "Black"
+        }
+      ],
+      "default": "regular",
+      "label": "Text thickness",
+      "info": "The thickness available depend on the font that is currently set",
+      "visible_if": "{{ block.settings.link_label != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Default state",
+      "default": "#000000",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "link_color_hover",
+      "label": "Hover state",
+      "default": "#9C1B30",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "link_color_active",
+      "label": "Active state",
+      "default": "#9C1B30",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Link"
+    }
+  ]
+}
+{% endschema %}

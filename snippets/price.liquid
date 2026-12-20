@@ -1,0 +1,110 @@
+{%- comment -%}variant_resolved: internal flag for a variant already validated by its parent.{%- endcomment -%}
+{% comment %}
+  Renders a list of product's price (regular, sale)
+
+  Usage:
+  {% render 'price', product: product %}
+{% endcomment %}
+{%- liquid
+  if variant != blank
+    assign target = variant
+  elsif use_variant
+    assign target = product.selected_or_first_available_variant
+  elsif product != nil
+    assign target = product
+  else
+    assign target = null
+  endif
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    unless variant_resolved == true and variant != blank
+      capture hunting_price_variant_id
+        render 'hunting-variant-id', product: product, variant: variant
+      endcapture
+      assign hunting_price_variant_id = hunting_price_variant_id | strip | plus: 0
+      assign target = product.variants | where: 'id', hunting_price_variant_id | first
+    endunless
+  endif
+  assign has_sale = false
+  assign has_range = false
+  assign compare_at_price = target.compare_at_price | default: null
+  assign price = target.price | default: 1999
+  if settings.currency_code_enabled
+    assign money_price = price | money_with_currency
+    assign money_compare_at_price = compare_at_price | money_with_currency
+  else
+    assign money_price = price | money
+    assign money_compare_at_price = compare_at_price | money
+  endif
+  if target == product and target.price_varies
+    assign has_range = true
+    assign price_class = price_class | append: ' price--has-varies'
+    assign lowest_price_variant = target.variants | sort: 'price' | first
+    assign price = lowest_price_variant.price
+    assign compare_at_price = lowest_price_variant.compare_at_price
+    if settings.currency_code_enabled
+      assign money_price = price | money_with_currency
+      assign money_compare_at_price = compare_at_price | money_with_currency
+    else
+      assign money_price = price | money
+      assign money_compare_at_price = compare_at_price | money
+    endif
+  endif
+  if settings.enable_sitewide_discount and settings.sitewide_discount_percent > 0
+    assign sitewide_discount_amount = price | times: settings.sitewide_discount_percent | divided_by: 100.0 | floor
+    unless compare_at_price
+      assign compare_at_price = price
+    endunless
+    assign price = price | minus: sitewide_discount_amount
+    if settings.currency_code_enabled
+      assign money_price = price | money_with_currency
+      assign money_compare_at_price = compare_at_price | money_with_currency
+    else
+      assign money_price = price | money
+      assign money_compare_at_price = compare_at_price | money
+    endif
+  endif
+  unless target.available
+    assign price_class = price_class | append: ' price--sold-out'
+  endunless
+  if compare_at_price and compare_at_price > price
+    assign has_sale = true
+    assign price_class = price_class | append: ' price--on-sale'
+  endif
+-%}
+{%- unless target == null -%}
+  <div class="price {{ price_alignment }}{% if price_class %} {{ price_class }}{% endif %}">
+    <div class="price__container inline-flex flex-wrap align-center">
+      {%- if has_range -%}
+        {%- if has_sale -%}
+          <span class="price-item price-item--sale">
+            <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+            {{ 'products.product.price.from_price_html' | t: price: money_price }}
+          </span>
+          <span class="price-item price-item--compare price-item--last line-through">
+            <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+            {{ money_compare_at_price }}
+          </span>
+        {%- else -%}
+          <span class="price-item price--range price-item--last">{{ 'products.product.price.from_price_html' | t: price: money_price }}</span>
+        {%- endif -%}
+      {%- else -%}
+        {%- if has_sale -%}
+          <span class="price-item price-item--sale">
+            <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+            {{ money_price }}
+          </span>
+          <span class="price-item price-item--compare price-item--last line-through">
+            <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+            {{ money_compare_at_price }}
+          </span>
+        {%- else -%}
+          <span class="price-item price-item--regular price-item--last">
+            <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+            {{ money_price }}
+          </span>
+        {%- endif -%}
+      {%- endif -%}
+      {%- render 'unit-price', target: target -%}
+    </div>
+  </div>
+{%- endunless -%}

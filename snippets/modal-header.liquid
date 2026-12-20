@@ -1,0 +1,15 @@
+<div class="modal__header {{ alignment }}">
+  {%- if modal_heading != blank -%}
+  <h2 class="modal__heading text-ellipsis text-uppercase break">{{ modal_heading }}</h2>
+  {%- endif -%}
+  <button
+    type="button"
+    class="modal__toggle flex items-center center appearance-none color-current cursor-pointer"
+    onclick="this.closest('{{ modal_parent }}').hide()"
+    aria-label="{{ 'accessibility.close' | t }}"
+  >
+    <svg aria-hidden="true" focusable="false" class="icon icon-close">
+      <use href="#icon-close"/>
+    </svg>
+  </button>
+</div>

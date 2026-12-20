@@ -1,0 +1,6 @@
+<ul class="cart__list list-unstyled" role="list" aria-label="{{ 'cart.subtotal' | t }}">
+  <li class="cart__list-item totals flex align-start justify-between clearfix">
+    <div class="cart__list-name text-body text-thickness-semibold left">{{ 'cart.subtotal' | t }}</div>
+    <div class="cart__list-value text-body text-thickness-semibold text-capitalize right">{{ cart.total_price | money }}</div>
+  </li>
+</ul>

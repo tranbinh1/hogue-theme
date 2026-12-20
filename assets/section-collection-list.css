@@ -1,0 +1,172 @@
+.section__collection-list .theme-swiper.has-pagination {
+  margin-bottom: 4.2rem;
+}
+
+.section__collection-list .theme-swiper.has-pagination .swiper-pagination {
+  --swiper-pagination-bottom: -4.2rem;
+}
+
+.section__collection-list .card .card__content{
+  inset: 1.6rem;
+  inset-block-start: auto!important;
+  padding: 0;
+  height: auto;
+  width: auto;
+}
+
+.section__collection-list .card .card__heading{
+  margin-bottom: 0;
+}
+
+.section__collection-list .card .card__text{
+  margin-top: 0.4rem;
+  text-transform: uppercase;
+}
+
+.section__collection-list .card .card__buttons{
+  margin-top: 0.8rem;
+}
+
+.section__collection-list .card .card__buttons,
+.section__collection-list .card .card__button{
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__collection-list .card .card__buttons .link{
+  font-weight: bold;
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__collection-list .section__header{
+  background: #191919;
+  color: rgba(var(--color-white), 1);
+  padding-block: 2.4rem;
+}
+
+.section__collection-list .section__header-heading,
+.section__collection-list .section__header-text,
+.section__collection-list .section__header-button,
+.section__collection-list .section__header-button .link{
+  color: currentColor!important;
+}
+
+.section__collection-list .section__footer{
+  display: none;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__collection-list .section__header{
+    padding-inline: 5.6rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .section__collection-list .section__header-button{
+    display: block!important;
+    margin-top: 1.6rem;
+  }
+
+  .section__collection-list .section__header-button .link > span:not(.svg-wrapper),
+  .section__collection-list .card .card__buttons .link > span:not(.svg-wrapper){
+    --text-decoration-thickness: 0.1rem;
+    display: inline;
+    padding-bottom: 0.2rem;
+    transition: background-size ease-in-out var(--duration-default);
+    background-color: transparent;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% var(--text-decoration-thickness);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .section__collection-list .section__header{
+    padding-inline: 2.4rem;
+  }
+
+  .section__collection-list .card .card__content{
+    inset-inline-end: 0.8rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__collection-list .theme-swiper.has-pagination {
+    margin-bottom: 4.4rem;
+  }
+
+  .section__collection-list .theme-swiper.has-pagination .swiper-pagination {
+    --swiper-pagination-bottom: -4.4rem;
+  }
+
+  .section__collection-list .card .card__content{
+    inset: 2rem;
+  }
+
+  .section__collection-list .card .card__buttons{
+    margin-top: 1.2rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__collection-list .section__header{
+    --padding-full-width: max(calc(2 * var(--page-padding-inline)), calc((100vw - var(--page-width)) / 2) + var(--page-padding-inline) / 2);
+    padding-inline: var(--padding-full-width);
+    margin-bottom: 5.6rem;
+  }
+
+  .section__collection-list .section__header--center .section__header-button{
+    right: var(--padding-full-width);
+    bottom: 3.2rem;
+  }
+
+  .section__collection-list .theme-swiper.has-pagination {
+    margin-bottom: 5rem;
+  }
+
+  .section__collection-list .theme-swiper.has-pagination .swiper-pagination {
+    --swiper-pagination-bottom: -5rem;
+  }
+
+  .section__collection-list .card:hover .card__media-wrapper:after{
+    transition: opacity var(--duration-default) ease;
+  }
+
+  .section__collection-list .card:hover .card__media-wrapper:after,
+  .section__collection-list .card:focus-within .card__media-wrapper:after{
+    opacity: 1;
+  }
+
+  .section__collection-list .card .card__content{
+    inset: 2.4rem;
+  }
+
+  .section__collection-list .card .card__buttons{
+    margin-top: 1.6rem;
+  }
+
+  .section__collection-list .card:has(:is(.card__text)) .card__heading{
+    transform: translateY(1rem);
+    transition: transform var(--duration-default) ease;
+  }
+
+  .section__collection-list .card .card__text{
+    display: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--duration-default) ease;
+    transition-property: opacity, visibility;
+  }
+
+  .section__collection-list .card:hover .card__text,
+  .section__collection-list .card:focus-within .card__text{
+    display: block;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .section__collection-list .card:has(:is(.card__text)):hover .card__heading,
+  .section__collection-list .card:has(:is(.card__text)):focus-within .card__heading,
+  .section__collection-list .card:has(:is(.card__text)) .card__content--below .card__heading{
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,266 @@
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign resources_queries = predictive_search.resources.queries
+    assign resources_collections = predictive_search.resources.collections
+    assign resources_pages = predictive_search.resources.pages
+    assign resources_articles = predictive_search.resources.articles
+    assign resources_products = predictive_search.resources.products
+    assign resources_suggestions = resources_queries.size | plus: resources_collections.size | plus: resources_pages.size | plus: resources_articles.size
+    assign total_results = resources_products.size | plus: resources_suggestions
+    assign bottom_bar_background = settings.search_modal_bottom_bar_background
+    assign bottom_bar_color = settings.search_modal_bottom_bar_color
+  -%}
+  <div id="predictive-search-results" class="predictive-search-results" role="listbox">
+    {%- if resources_suggestions > 0 or resources_products.size > 0 -%}
+      <div id="predictive-search-results-groups-wrapper" class="predictive-search__results-groups-wrapper{% unless resources_products.size > 0 %} predictive-search__results-groups-wrapper--no-products{% endunless %}{% unless resources_suggestions > 0 %} predictive-search__results-groups-wrapper--no-suggestions{% endunless %} flex flex-wrap">
+    {%- endif -%}
+    {%- if resources_suggestions > 0 -%}
+      {%- capture item_text_template -%}
+        <a href="[url]" class="predictive-search__item predictive-search__item--link link link--text link--hover capitalize left" tabindex="-1">
+          <span>[text]</span>
+        </a>
+      {%- endcapture -%}
+      <div class="predictive-search__result-group predictive-search__result-text flex flex-column gap-medium flex-auto">
+        {%- if resources_queries.size > 0 -%}
+          <div>
+            <h2 id="predictive-search-queries" class="predictive-search__heading uppercase">{{- 'search.suggestions' | t -}}</h2>
+            <ul
+              id="predictive-search-results-queries-list"
+              class="predictive-search__results-list list-unstyled"
+              role="group"
+              aria-labelledby="predictive-search-queries"
+            >
+              {%- for query in predictive_search.resources.queries -%}
+                <li
+                  id="predictive-search-option-query-{{ forloop.index }}"
+                  class="predictive-search__list-item predictive-search__list-item--link"
+                  role="option"
+                  aria-selected="false"
+                >
+                  {%- liquid
+                    assign url = query.url
+                    assign text = query.styled_text | strip_html
+                  -%}
+                  {{ item_text_template | replace: '[url]', url | replace: '[text]', text }}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        {%- if resources_collections.size > 0 -%}
+          <div>
+            <h2 id="predictive-search-collections" class="predictive-search__heading uppercase">{{- 'search.collections' | t -}}</h2>
+            <ul
+              id="predictive-search-results-collections-list"
+              class="predictive-search__results-list list-unstyled"
+              role="group"
+              aria-labelledby="predictive-search-collections"
+            >
+              {%- for collection in predictive_search.resources.collections -%}
+                <li
+                  id="predictive-search-option-collection-{{ forloop.index }}"
+                  class="predictive-search__list-item predictive-search__list-item--link"
+                  role="option"
+                  aria-selected="false"
+                >
+                  {%- liquid
+                    assign url = collection.url
+                    assign text = collection.title | escape
+                  -%}
+                  {{ item_text_template | replace: '[url]', url | replace: '[text]', text }}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        {%- if resources_articles.size > 0 -%}
+          {%- capture list_of_articles -%}
+            {%- for article in predictive_search.resources.articles -%}
+              <li
+                id="predictive-search-option-article-{{ forloop.index }}"
+                class="predictive-search__list-item predictive-search__list-item--link"
+                role="option"
+                aria-selected="false"
+              >
+                {%- liquid
+                  assign url = article.url
+                  assign text = article.title | escape
+                -%}
+                {{ item_text_template | replace: '[url]', url | replace: '[text]', text }}
+              </li>
+            {%- endfor -%}
+          {%- endcapture -%}
+          <div>
+            <h2 id="predictive-search-articles" class="predictive-search__heading uppercase">{{- 'search.articles' | t -}}</h2>
+            <ul
+              id="predictive-search-results-articles-list"
+              class="predictive-search__results-list list-unstyled"
+              role="group"
+              aria-labelledby="predictive-search-articles"
+            >
+              {{ list_of_articles }}
+            </ul>
+          </div>
+        {%- endif -%}
+        {%- if resources_pages.size > 0 -%}
+          {%- capture list_of_pages -%}
+            {%- for page in predictive_search.resources.pages -%}
+              <li
+                id="predictive-search-option-page-{{ forloop.index }}"
+                class="predictive-search__list-item predictive-search__list-item--link"
+                role="option"
+                aria-selected="false"
+              >
+                {%- liquid
+                  assign url = page.url
+                  assign text = page.title | escape
+                -%}
+                {{ item_text_template | replace: '[url]', url | replace: '[text]', text }}
+              </li>
+            {%- endfor -%}
+          {%- endcapture -%}
+          <div>
+            <h2 id="predictive-search-pages" class="predictive-search__heading uppercase">{{- 'search.pages' | t -}}</h2>
+            <ul
+              id="predictive-search-results-pages-list"
+              class="predictive-search__results-list list-unstyled"
+              role="group"
+              aria-labelledby="predictive-search-pages"
+            >
+              {{ list_of_pages }}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if resources_products.size > 0 -%}
+      <div class="predictive-search__result-group predictive-search__result-product flex flex-column gap-medium flex-auto">
+        {%- if resources_products.size > 0 -%}
+          <div>
+            <h2 id="predictive-search-products" class="predictive-search__heading uppercase" >{{- 'search.products' | t -}}</h2>
+            <ul
+              id="predictive-search-results-products-list"
+              class="predictive-search__results-list predictive-search__results-list--product flex flex-column gap-medium list-unstyled"
+              role="group"
+              aria-labelledby="predictive-search-products"
+            >
+              {%- liquid
+                assign image_loading_effect = settings.image_loading_effect
+                assign image_hover_effect = settings.image_hover_effect
+                assign image_width = 100
+              -%}
+              {%- for card_product in predictive_search.resources.products -%}
+                <li
+                  id="predictive-search-option-product-{{ forloop.index }}"
+                  class="predictive-search__list-item"
+                  role="option"
+                  aria-selected="false"
+                >
+                  <a
+                    href="{{ card_product.url }}"
+                    class="predictive-search__item predictive-search__item--link-with-thumbnail w-full align-center left no-underline color-current"
+                    tabindex="-1"
+                  >
+                    {%- if card_product.featured_media != blank -%}
+                      {%- assign image_height = image_width | divided_by: card_product.featured_media.aspect_ratio | ceil -%}
+                      <image-animation class="predictive-search__item-image media-wrapper media-wrapper--style" data-image-animate="{{ image_loading_effect }}">
+                        <div class="media media--transparent media--square media--{{ image_hover_effect }}">
+                          {% render 'image',
+                            image: card_product.featured_media,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            image_width: image_width,
+                            image_height: image_height,
+                            default_width: 200
+                          %}
+                        </div>
+                      </image-animation>
+                    {%- else -%}
+                      {%- liquid
+                        assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                        assign placeholder = 'product-' | append: placeholder_index
+                        assign placeholder_image = settings.product_placeholder_image
+                        if placeholder_image != blank
+                          assign image_height = image_width | divided_by: placeholder_image.aspect_ratio | ceil
+                        endif
+                      -%}
+                      {%- render 'placeholder-image',
+                        placeholder_image: placeholder_image,
+                        placeholder_default: placeholder,
+                        placeholder_alt: card_product.title,
+                        class: 'motion-reduce',
+                        loading: 'lazy',
+                        image_width: image_width,
+                        image_height: image_height,
+                        default_width: 200
+                      -%}
+                    {%- endif -%}
+                    <div class="predictive-search__item-content flex flex-column gap-0-8rem">
+                      <span class="predictive-search__item-heading link link--text">
+                        <span class="text-ellipsis">{{ card_product.title | escape }}</span>
+                      </span>
+                      {%- if card_product.metafields.custom.sub_name != blank -%}
+                        <span class="predictive-search__item-subheading">{{ card_product.metafields.custom.sub_name.value | escape }}</span>
+                      {%- endif -%}
+                      {% render 'price',
+                        product: card_product,
+                        use_variant: false,
+                        price_class: 'price--small',
+                        price_alignment: 'left'
+                      %}
+                    </div>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if resources_suggestions > 0 or resources_products.size > 0 -%}
+      </div>
+    {%- endif -%}
+    {%- if total_results == 0 -%}
+      <div id="predictive-search-message" class="predictive-search__search-message flex flex-column items-center center text-large text-body text-thickness-semibold">
+        {{ 'search.no_results' | t: terms: predictive_search.terms }}
+      </div>
+    {%- endif -%}
+    <div id="predictive-search-option-search-keywords" class="predictive-search__search-for-button"
+      style="
+        --color-background: {{ bottom_bar_background.red }}, {{ bottom_bar_background.green }}, {{ bottom_bar_background.blue }};
+        --color-foreground: {{ bottom_bar_color.red }}, {{ bottom_bar_color.green }}, {{ bottom_bar_color.blue }};
+      "
+    >
+      <button
+        class="predictive-search__item predictive-search__item--term flex items-center appearance-none center break-all w-full capitalize cursor-pointer"
+        tabindex="-1"
+        role="option"
+        aria-selected="false"
+        {% comment %} form="SearchForm" {% endcomment %}
+        onclick="this.closest('predictive-search').querySelector('.search-form__form').submit();"
+      >
+        <span data-predictive-search-search-for-text>{{- 'search.search_for_html' | t: terms: predictive_search.terms -}}</span>
+      </button>
+    </div>
+  </div>
+  <span class="hidden" data-predictive-search-live-region-count-value>
+    {%- liquid
+      if total_results == 0
+        echo 'search.no_results' | t: terms: predictive_search.terms
+      else
+        echo 'search.results_with_count' | t: count: total_results | append: ': '
+        assign count = resources_queries.size | plus: resources_collections.size
+        if count > 0
+          echo 'search.results_suggestions_with_count' | t: count: count | append: ', '
+        endif
+        assign count = resources_pages.size | plus: resources_articles.size
+        if count > 0
+          echo 'search.results_pages_with_count' | t: count: count | append: ', '
+        endif
+        if resources_products.size > 0
+          echo 'search.results_products_with_count' | t: count: resources_products.size
+        endif
+      endif
+    -%}
+  </span>
+{%- endif -%}

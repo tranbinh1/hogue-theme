@@ -1,0 +1,188 @@
+{%- liquid
+  assign padding_top = featured_articles.settings.padding_top
+  assign padding_bottom = featured_articles.settings.padding_bottom
+  assign padding_top_mobile = featured_articles.settings.padding_top_mobile
+  assign padding_bottom_mobile = featured_articles.settings.padding_bottom_mobile
+  assign post_limit = featured_articles.settings.post_limit
+  assign spacing_grid_desktop = featured_articles.settings.spacing_grid_desktop
+  assign spacing_grid_mobile = featured_articles.settings.spacing_grid_mobile
+  assign media_aspect_ratio = featured_articles.settings.image_ratio
+  assign show_date = featured_articles.settings.show_date
+  assign show_author = featured_articles.settings.show_author
+  assign show_excerpt = featured_articles.settings.show_excerpt
+  assign show_tag = featured_articles.settings.show_tag
+  assign show_button = featured_articles.settings.show_button
+  if show_button
+    assign read_more_button_type = featured_articles.settings.read_more_button_type
+    assign read_more_button_style = featured_articles.settings.read_more_button_style
+    assign read_more_button_size = featured_articles.settings.read_more_button_size
+    assign read_more_button_shape = featured_articles.settings.read_more_button_shape
+  endif
+  assign enable_custom_colors = featured_articles.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = featured_articles.settings.background
+    assign background_gradient = featured_articles.settings.background_gradient | default: background_color
+  endif
+  assign disable_image_loading_effect = featured_articles.settings.disable_image_loading_effect
+  assign disable_image_hover_effect = featured_articles.settings.disable_image_hover_effect
+  if disable_image_loading_effect
+    assign image_loading_effect = 'none'
+  else
+    assign image_loading_effect = settings.image_loading_effect
+  endif
+  if disable_image_hover_effect
+    assign image_hover_effect = 'none'
+  else
+    assign image_hover_effect = settings.image_hover_effect
+  endif
+  assign page_width = settings.page_width
+  assign desktop_content_alignment = featured_articles.settings.desktop_content_alignment
+  assign mobile_content_alignment = featured_articles.settings.mobile_content_alignment
+  assign heading = featured_articles.settings.heading
+  assign text = featured_articles.settings.text
+  assign desktop_layout = featured_articles.settings.desktop_layout
+  if desktop_layout == 'column'
+    assign columns_desktop = featured_articles.settings.columns_desktop | plus: 0
+    assign columns_tablet = featured_articles.settings.columns_tablet | plus: 0
+    assign columns_mobile = featured_articles.settings.columns_mobile | plus: 0
+    assign wrapper_class = 'articles-grid contains-card contains-card--article grid grid--gap grid--[columns_desktop]-col grid--[columns_mobile]-col-mobile grid--[columns_tablet]-col-tablet'
+    assign wrapper_class = wrapper_class | replace: '[columns_desktop]', columns_desktop
+    assign wrapper_class = wrapper_class | replace: '[columns_mobile]', columns_mobile
+    assign wrapper_class = wrapper_class | replace: '[columns_tablet]', columns_tablet
+    assign item_class = 'articles-grid__item grid__item'
+  else
+    if post_limit > all_featured_articles.sizes
+      assign post_limit = all_featured_articles.sizes
+    endif
+    assign post_limit = post_limit | at_most: 3
+    assign wrapper_class = 'articles articles-collage articles-collage--[size]-items'
+    assign wrapper_class = wrapper_class | replace: '[size]', post_limit
+    assign item_class = 'article'
+  endif
+-%}
+<div
+  class="featured-articles spacing spacing-mobile gradient"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+    --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+    --gradient-background: {{ background_gradient }};
+    {% endif %}
+    --section-heading-font-size-desktop: {{ section_heading_size_desktop }}px;
+    --section-heading-font-size-tablet: {{ section_heading_size_tablet }}px;
+    --section-heading-font-size-mobile: {{ section_heading_size_mobile }}px;
+  "
+  {{ featured_articles.shopify_attributes }}
+>
+  <div class="page-width">
+    {%- if heading != blank or text != blank -%}
+      <div class="articles-header relative {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">
+        {%- if heading != blank -%}
+          {%- liquid
+            assign heading_size_desktop = featured_articles.settings.heading_size_desktop
+            assign heading_size_mobile = featured_articles.settings.heading_size_mobile
+            assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+            assign heading_tag = featured_articles.settings.heading_tag
+            if enable_custom_colors
+              assign heading_color = featured_articles.settings.heading_color
+            endif
+          -%}
+          <div class="heading">
+            {%- capture heading_style -%}
+              style="
+                --text-size-desktop: {{ heading_size_desktop }}px;
+                --text-size-tablet: {{ heading_size_tablet }}px;
+                --text-size-mobile: {{ heading_size_mobile }}px;
+                {% if enable_custom_colors %}
+                --text-color: rgb({{ heading_color.rgba }});
+                {% endif %}
+              "
+            {%- endcapture -%}
+            {% render 'heading', heading: heading, heading_tag: heading_tag, heading_class: 'inline-richtext', heading_style: heading_style %}
+          </div>
+        {%- endif -%}
+        {%- if text != blank -%}
+          {%- liquid
+            assign text_size_desktop = featured_articles.settings.text_size_desktop
+            assign text_size_mobile = featured_articles.settings.text_size_mobile
+            assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+            if enable_custom_colors
+              assign text_color = block.settings.text_color
+            endif
+          -%}
+          <div class="description">
+            {%- capture text_style -%}
+              style="
+                --text-size-desktop: {{ text_size_desktop }}px;
+                --text-size-tablet: {{ text_size_tablet }}px;
+                --text-size-mobile: {{ text_size_mobile }}px;
+                {% if enable_custom_colors %}
+                --text-color: rgb({{ text_color.rgba }});
+                {% endif %}
+              "
+            {%- endcapture -%}
+            {% render 'text', text: text, text_class: 'text-size', text_style: text_style %}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- capture featured_articles -%}
+      {%- for article_handle in all_featured_articles limit: post_limit -%}
+        {%- if forloop.first -%}
+          {%- capture sizes -%}(max-width: 1032px) 100vw, calc(min(100vw, {{ page_width }}px) * 0.65){%- endcapture -%}
+        {%- else -%}
+          {%- capture sizes -%}(max-width: 749px) 100vw, (max-width: 1032px) calc(100vw / 2 - {{ spacing_grid_desktop }}px), (max-width: 1599px) calc(min(100vw, {{ page_width }}px) / 3 - {{ spacing_grid_desktop }}px) , calc(min(100vw, {{ page_width }}px) / 3 - {{ spacing_grid_desktop | times: 2 }}px) {%- endcapture -%}
+        {%- endif -%}
+        {%- liquid
+          assign article = blog.articles | where: 'handle', article_handle | first
+          assign placeholder_index = forloop.index0 | modulo: 2 | plus: 1
+          assign placeholder = 'lifestyle-' | append: placeholder_index
+          assign loading = 'lazy'
+          assign fetch_priority = nil
+          if forloop.first
+            assign loading = 'eager'
+            if section.index <= 2
+              assign fetch_priority = 'high'
+            endif
+          endif
+        -%}
+        {%- if article != blank -%}
+          <div class="{{ item_class }}">
+            {%- render 'article-card',
+              card_article: article,
+              sizes: sizes,
+              media_aspect_ratio: media_aspect_ratio,
+              show_tag: show_tag,
+              show_date: show_date,
+              show_author: show_author,
+              show_excerpt: show_excerpt,
+              show_button: show_button,
+              button_type: read_more_button_type,
+              button_style: read_more_button_style,
+              button_size: read_more_button_size,
+              button_shape: read_more_button_shape,
+              placeholder: placeholder,
+              section_id: section_id,
+              image_loading_effect: image_loading_effect,
+              image_hover_effect: image_hover_effect,
+              loading: loading,
+              fetch_priority: fetch_priority
+            -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    <div
+      class="{{ wrapper_class }}"
+      style="
+        --gap-desktop: {{ spacing_grid_desktop }}px;
+        --gap-mobile: {{ spacing_grid_mobile }}px;
+      "
+    >
+      {{ featured_articles }}
+    </div>
+  </div>
+</div>

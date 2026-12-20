@@ -1,0 +1,116 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{% comment %}
+  Renders product media
+
+  Accepts:
+    - media: {Object} Product Media object
+    - position: {String} Media position
+    - media_ratio: {String}
+    - media_fit: {String} Method ("contain" or "cover") to fit image into container
+    - highest_ratio: {String}
+    - lazy_load: {String} Image should be lazy loaded. Default: lazy
+    - sizes: {String}
+    - xr_button: {Boolean} Renders the "View in your space" button (shopify-xr-button) if the media is a 3D Model
+    - enable_video_autoplay: {Boolean} Enable video autoplay (optional)
+    - enable_video_looping: {Boolean} Enable video looping (optional)
+
+  Usage:
+  {% render 'product-media' %}
+{% endcomment %}
+{%- liquid
+  assign element_tag = 'div'
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  if media.media_type != 'model'
+    assign element_tag = 'image-animation'
+  endif
+-%}
+<{{ element_tag }}
+  class="media-wrapper media-wrapper--style"
+  {% if media.media_type != 'model' %}
+    data-image-animate="{{ image_loading_effect }}"
+  {% endif %}
+>
+  {%- if media.media_type == 'image' -%}
+    {%- liquid
+      assign image_class = image_class | default: 'img'
+      assign alt = media.preview_image.alt | default: product.title | escape
+      assign media_tag = 'div'
+      if media_modal_type == 'photoswipe'
+        assign media_tag = 'a'
+      endif
+    -%}
+    <{{ media_tag }} 
+      class="media media--transparent media--{{ media_ratio }} media--fit-{{ media_fit }}{% if media_modal_type == 'photoswipe' %} media-pswp-opener{% endif %}"
+      {% if media_ratio == 'adapt' %}
+        style="padding-bottom: {{ 1 | divided_by: highest_ratio | times: 100 }}%;"
+      {% endif %}
+      {% if media_modal_type == 'photoswipe' %}
+        data-pswp-src="{{ media.preview_image | image_url: width: 1946 }}"
+        data-pswp-width="{{ media.preview_image.width | at_least: 800 }}"
+        data-pswp-height="{{ media.preview_image.height | at_least: 800 }}"
+        data-cropped="true"
+        href="javascript:void(0)"
+      {% endif %}
+    >
+      {{ media.preview_image | image_url: width: 1946 | image_tag: class: image_class, loading: lazy_load, sizes: sizes, widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946', alt: alt, fetchpriority: fetchpriority }}
+    </{{ media_tag }}>
+  {%- else -%}
+    {%- liquid
+      assign element_tag = 'video-media'
+      if media.media_type == 'model'
+        assign element_tag = 'product-model'
+      endif
+      assign alt = media.alt | default: media.preview_image.alt | default: product.title | escape
+    -%}
+    <{{ element_tag }}
+      class="media media--transparent media--{{ media_ratio }} media--fit-{{ media_fit }}"
+      {% if media.media_type != 'model' %}
+        data-media-id="{{ media.id }}"
+        {% if enable_video_autoplay %}
+          autoplay
+        {% endif %}
+        {% if media.media_type == 'external_video' %}
+          host="{{ media.host }}"
+        {% endif %}
+      {% endif %}
+      {% if media_ratio == 'adapt' %}
+        style="padding-bottom: {{ 1 | divided_by: highest_ratio | times: 100 }}%;"
+      {% endif %}
+    >
+      <button class="media__poster" type="button" aria-label="{{ alt }}" id="Deferred-Poster-{{ media.id }}{{ id_append }}">
+        {{ media.preview_image | image_url: width: 1946 | image_tag: loading: lazy_load, sizes: sizes, widths: '246, 493, 600, 713, 823, 990, 1100, 1206, 1346, 1426, 1646, 1946', alt: alt }}
+      </button>
+      <template>
+        {% if media.media_type == 'model' %}
+          {{ media | media_tag: image_size: "1500x", toggleable: true }}
+        {%- else -%}
+          {%- if media.media_type == 'external_video' -%}
+            {%- if media.host == 'youtube' -%}
+             {{ media | external_video_url: enablejsapi: true, loop: enable_video_looping, mute: enable_video_autoplay, autoplay: enable_video_autoplay, playlist: media.external_id | external_video_tag: loading: 'lazy' }}
+            {%- else -%}
+              {{ media | external_video_url: autopause: true, loop: enable_video_looping, muted: enable_video_autoplay, autoplay: enable_video_autoplay | external_video_tag: loading: 'lazy' }}
+            {%- endif -%}
+          {%- else -%}
+            {%- capture video_template -%}
+              {{ media | video_tag: image_size: '480x', playsinline: true, autoplay: enable_video_autoplay, loop: enable_video_looping, controls: true, muted: enable_video_autoplay, preload: 'none' }}
+            {%- endcapture -%}
+            {%- if media.alt != blank -%}
+              {{ video_template }}
+            {%- else -%}
+              {{ video_template | replace: '<img', '<img role="presentation"' }}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      </template>
+    </{{ element_tag }}>
+    {%- if media.media_type == 'model' and xr_button -%}
+      <button class="product__xr-button button button--full-width" type="button" aria-label="{{ 'products.product.xr_button_label' | t }}" data-shopify-xr data-shopify-model3d-id="{{ media.id }}" data-shopify-title="{{ product.title | escape }}" data-shopify-xr-hidden>
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon icon-3d" aria-hidden="true" focusable="false"><use href="#icon-3d"></svg>
+        </span>
+        <span>{{ 'products.product.xr_button' | t }}</span>
+      </button>
+    {%- endif -%}
+  {%- endif -%}
+</{{ element_tag }}>

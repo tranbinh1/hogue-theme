@@ -1,0 +1,20 @@
+{% comment %}
+  Renders a heading
+
+  Usage:
+  {% render 'heading' %}
+{% endcomment %}
+{%- liquid
+  assign highlighted_text = highlighted_text | default: 'none'
+  assign heading_tag = heading_tag | default: 'h2'
+-%}
+<{{ heading_tag }} class="{{ heading_class }}"
+  {{ heading_style }}
+  {{ heading_attributes }}
+>
+  {%- if highlighted_text == 'none' -%}
+    {{- heading -}}
+  {%- else -%}
+    {%- render 'highlighted-text', content: heading, style: highlighted_text -%}
+  {%- endif -%}
+</{{ heading_tag }}>

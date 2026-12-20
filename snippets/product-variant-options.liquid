@@ -1,0 +1,122 @@
+{% comment %}
+  Renders product variant options
+
+  Accepts:
+  - product: {Object} product object.
+  - option: {Object} current product_option object.
+
+  Usage:
+  {% render 'product-variant-options',
+    product: product,
+    option: option
+  %}
+{% endcomment %}
+{%- for value in option.values -%}
+  {%- liquid
+    assign option_disabled = true
+    for option1_name in variants_option1_arr
+      case option.position
+        when 1
+          if variants_option1_arr[forloop.index0] == value and variants_available_arr[forloop.index0]
+            assign option_disabled = false
+          endif
+        when 2
+          if option1_name == current_variant.option1 and variants_option2_arr[forloop.index0] == value and variants_available_arr[forloop.index0]
+            assign option_disabled = false
+          endif
+        when 3
+          if option1_name == current_variant.option1 and variants_option2_arr[forloop.index0] == current_variant.option2 and variants_option3_arr[forloop.index0] == value and variants_available_arr[forloop.index0]
+            assign option_disabled = false
+          endif
+      endcase
+    endfor
+  -%}
+  {%- if picker_type == 'custom' -%}
+    <div class="field__item inline-flex leading-base">
+      <input type="radio" id="{{ section_id }}-{{ option.position }}-{{ forloop.index0 }}{{ id_append }}" name="{{ option.name }}" value="{{ value | escape }}" form="{{ product_form_id }}{{ id_append }}"{% if option.selected_value == value %} checked{% endif %}{% if option_disabled %} class="disabled"{% endif %}>
+      {%- liquid
+        if is_swatch
+          assign variant_image = ''
+          for variant in product.variants
+            case option.position
+              when 1
+                if variants_option1_arr[forloop.index0] == value and product.variants[forloop.index0].image
+                  assign variant_image = product.variants[forloop.index0].image
+                  break
+                endif
+              when 2
+                if variants_option2_arr[forloop.index0] == value and product.variants[forloop.index0].image
+                  assign variant_image = product.variants[forloop.index0].image
+                  break
+                endif
+              when 3
+                if variants_option3_arr[forloop.index0] == value and product.variants[forloop.index0].image
+                  assign variant_image = product.variants[forloop.index0].image
+                  break
+                endif
+            endcase
+          endfor
+          assign image_bg_url = ''
+          assign image_bg_color = ''
+          if swatch_type == 'variant_image'
+            if variant_image != blank
+              assign image_bg_url = variant_image.src | image_url: width: 120
+            else
+              if value.swatch.image
+                assign image_bg_url = value.swatch.image | image_url: width: 120
+              elsif value.swatch.color
+                assign image_bg_color = 'rgb(' | append: value.swatch.color.rgb | append: ')'
+                assign swatch_color_brightness = value.swatch.color | brightness_difference: '#fff'
+              endif
+            endif
+          else
+            if value.swatch.image
+              assign image_bg_url = value.swatch.image | image_url: width: 120
+            elsif value.swatch.color
+              assign image_bg_color = 'rgb(' | append: value.swatch.color.rgb | append: ')'
+              assign swatch_color_brightness = value.swatch.color | brightness_difference: '#fff'
+            endif
+          endif
+          if image_bg_url == blank and image_bg_color == blank
+            assign color_entries = metaobjects['shopify--color-pattern'].values
+            assign color_entry = color_entries | where: 'label', value | first
+            if color_entry
+              if color_entry.image
+                assign image_bg_url = color_entry.image | image_url: width: 120
+              elsif color_entry.color
+                assign image_bg_color = 'rgb(' | append: color_entry.color.rgb | append: ')'
+                assign swatch_color_brightness = color_entry.color | brightness_difference: '#fff'
+              endif
+            endif
+          endif
+        endif
+      -%}
+      <label for="{{ section_id }}-{{ option.position }}-{{ forloop.index0 }}{{ id_append }}" class="inline-flex items-center text-small center capitalize{% if is_swatch and image_bg_url == '' and image_bg_color == '' %} variant-group__item--no-image{% endif %}" title="{{ value }}"
+        {%- if is_swatch %}
+          style="
+          {% if image_bg_url != '' %}
+            --swatch-background-image: url({{ image_bg_url }});
+          {% else %}
+            --swatch-background-color: {{ image_bg_color }};
+          {% endif %}"
+        {%- endif -%}
+      >
+        <span>{{ value }}</span>
+        {%- if is_swatch %}
+          <span class="pattern{% if swatch_color_brightness == 0 %} pattern--brightness{% endif %} block" role="none"></span>
+        {%- endif -%}
+        <span class="visually-hidden">
+          {%- if option_disabled -%}
+            {{ 'products.product.variant_sold_out_or_unavailable' | t }}
+          {%- else -%}
+            {{ value }}
+          {%- endif -%}
+        </span>
+      </label>
+    </div>
+  {%- elsif picker_type == 'select' -%}
+    <option value="{{ value | escape }}" {% if option.selected_value == value %}selected="selected"{% endif %}{% if option_disabled %} disabled{% endif %}>
+      {{- value -}}
+    </option>
+  {%- endif -%}
+{%- endfor -%}

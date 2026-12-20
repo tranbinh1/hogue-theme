@@ -1,0 +1,510 @@
+{% comment %}
+  Renders cart drawer
+
+  Usage:
+  {% render 'cart-drawer' %}
+{% endcomment %}
+{%- liquid
+  assign image_loading_effect = settings.image_loading_effect
+  assign image_hover_effect = settings.image_hover_effect
+  assign cart_message = section.blocks | where: "type", "cart_message" | first
+  assign cart_cross_sell = section.blocks | where: "type", "cross_sell" | first
+-%}
+<cart-drawer class="cart-drawer drawer drawer--right" id="Cart-Drawer">
+  <div id="Drawer-Overlay-Cart" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+  <div class="drawer__container relative">
+    <div
+      class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ 'cart.title' | t }}"
+      tabindex="-1"
+    >
+      {%- capture drawer_heading -%}
+        {{ 'cart.title' | t }}
+        <cart-counter data-count="{{ cart.item_count }}" data-format="[count]">
+          <sup>{{ cart.item_count }}</sup>
+        </cart-counter>
+      {%- endcapture -%}
+      {%- render 'drawer-header',
+        drawer_heading: drawer_heading,
+        drawer_parent: 'cart-drawer'
+      -%}
+      <div class="drawer__wrapper drawer__wrapper--full{% if cart == empty %} is-empty{% else %}{% if cart.item_count > 2 %} has-more-items{% endif %}{% endif %} flex flex-column flex-full" id="Cart-{{ section.id }}" data-cart-items="{{ cart.item_count }}">
+        <div class="cart-drawer__details drawer__details flex flex-column h-full grow-full scroll-visible scrollbar-none">
+          <div class="drawer__content-details">
+            <div class="cart-wrapper cart-drawer-wrapper">
+              <div class="cart__warnings center">
+                <h3 class="cart__warnings-title capitalize">{{ 'cart.empty.text' | t }}</h3>
+                <a href="{{ routes.collections_url }}/knives" data-hunting-href="{{ routes.collections_url }}/hunting-knives" class="button button--default button--large">
+                  <span>{{ 'general.continue_shopping' | t }}</span>
+                </a>
+              </div>
+              <div class="cart relative w-full">
+                {% render 'loading-overlay', id: section.id %}
+                {%- if cart_message and settings.show_free_shipping_notification -%}
+                  {%- liquid
+                    assign enable_custom_colors = cart_message.settings.enable_custom_colors
+                    if enable_custom_colors
+                      assign background_color = cart_message.settings.background
+                      assign background_gradient = cart_message.settings.background_gradient | default: background_color
+                      assign text_color = cart_message.settings.text_color
+                    endif
+                  -%}
+                  <div
+                    class="cart__totals-wrapper cart__totals-wrapper--message gradient"
+                    id="CartMessage-{{ section.id }}"
+                    {{ cart_message.shopify_attributes }}
+                    {%- if enable_custom_colors -%}
+                      style="
+                        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+                        --gradient-background: {{ background_gradient }};
+                        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+                      "
+                    {%- endif -%}
+                  >
+                    <cart-message
+                      class="cart__shipping-message block"
+                      data-price="{{ settings.minimum_order_price_for_free_shipping }}"
+                      data-total="{{ cart.total_price | divided_by: 100.00 }}"
+                      data-symbol="{{ shop.money_format }}"
+                      data-first-text="{{ 'cart.free_shipping.text_1' | t }}"
+                      data-second-text="{{ 'cart.free_shipping.text_2' | t }}"
+                      data-third-text="{{ 'cart.free_shipping.text_3' | t }}"
+                    >
+                      <div class="content flex align-center justify-between gap-medium">
+                        <div class="message text-body left"></div>
+                        <a href="{{ routes.collections_url }}/knives" data-hunting-href="{{ routes.collections_url }}/hunting-knives" class="text-body text-small text-uppercase link link--text link--hover shrink-none">
+                          <span>{{ 'general.keep_shopping' | t }}</span>
+                        </a>
+                      </div>
+                      <div class="progress">
+                        <div class="progress__bar overflow-hidden" role="progressbar" aria-label="{{ 'cart.free_shipping.text_1' | t: price: settings.minimum_order_price_for_free_shipping }}">
+                          <div class="progress__meter relative h-full center"></div>
+                        </div>
+                      </div>
+                    </cart-message>
+                  </div>
+                {%- endif -%}
+                <cart-items class="block w-full" data-loading-overlay="#LoadingOverlay-{{ section.id }}" data-section="{{ section.id }}">
+                  <form
+                    action="{{ routes.cart_url }}"
+                    id="CartForm-{{ section.id }}"
+                    class="cart__contents critical-hidden"
+                    method="post"
+                  >
+                    <div class="js-contents">
+                      <div class="drawer__cart-items-wrapper">
+                        <table class="cart-items" role="table" id="CartItems-{{ section.id }}">
+                          <tbody role="rowgroup">
+                            {%- for item in cart.items -%}
+                              <tr id="Cart-Item-{{ item.index | plus: 1 }}-{{ section.id }}" class="cart-item" role="row">
+                                <td class="cart-item__media leading-base relative" role="cell" headers="Cart-ColumnProductImage-{{ section.id }}">
+                                  {%- liquid
+                                    assign media_variant_title = item.product.title
+                                    unless item.product.has_only_default_variant
+                                      assign media_variant_title = item.variant.title
+                                    endunless
+                                    assign is_knives_collection = false
+                                    assign is_accessories_collection = false
+                                    for product_collection in item.product.collections
+                                      if product_collection.handle == 'knives'
+                                        assign is_knives_collection = true
+                                      elsif product_collection.handle == 'gear-accessories'
+                                        assign is_accessories_collection = true
+                                      endif
+                                    endfor
+                                    assign media_variant_fields = '' | split: ','
+                                    if is_knives_collection
+                                      assign media_variant_fields = 'blade,handle' | split: ','
+                                    elsif is_accessories_collection
+                                      assign media_variant_fields = 'color,size,fit,finish,attachment' | split: ','
+                                    endif
+                                    assign media_variant_details = ''
+                                    for media_variant_field in media_variant_fields
+                                      assign media_variant_value = item.variant.metafields.custom[media_variant_field].value
+                                      if media_variant_value != blank
+                                        if media_variant_details != blank
+                                          assign media_variant_details = media_variant_details | append: ' / '
+                                        endif
+                                        assign media_variant_details = media_variant_details | append: media_variant_value
+                                      endif
+                                    endfor
+                                    assign media_variant_title = media_variant_details | default: media_variant_title
+                                  -%}
+                                  <a href="{{ item.url }}" class="cart-item__link relative color-current" title="{{ media_variant_title | escape }}">
+                                    <image-animation
+                                      class="media-wrapper media-wrapper--style"
+                                      data-image-animate="{{ image_loading_effect }}"
+                                    >
+                                      <div class="media media--transparent media--square media--{{ image_hover_effect }}">
+                                        {%- if item.image -%}
+                                          {%- liquid
+                                            assign image_width = 120
+                                            assign image_height = image_width | divided_by: item.image.aspect_ratio | ceil
+                                          -%}
+                                          {% render 'image',
+                                            image: item.image,
+                                            class: 'motion-reduce',
+                                            loading: 'lazy',
+                                            image_width: image_width,
+                                            image_height: image_height,
+                                            default_width: 240
+                                          %}
+                                        {%- else -%}
+                                          {%- liquid
+                                            assign placeholder_image = settings.product_placeholder_image
+                                            if placeholder_image != blank
+                                              assign image_width = 120
+                                              assign image_height = image_width | divided_by: placeholder_image.aspect_ratio | ceil
+                                            endif
+                                            assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                                            assign placeholder = 'product-' | append: placeholder_index
+                                          -%}
+                                          {%- render 'placeholder-image',
+                                            placeholder_image: placeholder_image,
+                                            placeholder_default: placeholder,
+                                            placeholder_alt: item.product.title,
+                                            class: 'motion-reduce',
+                                            loading: 'lazy',
+                                            image_width: image_width,
+                                            image_height: image_height,
+                                            default_width: 240
+                                          -%}
+                                        {%- endif -%}
+                                      </div>
+                                    </image-animation>
+                                  </a>
+                                </td>
+                                <td class="cart-item__details" role="cell" headers="Cart-ColumnProduct-{{ section.id }}">
+                                  <a
+                                    href="{{ item.url }}"
+                                    class="cart-item__name break text-body text-thickness-bold text-uppercase text-ellipsis link link--text focus-inset"
+                                  >
+                                    <span>{{- item.product.title | escape -}}</span>
+                                  </a>
+                                  {% comment %} {%- if item.sku != blank -%}
+                                    <p class="cart-item__text text-body text-small text-uppercase text-thickness-semibold">{{ item.sku | escape }}</p>
+                                  {%- endif -%} {% endcomment %}
+                                  {%- if item.product.has_only_default_variant == false or item.properties.size != 0 or item.selling_plan_allocation != null -%}
+                                    <dl class="cart-item__list">
+                                      {%- render 'cart-item-properties', item: item -%}
+                                      {%- if item.product.has_only_default_variant == false and item.item_components.size == 0 -%}
+                                        {%- for option in item.options_with_values -%}
+                                          <div class="text-body text-small text-thickness-semibold">
+                                            <dt>{{ option.name | escape }}:</dt>
+                                            <dd>{{ option.value | escape }}</dd>
+                                          </div>
+                                        {%- endfor -%}
+                                      {%- endif -%}
+                                    </dl>
+                                    {%- if item.selling_plan_allocation != null -%}
+                                      <p class="cart-item__text text-body text-thickness-semibold">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+                                    {%- endif -%}
+                                  {%- endif -%}
+                                  <div class="cart-item__price">
+                                    {%- render 'cart-item-price', item: item -%}
+                                  </div>
+                                  {%- if item.item_components.size != 0 -%}
+                                    {%- render 'cart-item-components', item: item -%}
+                                  {%- endif -%}
+                                  {%- render 'cart-item-discounts', item: item -%}
+                                  <div
+                                    id="Cart-LineItemError-{{ item.index | plus: 1 }}-{{ section.id }}"
+                                    class="cart-item__error hidden"
+                                    role="alert"
+                                  >
+                                    <small class="cart-item__error-text text-body text-xsmall"></small>
+                                  </div>
+                                </td>
+                                <td
+                                  class="cart-item__quantity"
+                                  role="cell"
+                                  headers="Cart-ColumnQuantity-{{ section.id }}"
+                                >
+                                  {%- liquid
+                                    assign input_name = 'updates[]'
+                                    assign input_index = item.index | plus: 1
+                                    assign input_id = 'Cart-Quantity-' | append: input_index | append: '-' | append: section.id
+                                  -%}
+                                  {%- capture input_attributes -%}
+                                    name="quantity"
+                                    {% # theme-check-disable -%}
+                                    min="0"
+                                    data-min="{{ item.variant.quantity_rule.min }}"
+                                    {% if item.variant.quantity_rule.max != null %}
+                                      max="{{ item.variant.quantity_rule.max }}"
+                                    {% endif %}
+                                    step="{{ item.variant.quantity_rule.increment }}"
+                                    data-cart-quantity="{{ cart | item_count_for_variant: item.variant.id }}"
+                                    {% # theme-check-enable %}
+                                    data-quantity-variant-id="{{ item.variant.id }}"
+                                    value="{{ item.quantity }}"
+                                    data-index="{{ item.index | plus: 1 }}"
+                                    data-key="{{ item.key }}"
+                                  {%- endcapture -%}
+                                  {% render 'quantity-selector',
+                                    product: item.product,
+                                    input_name: input_name,
+                                    input_id: input_id,
+                                    input_attributes: input_attributes,
+                                    classes: 'cart-quantity'
+                                  %}
+                                  <div class="cart-item__totals relative right">
+                                    <div class="cart-item__price">
+                                      {%- render 'cart-line-price', item: item -%}
+                                    </div>
+                                  </div>
+                                  <div class="cart-item__remove leading-base right">
+                                    {%- render 'cart-remove-button',
+                                      item: item,
+                                      show_text: false,
+                                      section_id: section.id
+                                    -%}
+                                  </div>
+                                </td>
+                              </tr>
+                            {%- endfor -%}
+                          </tbody>
+                        </table>
+                      </div>
+                      <p id="CartLiveRegionText-{{ section.id }}" class="visually-hidden" aria-hidden="true" role="status"></p>
+                      <p id="CartLineItemStatus-{{ section.id }}" class="visually-hidden" aria-hidden="true" role="status">
+                        {{ 'accessibility.loading' | t }}
+                      </p>
+                    </div>
+                  </form>
+                </cart-items>
+              </div>
+            </div>
+          </div>
+          {%- if cart_cross_sell -%}
+            {%- liquid
+              assign current_product = cart.items.first.product
+              if cart == empty
+                assign current_product = collections.first.products.first
+              endif
+              assign heading = cart_cross_sell.settings.heading
+              assign type = cart_cross_sell.settings.type
+              assign products_to_display = cart_cross_sell.settings.products_to_show
+              assign spacing_grid_desktop = cart_cross_sell.settings.spacing_grid_desktop
+              assign spacing_grid_mobile = cart_cross_sell.settings.spacing_grid_mobile
+              assign enable_spill = cart_cross_sell.settings.enable_spill
+              assign enable_keyboard_control = cart_cross_sell.settings.enable_keyboard_control
+              assign enable_mousewheel_control = cart_cross_sell.settings.enable_mousewheel_control
+              assign slide_dots = cart_cross_sell.settings.slide_dots
+              assign slide_arrows = cart_cross_sell.settings.slide_arrows
+              assign show_vendor = cart_cross_sell.settings.show_vendor
+              assign show_quick_add = cart_cross_sell.settings.enable_quick_add
+              assign enable_custom_colors = cart_cross_sell.settings.enable_custom_colors
+              if enable_custom_colors
+                assign background_color = cart_cross_sell.settings.background
+                assign background_gradient = cart_cross_sell.settings.background_gradient | default: background_color
+                assign text_color = cart_cross_sell.settings.text_color
+              endif
+              assign custom_event_enabled = settings.custom_event_enabled
+            -%}
+            <div id="CartCrossSell-{{ section.id }}" {{ cart_cross_sell.shopify_attributes }}>
+              <product-recommendations
+                id="CartCrossSellRecommendations-{{ section.id }}"
+                class="cart__cross-sell related-products gradient block w-full"
+                data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ current_product.id }}&limit={{ products_to_display }}&intent={{ type | replace: '_products', '' }}"
+                data-hidden="true"
+                data-hunting-aware="true"
+                {%- if enable_custom_colors -%}
+                  style="
+                    --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+                    --gradient-background: {{ background_gradient }};
+                    --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+                  "
+                {%- endif -%}
+              >
+                {%- if recommendations.performed and recommendations.products_count > 0 -%}
+                  {%- if heading != blank -%}
+                    {%- assign heading_tag = cart_cross_sell.settings.heading_tag -%}
+                    {% render 'heading', heading: heading, heading_tag: heading_tag, heading_class: 'cart__cross-sell-title text-thickness-bold text-uppercase relative' %}
+                  {%- endif -%}
+                  {%- assign slider_id = section.id -%}
+                  <div
+                    class="cart__cross-sell-content"
+                    {% if custom_event_enabled %}
+                      data-tracking-list-id="cross_sell_products_{{ section.id }}"
+                    {% endif %}
+                  >
+                    <theme-swiper class="theme-swiper{% if enable_spill %} theme-swiper--spill{% endif %}"
+                      data-swiper='{
+                        "observer": true,
+                        "observeParents": true,
+                        "observeSlideChildren": true,
+                        "preloadImages": false,
+                        "direction": "horizontal",
+                        "loop": false,
+                        "watchSlidesProgress": true,
+                        "speed": 500,
+                        "slidesPerView": 1,
+                        "spaceBetween": {{ spacing_grid_mobile }},
+                        "autoplay": false,
+                        {% if enable_mousewheel_control %}
+                          "mousewheel": {
+                            "forceToAxis": true
+                          },
+                        {% endif %}
+                        {% if enable_keyboard_control %}
+                          "keyboard": {
+                            "enabled": true,
+                            "onlyInViewport": true
+                          },
+                        {% endif %}
+                        "autoHeight": false,
+                        "breakpoints": {
+                          "1033": {
+                            "slidesPerView": 1.5,
+                            "spaceBetween": {{ spacing_grid_desktop }}
+                          },
+                          "1366": {
+                            "slidesPerView": 2,
+                            "spaceBetween": {{ spacing_grid_desktop }}
+                          }
+                        }
+                      }'
+                      id="Slider-{{ slider_id }}"
+                      data-slider-id="{{ slider_id }}"
+                    >
+                      <div class="swiper col-2 col-1-tablet col-1-mobile">
+                        <div class="product-grid contains-card contains-card--product swiper-wrapper">
+                          {%- for recommendation in recommendations.products -%}
+                            <div class="product-grid__item swiper-slide">
+                              {%- liquid
+                                assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                                assign placeholder = 'product-' | append: placeholder_index
+                              -%}
+                              {% render 'card-cross-sell',
+                                card_product: recommendation,
+                                show_vendor: show_vendor,
+                                show_quick_add: show_quick_add,
+                                placeholder: placeholder,
+                                section_id: section.id
+                              %}
+                            </div>
+                          {%- endfor -%}
+                        </div>
+                      </div>
+                      {% render 'slider-controls',
+                        slide_arrows: slide_arrows,
+                        navigation_class: '',
+                        slide_dots: slide_dots,
+                        pagination_class: '',
+                        slider_id: slider_id
+                      %}
+                    </theme-swiper>
+                  </div>
+                  {%- if custom_event_enabled -%}
+                    <script type="application/json" data-tracking-list-id="cross_sell_products_{{ section.id }}">
+                      {
+                        "list_name": "{{ heading | default: 'Cross-sell Products' }}",
+                        "items": [
+                          {% for card_product in recommendations.products %}
+                            {%- assign current_variant = card_product.selected_or_first_available_variant -%}
+                            {
+                              "id": "{{ card_product.id }}",
+                              "sku": "{{ current_variant.sku | escape }}",
+                              "title": "{{ card_product.title | escape }}",
+                              "brand": "{{ card_product.vendor | escape }}",
+                              "category": "{{ card_product.type | escape }}",
+                              "price": {{ card_product.price | divided_by: 100.0 | round: 2 }},
+                              "variant": "{{ current_variant.title | escape }}"
+                            }{% unless forloop.last %},{% endunless %}
+                          {% endfor %}
+                        ]
+                      }
+                    </script>
+                  {%- endif -%}
+                {%- endif -%}
+              </product-recommendations>
+            </div>
+          {%- endif -%}
+        </div>
+        <div class="cart-drawer__footer sticky bottom-0">
+          {%- liquid
+            assign enable_custom_colors = section.settings.enable_custom_colors
+            if enable_custom_colors
+              assign cart_total_background_color = section.settings.cart_total_background
+              assign cart_total_background_gradient = section.settings.cart_total_background_gradient | default: cart_total_background_color
+              assign cart_total_text_color = section.settings.cart_total_text_color
+            endif
+          -%}
+          <div class="cart__totals-wrapper gradient"
+            {%- if enable_custom_colors -%}
+            style="
+              --color-background: {{ cart_total_background_color.red }},{{ cart_total_background_color.green }},{{ cart_total_background_color.blue }};
+              --gradient-background: {{ cart_total_background_gradient }};
+              --color-foreground: {{ cart_total_text_color.red }},{{ cart_total_text_color.green }},{{ cart_total_text_color.blue }};
+            "
+            {%- endif -%}
+          >
+            <div class="cart__totals">
+              {%- for block in section.blocks -%}
+                {%- case block.type -%}
+                  {%- when 'subtotal' -%}
+                    <div class="cart__totals-item cart__totals-totals" {{ block.shopify_attributes }}>
+                      <div class="js-contents js-contents-totals" id="CartTotals-{{ section.id }}">
+                        {% render 'cart-subtotal' %}
+                        {% render 'cart-tax-and-shipping', location: 'drawer' %}
+                      </div>
+                    </div>
+                  {%- when 'buttons' -%}
+                    {%- liquid
+                      assign show_dynamic_checkout = block.settings.show_dynamic_checkout
+                      assign show_view_cart = block.settings.show_view_cart
+                      if show_view_cart
+                        assign view_cart_button_style = block.settings.view_cart_button_style
+                        assign view_cart_button_shape = block.settings.view_cart_button_shape
+                        assign view_cart_button_outlined = block.settings.view_cart_button_outlined
+                      endif
+                      assign show_checkout = block.settings.show_checkout
+                      if show_checkout
+                        assign checkout_button_style = block.settings.checkout_button_style
+                        assign checkout_button_shape = block.settings.checkout_button_shape
+                        assign checkout_button_outlined = block.settings.checkout_button_outlined
+                      endif
+                    -%}
+                    <div class="cart__totals-item cart__totals-ctas" {{ block.shopify_attributes }}>
+                      <div class="cart__ctas flex flex-column gap-medium center">
+                        {%- if show_view_cart or show_checkout -%}
+                          <div class="cart__ctas-top flex gap-medium">
+                            {%- if show_view_cart -%}
+                              <a href="{{ routes.cart_url }}" class="cart__checkout-button button button--full-width button--{{ view_cart_button_style }} button--{{ view_cart_button_shape }}{% if view_cart_button_outlined %} button--transparent{% endif %}">
+                                <span>{{ 'cart.view_cart' | t }}</span>
+                              </a>
+                            {%- endif -%}
+                            {%- if show_checkout -%}
+                              <button
+                                type="submit"
+                                id="CartCheckout-{{ section.id }}"
+                                class="cart__checkout-button button button--full-width button--{{ checkout_button_style }} button--{{ checkout_button_shape }}{% if checkout_button_outlined %} button--transparent{% endif %}"
+                                name="checkout"
+                                form="CartForm-{{ section.id }}"
+                              >
+                                <span>{{ 'cart.checkout' | t }}</span>
+                              </button>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                        {%- if show_dynamic_checkout and additional_checkout_buttons -%}
+                          <div class="cart__ctas-bottom">
+                            <div class="cart__dynamic-checkout-buttons additional-checkout-buttons additional-checkout-buttons--horizontal">
+                              {{ content_for_additional_checkout_buttons }}
+                            </div>
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                {%- endcase -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</cart-drawer>

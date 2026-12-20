@@ -1,0 +1,449 @@
+{%- liquid
+  assign menu = settings.menu_drawer | default: settings.menu
+  assign drawer_logo = settings.logo
+  assign drawer_logo_svg = settings.logo_svg
+  assign drawer_logo_width = settings.logo_width | default: 200
+  assign drawer_logo_url = routes.root_url
+  assign is_hogue_hunting = false
+  assign hunting_menu = linklists['hogue-hunting']
+  if template.suffix == 'hogue-hunting'
+    assign is_hogue_hunting = true
+    assign drawer_logo_url = pages['hogue-hunting'].url | default: routes.root_url
+    if request.page_type == 'page'
+      assign drawer_logo_url = page.url
+    endif
+    if settings.hogue_hunting_logo != blank or settings.hogue_hunting_logo_svg != blank
+      assign drawer_logo = settings.hogue_hunting_logo
+      assign drawer_logo_svg = settings.hogue_hunting_logo_svg
+      assign drawer_logo_width = settings.hogue_hunting_logo_width | default: drawer_logo_width
+    endif
+    if section.settings.hogue_hunting_drawer_logo != blank
+      assign drawer_logo = section.settings.hogue_hunting_drawer_logo
+      assign drawer_logo_svg = blank
+    endif
+    if hunting_menu != blank
+      assign menu = hunting_menu
+    endif
+  endif
+  assign menu_lv_1_text_font = section.settings.menu_lv_1_text_font
+  assign menu_lv_1_text_size = section.settings.menu_lv_1_text_size
+  assign menu_lv_1_text_style = section.settings.menu_lv_1_text_style
+  assign menu_lv_1_text_thickness = section.settings.menu_lv_1_text_thickness
+  assign menu_lv_1_letter_spacing = section.settings.menu_lv_1_letter_spacing
+  assign menu_lv_1_line_height = section.settings.menu_lv_1_line_height
+  assign menu_lv_2_text_font = section.settings.menu_lv_2_text_font
+  assign menu_lv_2_text_size = section.settings.menu_lv_2_text_size
+  assign menu_lv_2_text_style = section.settings.menu_lv_2_text_style
+  assign menu_lv_2_text_thickness = section.settings.menu_lv_2_text_thickness
+  assign menu_lv_2_letter_spacing = section.settings.menu_lv_2_letter_spacing
+  assign menu_lv_2_line_height = section.settings.menu_lv_2_line_height
+  assign menu_lv_3_text_font = section.settings.menu_lv_3_text_font
+  assign menu_lv_3_text_size = section.settings.menu_lv_3_text_size
+  assign menu_lv_3_text_style = section.settings.menu_lv_3_text_style
+  assign menu_lv_3_text_thickness = section.settings.menu_lv_3_text_thickness
+  assign menu_lv_3_letter_spacing = section.settings.menu_lv_3_letter_spacing
+  assign menu_lv_3_line_height = section.settings.menu_lv_3_line_height
+-%}
+<!-- START: MENUDRAWER -->
+{%- style -%}
+  :root{
+    --menu-drawer-lv-1-text-font: {% if menu_lv_1_text_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --menu-drawer-lv-1-text-size: {{ menu_lv_1_text_size }}px;
+    --menu-drawer-lv-1-text-style: {{ menu_lv_1_text_style }};
+    --menu-drawer-lv-1-text-thickness: {{ menu_lv_1_text_thickness }};
+    --menu-drawer-lv-1-letter-spacing: {{ menu_lv_1_letter_spacing | divided_by: 1000.0 }}em;
+    --menu-drawer-lv-1-line-height: {{ menu_lv_1_line_height | divided_by: 100.0 }};
+    --menu-drawer-lv-2-text-font: {% if menu_lv_2_text_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --menu-drawer-lv-2-text-size: {{ menu_lv_2_text_size }}px;
+    --menu-drawer-lv-2-text-style: {{ menu_lv_2_text_style }};
+    --menu-drawer-lv-2-text-thickness: {{ menu_lv_2_text_thickness }};
+    --menu-drawer-lv-2-letter-spacing: {{ menu_lv_2_letter_spacing | divided_by: 1000.0 }}em;
+    --menu-drawer-lv-2-line-height: {{ menu_lv_2_line_height | divided_by: 100.0 }};
+    --menu-drawer-lv-3-text-font: {% if menu_lv_3_text_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --menu-drawer-lv-3-text-size: {{ menu_lv_3_text_size }}px;
+    --menu-drawer-lv-3-text-style: {{ menu_lv_3_text_style }};
+    --menu-drawer-lv-3-text-thickness: {{ menu_lv_3_text_thickness }};
+    --menu-drawer-lv-3-letter-spacing: {{ menu_lv_3_letter_spacing | divided_by: 1000.0 }}em;
+    --menu-drawer-lv-3-line-height: {{ menu_lv_3_line_height | divided_by: 100.0 }};
+  }
+{%- endstyle -%}
+{% render 'menu-drawer',
+  menu: menu,
+  drawer_logo: drawer_logo,
+  drawer_logo_svg: drawer_logo_svg,
+  drawer_logo_width: drawer_logo_width,
+  drawer_logo_url: drawer_logo_url,
+  is_hogue_hunting: is_hogue_hunting
+%}
+<!-- END: MENUDRAWER -->
+{% schema %}
+{
+  "name": "Menu drawer",
+  "class": "section-menu-drawer",
+  "limit": 1,
+  "tag": "section",
+  "enabled_on": {
+    "groups": ["custom.menu"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hogue Hunting"
+    },
+    {
+      "type": "image_picker",
+      "id": "hogue_hunting_drawer_logo",
+      "label": "Menu drawer logo",
+      "info": "Only used on the Hogue Hunting page template."
+    },
+    {
+      "type": "header",
+      "content": "Menu level 1"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_1_text_font",
+      "options": [
+      {
+        "value": "body",
+        "label": "Body font"
+      },
+      {
+        "value": "heading",
+        "label": "Heading font"
+      }],
+      "default": "heading",
+      "label": "Font"
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_1_text_size",
+      "default": 32,
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "label": "Text size",
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_1_text_style",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "uppercase",
+        "label": "Uppercase"
+      },
+      {
+        "value": "lowercase",
+        "label": "Lowercase"
+      },
+      {
+        "value": "capitalize",
+        "label": "Capitalize"
+      }],
+      "default": "none",
+      "label": "Text transform"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_1_text_thickness",
+      "options": [
+      {
+        "value": "100",
+        "label": "Thin"
+      },
+      {
+        "value": "200",
+        "label": "Extra light"
+      },
+      {
+        "value": "300",
+        "label": "Light"
+      },
+      {
+        "value": "400",
+        "label": "Regular"
+      },
+      {
+        "value": "500",
+        "label": "Medium"
+      },
+      {
+        "value": "600",
+        "label": "Semibold"
+      },
+      {
+        "value": "700",
+        "label": "Bold"
+      },
+      {
+        "value": "800",
+        "label": "Extra bold"
+      },
+      {
+        "value": "900",
+        "label": "Black"
+      }],
+      "default": "400",
+      "label": "Text weight",
+      "info": "The thickness available depend on the font that is currently set"
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_1_letter_spacing",
+      "min": -200,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Letter spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_1_line_height",
+      "min": 100,
+      "max": 180,
+      "step": 5,
+      "unit": "%",
+      "label": "Line height",
+      "default": 150
+    },
+    {
+      "type": "header",
+      "content": "Menu level 2"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_2_text_font",
+      "options": [
+      {
+        "value": "body",
+        "label": "Body font"
+      },
+      {
+        "value": "heading",
+        "label": "Heading font"
+      }],
+      "default": "heading",
+      "label": "Font"
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_2_text_size",
+      "default": 24,
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "label": "Text size",
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_2_text_style",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "uppercase",
+        "label": "Uppercase"
+      },
+      {
+        "value": "lowercase",
+        "label": "Lowercase"
+      },
+      {
+        "value": "capitalize",
+        "label": "Capitalize"
+      }],
+      "default": "none",
+      "label": "Text transform"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_2_text_thickness",
+      "options": [
+      {
+        "value": "100",
+        "label": "Thin"
+      },
+      {
+        "value": "200",
+        "label": "Extra light"
+      },
+      {
+        "value": "300",
+        "label": "Light"
+      },
+      {
+        "value": "400",
+        "label": "Regular"
+      },
+      {
+        "value": "500",
+        "label": "Medium"
+      },
+      {
+        "value": "600",
+        "label": "Semibold"
+      },
+      {
+        "value": "700",
+        "label": "Bold"
+      },
+      {
+        "value": "800",
+        "label": "Extra bold"
+      },
+      {
+        "value": "900",
+        "label": "Black"
+      }],
+      "default": "400",
+      "label": "Text weight",
+      "info": "The thickness available depend on the font that is currently set"
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_2_letter_spacing",
+      "min": -200,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Letter spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_2_line_height",
+      "min": 100,
+      "max": 180,
+      "step": 5,
+      "unit": "%",
+      "label": "Line height",
+      "default": 150
+    },
+    {
+      "type": "header",
+      "content": "Menu level 3"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_3_text_font",
+      "options": [
+      {
+        "value": "body",
+        "label": "Body font"
+      },
+      {
+        "value": "heading",
+        "label": "Heading font"
+      }],
+      "default": "body",
+      "label": "Font"
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_3_text_size",
+      "default": 16,
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "label": "Text size",
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_3_text_style",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "uppercase",
+        "label": "Uppercase"
+      },
+      {
+        "value": "lowercase",
+        "label": "Lowercase"
+      },
+      {
+        "value": "capitalize",
+        "label": "Capitalize"
+      }],
+      "default": "none",
+      "label": "Text transform"
+    },
+    {
+      "type": "select",
+      "id": "menu_lv_3_text_thickness",
+      "options": [
+      {
+        "value": "100",
+        "label": "Thin"
+      },
+      {
+        "value": "200",
+        "label": "Extra light"
+      },
+      {
+        "value": "300",
+        "label": "Light"
+      },
+      {
+        "value": "400",
+        "label": "Regular"
+      },
+      {
+        "value": "500",
+        "label": "Medium"
+      },
+      {
+        "value": "600",
+        "label": "Semibold"
+      },
+      {
+        "value": "700",
+        "label": "Bold"
+      },
+      {
+        "value": "800",
+        "label": "Extra bold"
+      },
+      {
+        "value": "900",
+        "label": "Black"
+      }],
+      "default": "400",
+      "label": "Text weight",
+      "info": "The thickness available depend on the font that is currently set"
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_3_letter_spacing",
+      "min": -200,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Letter spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "menu_lv_3_line_height",
+      "min": 100,
+      "max": 180,
+      "step": 5,
+      "unit": "%",
+      "label": "Line height",
+      "default": 150
+    }
+  ]
+}
+{% endschema %}

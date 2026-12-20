@@ -1,0 +1,72 @@
+{%- comment -%}
+  Renders the variant SKU whose filename this media's image matches, or blank if none match.
+  Matches against the product's real variant SKUs (as a filename prefix followed by a
+  separator or end of string), instead of guessing where the SKU ends from the filename
+  alone, so it works regardless of how the index/suffix portion of the filename is formatted.
+
+  With mode: 'sort_key', renders a zero-padded sortable key based on the number that
+  immediately follows the matched SKU in the filename (e.g. "_2" in "sku_2_new.jpg"),
+  so same-SKU images can be ordered by their filename index rather than by whatever
+  order they happen to be arranged in on Shopify Admin. Images with no matching SKU or
+  no index number sort last ("999999").
+
+  Accepts:
+  - media: {Object} Media object
+  - product: {Object} Product object
+  - mode: {String} 'sort_key' to render the sort key instead of the SKU (optional)
+  Usage:
+  {% render 'product-media-filter-value', media: media, product: product %}
+  {% render 'product-media-filter-value', media: media, product: product, mode: 'sort_key' %}
+{%- endcomment -%}
+{%- if media.media_type == 'image' -%}
+  {%- liquid
+    assign filename = media.src | split: '?' | first | split: '/' | last | url_decode
+    assign extension = filename | split: '.' | last
+    assign stem_length = filename.size | minus: extension.size | minus: 1
+    assign filename_stem = filename | slice: 0, stem_length | downcase
+    assign filter_sku = ''
+    assign best_length = 0
+    for product_variant in product.variants
+      assign sku = product_variant.sku | strip | downcase
+      assign sku_length = sku.size
+      if sku == blank or sku_length <= best_length
+        continue
+      endif
+      assign candidate_prefix = filename_stem | slice: 0, sku_length
+      if candidate_prefix != sku
+        continue
+      endif
+      assign boundary_char = filename_stem | slice: sku_length, 1
+      if boundary_char == blank or boundary_char == '_' or boundary_char == '-'
+        assign filter_sku = sku
+        assign best_length = sku_length
+      endif
+    endfor
+    assign sort_key = '999999'
+    if mode == 'sort_key' and filter_sku != blank
+      assign remainder_full_length = filename_stem.size | minus: best_length
+      assign remainder = filename_stem | slice: best_length, remainder_full_length
+      assign remainder_length = remainder.size | minus: 1
+      if remainder_length > 0
+        assign remainder = remainder | slice: 1, remainder_length
+        assign index_digits = ''
+        for i in (0..9)
+          assign ch = remainder | slice: i, 1
+          if ch == blank
+            break
+          endif
+          assign non_digit = ch | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+          if non_digit != blank
+            break
+          endif
+          assign index_digits = index_digits | append: ch
+        endfor
+        if index_digits != blank
+          assign sort_key = index_digits | prepend: '000000'
+          assign sort_key = sort_key | slice: -6, 6
+        endif
+      endif
+    endif
+  -%}
+  {%- if mode == 'sort_key' -%}{{- sort_key -}}{%- else -%}{{- filter_sku -}}{%- endif -%}
+{%- endif -%}

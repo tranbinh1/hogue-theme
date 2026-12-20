@@ -1,0 +1,753 @@
+{%- if section.blocks.size > 0 -%}
+  <link rel="stylesheet" href="{{ 'newsletter-popup.css' | asset_url }}" media="print" onload="this.media='all'">
+  <noscript>{{ 'newsletter-popup.css' | asset_url | stylesheet_tag }}</noscript>
+  {%- liquid
+    assign popup_visibility = section.settings.popup_visibility
+    assign popup_delay = section.settings.popup_delay
+    assign popup_frequency = section.settings.popup_frequency
+    assign popup_height = section.settings.popup_height
+    assign popup_image_placement = section.settings.popup_image_placement
+    assign image_visibility = section.settings.image_visibility
+    if image_visibility == 'hide'
+      assign show_image_desktop = false
+      assign show_image_mobile = false
+    elsif image_visibility == 'desktop'
+      assign show_image_desktop = true
+      assign show_image_mobile = false
+    elsif image_visibility == 'mobile'
+      assign show_image_desktop = false
+      assign show_image_mobile = true
+    else
+      assign show_image_desktop = true
+      assign show_image_mobile = true
+    endif
+    if show_image_desktop or show_image_mobile
+      assign image = section.settings.image
+      assign image_behavior = section.settings.image_behavior
+      assign image_loading_effect = settings.image_loading_effect
+      assign image_hover_effect = settings.image_hover_effect
+    endif
+    assign desktop_content_alignment = section.settings.desktop_content_alignment
+    assign mobile_content_alignment = section.settings.mobile_content_alignment
+  -%}
+  <newsletter-popup
+    id="PopupModal-{{ section.id }}"
+    class="newsletter-modal{% if show_image_desktop %} has-image-desktop{% endif %}{% if show_image_mobile %} has-image-mobile{% endif %} modal border-box{% if popup_visibility == 'desktop' %} small-hide{% elsif popup_visibility == 'mobile' %} medium-hide large-up-hide{% endif %}"
+    data-delay="{{ popup_delay | times: 1000 }}"
+    data-frequency="{{ popup_frequency }}"
+    style="--popup-height: {{ popup_height }}px;"
+  >
+    <div id="Modal-Overlay-{{ section.id }}" class="modal__overlay fixed inset-0 cursor-pointer"></div>
+    <div
+      class="modal__inner modal__inner--auto-height flex flex-column relative overflow-hidden gradient w-full h-full"
+      role="dialog"
+      aria-label="{{ 'newsletter.heading' | t }}"
+      aria-modal="true"
+      tabindex="-1"
+    >
+      <button type="button" class="modal__toggle flex items-center center appearance-none color-current cursor-pointer" onclick="this.closest('newsletter-popup').hide()" aria-label="{{ 'accessibility.close' | t }}">
+        <svg aria-hidden="true" focusable="false" class="icon icon-close"><use href="#icon-close"/></svg>
+      </button>
+      <div class="modal__content modal__content--full h-full scroll-visible scrollbar-none flex-full">
+        <div class="banner banner--grid grid grid--gapless{% if show_image_desktop %} grid--2-col grid--1-col-mobile grid--2-col-tablet{% if popup_image_placement == 'text_first' %} grid--reverse-medium grid--reverse-large{% endif %}{% else %} grid--1-col{% endif %} relative">
+          {%- if show_image_desktop or show_image_mobile -%}
+            {%- assign ratio = image.aspect_ratio | default: 1 -%}
+            <div class="banner__media banner__grid-item grid__item{% if show_image_mobile == false %} small-hide{% endif %}{% if show_image_desktop == false %} medium-hide large-up-hide{% endif %} relative">
+              <image-animation
+                class="media-wrapper media-wrapper--style"
+                data-image-animate="{{ image_loading_effect }}"
+              >
+                <div class="media media--zoom media--adapt media--transparent media--{{ image_hover_effect }}{% if image_behavior != 'none' %} media--{{ image_behavior }}{% endif %}"
+                  style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+                >
+                  {%- if image != blank -%}
+                    {%- liquid
+                      assign sizes = '50vw'
+                      assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+                      if image_behavior == 'ambient'
+                        assign sizes = '60vw'
+                        assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
+                      endif
+                    -%}
+                    {% render 'image',
+                      image: image,
+                      class: 'motion-reduce',
+                      loading: 'lazy',
+                      sizes: sizes,
+                      widths: widths,
+                      default_width: 1100
+                    %}
+                  {%- else -%}
+                    {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                  {%- endif -%}
+                </div>
+              </image-animation>
+            </div>
+          {%- endif -%}
+          <div class="banner__content banner__content--middle banner__grid-item grid__item relative border-box">
+            <div class="banner__box border-box inline-flex w-full whitespace-normal">
+              <div class="newsletter banner__box-wrapper inline-flex flex-column {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small w-full flex-auto">
+                {%- for block in section.blocks -%}
+                  {%- case block.type -%}
+                    {%- when '@app' -%}
+                      {% render block %}
+                    {%- when 'heading' -%}
+                      {%- if block.settings.heading != blank -%}
+                        {%- liquid
+                          assign heading = block.settings.heading
+                          assign heading_size_desktop = block.settings.heading_size_desktop
+                          assign heading_size_mobile = block.settings.heading_size_mobile
+                          assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+                          assign heading_tag = block.settings.heading_tag | default: 'h2'
+                          assign enable_custom_colors = block.settings.enable_custom_colors
+                          if enable_custom_colors
+                            assign heading_color = block.settings.heading_color
+                          endif
+                          assign padding_top = block.settings.padding_top
+                          assign padding_bottom = block.settings.padding_bottom
+                          assign padding_top_mobile = block.settings.padding_top_mobile
+                          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                        -%}
+                        <div
+                          class="newsletter__heading banner__heading element-spacing"
+                          style="
+                            --padding-top: {{ padding_top }}px;
+                            --padding-bottom: {{ padding_bottom }}px;
+                            --padding-top-mobile: {{ padding_top_mobile }}px;
+                            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                          "
+                          {{ block.shopify_attributes }}
+                        >
+                          {%- capture heading_style -%}
+                            style="
+                              --text-size-desktop: {{ heading_size_desktop }}px;
+                              --text-size-tablet: {{ heading_size_tablet }}px;
+                              --text-size-mobile: {{ heading_size_mobile }}px;
+                              {% if enable_custom_colors %}
+                              --text-color: rgb({{ heading_color.rgba }});
+                              {% endif %}
+                            "
+                          {%- endcapture -%}
+                          {% render 'heading', heading: heading, heading_tag: heading_tag, heading_class: 'inline-richtext', heading_style: heading_style %}
+                        </div>
+                      {%- endif -%}
+                    {%- when 'paragraph' -%}
+                      {%- if block.settings.text != blank -%}
+                        {%- liquid
+                          assign text = block.settings.text
+                          assign text_size_desktop = block.settings.text_size_desktop
+                          assign text_size_mobile = block.settings.text_size_mobile
+                          assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+                          assign enable_custom_colors = block.settings.enable_custom_colors
+                          if enable_custom_colors
+                            assign text_color = block.settings.text_color
+                          endif
+                          assign padding_top = block.settings.padding_top
+                          assign padding_bottom = block.settings.padding_bottom
+                          assign padding_top_mobile = block.settings.padding_top_mobile
+                          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                        -%}
+                        <div
+                          class="newsletter__text banner__text element-spacing"
+                          style="
+                            --padding-top: {{ padding_top }}px;
+                            --padding-bottom: {{ padding_bottom }}px;
+                            --padding-top-mobile: {{ padding_top_mobile }}px;
+                            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                          "
+                          {{ block.shopify_attributes }}
+                        >
+                          {%- capture text_style -%}
+                            style="
+                              --text-size-desktop: {{ text_size_desktop }}px;
+                              --text-size-tablet: {{ text_size_tablet }}px;
+                              --text-size-mobile: {{ text_size_mobile }}px;
+                              {% if enable_custom_colors %}
+                              --text-color: rgb({{ text_color.rgba }});
+                              {% endif %}
+                            "
+                          {%- endcapture -%}
+                          {% render 'text', text: text, text_class: 'text-size', text_style: text_style %}
+                        </div>
+                      {%- endif -%}
+                    {%- when 'email_form' -%}
+                      {%- liquid
+                        assign newsletter_button_label = block.settings.button_label
+                        assign newsletter_button_style = block.settings.button_style
+                        assign newsletter_button_outlined = block.settings.button_outlined
+                        assign padding_top = block.settings.padding_top
+                        assign padding_bottom = block.settings.padding_bottom
+                        assign padding_top_mobile = block.settings.padding_top_mobile
+                        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                        assign enable_custom_colors = block.settings.enable_custom_colors
+                        if enable_custom_colors
+                          assign input_background = block.settings.input_background
+                          assign input_color = block.settings.input_color
+                          assign input_placeholder = block.settings.input_placeholder
+                          assign input_border_color = block.settings.input_border_color
+                        endif
+                      -%}
+                      <div
+                        class="newsletter__form element-spacing"
+                        style="
+                          --padding-top: {{ padding_top }}px;
+                          --padding-bottom: {{ padding_bottom }}px;
+                          --padding-top-mobile: {{ padding_top_mobile }}px;
+                          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                          {% if enable_custom_colors %}
+                            --input-background: rgb({{ input_background.rgba }});
+                            --input-foreground: rgb({{ input_color.rgba }});
+                            --input-placeholder: rgb({{ input_placeholder.rgba }});
+                            --input-border-color: rgb({{ input_border_color.rgba }});
+                          {% endif %}
+                        "
+                        {{ block.shopify_attributes }}
+                      >
+                        {% render 'newsletter-form',
+                          newsletter_class: 'form__field-wrapper--inline flex align-start',
+                          newsletter_form_class: 'w-full',
+                          newsletter_button_label: newsletter_button_label,
+                          newsletter_button_style: newsletter_button_style,
+                          newsletter_button_outlined: newsletter_button_outlined,
+                          context: 'popup',
+                          section_id: section.id
+                        %}
+                      </div>
+                  {%- endcase -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </newsletter-popup>
+  {%- liquid
+    assign files = 'newsletter-popup.js' | split: ','
+    render 'theme-loader', files: files
+  -%}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Newsletter popup",
+  "tag": "div",
+  "limit": 1,
+  "enabled_on": {
+    "groups": ["custom.popup"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "popup_visibility",
+      "label": "Popup visibility",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "Show"
+        },
+        {
+          "value": "desktop",
+          "label": "Hide on mobile & tablet"
+        },
+        {
+          "value": "mobile",
+          "label": "Hide on desktop"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "popup_height",
+      "min": 400,
+      "max": 600,
+      "step": 2,
+      "default": 426,
+      "unit": "px",
+      "label": "Popup height"
+    },
+    {
+      "type": "select",
+      "id": "popup_image_placement",
+      "options": [
+        {
+          "value": "image_first",
+          "label": "Image first"
+        },
+        {
+          "value": "text_first",
+          "label": "Text first"
+        }
+      ],
+      "default": "image_first",
+      "label": "Popup image placement",
+      "info": "Image first is the default mobile layout"
+    },
+    {
+      "type": "range",
+      "id": "popup_delay",
+      "min": 2,
+      "max": 60,
+      "step": 1,
+      "default": 5,
+      "unit": "s",
+      "info": "Delay is disabled in theme editor for visibility",
+      "label": "Popup delay"
+    },
+    {
+      "type": "range",
+      "id": "popup_frequency",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "default": 1,
+      "unit": "day",
+      "info": "Number of days before a dismissed popup reappears",
+      "label": "Poup frequency"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "left",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "center",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Upload an image"
+    },
+    {
+      "type": "select",
+      "id": "image_visibility",
+      "label": "Image visibility",
+      "default": "all",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide"
+        },
+        {
+          "value": "all",
+          "label": "Show"
+        },
+        {
+          "value": "desktop",
+          "label": "Hide on mobile & tablet"
+        },
+        {
+          "value": "mobile",
+          "label": "Hide on desktop"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_behavior",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "ambient",
+          "label": "Ambient movement"
+        }
+      ],
+      "default": "none",
+      "label": "Image behavior"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "Subscribe to our emails",
+          "label": "Heading"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_desktop",
+          "default": 48,
+          "min": 14,
+          "max": 80,
+          "step": 1,
+          "label": "Heading size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_mobile",
+          "default": 32,
+          "min": 14,
+          "max": 40,
+          "step": 1,
+          "label": "Heading size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading tag",
+          "options": [
+            {
+              "value": "p",
+              "label": "Paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "Heading 1"
+            },
+            {
+              "value": "h2",
+              "label": "Heading 2"
+            },
+            {
+              "value": "h3",
+              "label": "Heading 3"
+            },
+            {
+              "value": "h4",
+              "label": "Heading 4"
+            },
+            {
+              "value": "h5",
+              "label": "Heading 5"
+            },
+            {
+              "value": "h6",
+              "label": "Heading 6"
+            }
+          ],
+          "default": "h2",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "name": "Paragraph",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "<p>Be the first to know about new collections and exclusive offers.</p>",
+          "label": "Content"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 16,
+          "min": 14,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.text != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 16,
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.text != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "email_form",
+      "name": "Email signup form",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "'Submit' button"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "default": "Join",
+          "label": "Button label"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Primary button"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary button"
+            },
+            {
+              "value": "tertiary",
+              "label": "Tertiary button"
+            }
+          ],
+          "default": "default",
+          "label": "Button style"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_outlined",
+          "default": false,
+          "label": "Make the button outlined"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "default": false,
+          "label": "Enable custom colors",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_placeholder",
+          "label": "Placeholder color",
+          "default": "#9D9D9D",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_border_color",
+          "label": "Border color",
+          "default": "#171717",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter popup",
+      "blocks": [
+        {
+          "type": "heading"
+        },
+        {
+          "type": "paragraph"
+        },
+        {
+          "type": "email_form"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

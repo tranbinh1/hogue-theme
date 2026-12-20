@@ -1,0 +1,25 @@
+{%- comment -%}
+  Adds one labeled spec line item property (Model/Attachment/Fits/Size/Blade)
+  per SO-72780 item #3, so Shopify shows it natively in Cart, Checkout,
+  Customer Account order details and order emails (no custom code needed there).
+
+  Accepts:
+  - product: {Object} product object.
+  - variant: {Object} the variant being added to cart.
+
+  Usage:
+  {% render 'cart-spec-property', product: product, variant: current_variant %}
+
+  The input is rendered even when the value is blank (not just when the
+  product has no label at all). Blank properties are already filtered out
+  of the cart display by cart-item-properties.liquid.
+
+  See cart-spec-value.liquid for how the label/value are determined.
+{%- endcomment -%}
+{%- capture spec_pair -%}{%- render 'cart-spec-value', product: product, variant: variant -%}{%- endcapture -%}
+{%- assign spec_pair = spec_pair | strip -%}
+{%- if spec_pair contains ':::' -%}
+  {%- assign spec_label = spec_pair | split: ':::' | first -%}
+  {%- assign spec_value = spec_pair | remove_first: spec_label | remove_first: ':::' -%}
+  <input type="hidden" name="properties[{{ spec_label }}]" value="{{ spec_value | escape }}">
+{%- endif -%}

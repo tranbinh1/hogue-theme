@@ -1,0 +1,16 @@
+{%- assign button_label_default = 'accessibility.back_to_top' | t -%}
+<scroll-top-button
+  class="scroll-top-button scroll-top-button--{{ position }} block absolute top-auto bottom-full no-js-hidden"
+  {% if attributes %}
+    {{ attributes }}
+  {% endif %}
+>
+  <button type="button" class="scroll-top-button__button{% if label != blank %} scroll-top-button__button--label{% endif %} inline-flex items-center center appearance-none relative cursor-pointer gradient" aria-label="{{ label | default: button_label_default }}">
+    {%- if label != blank -%}
+      <span class="label text-body text-small uppercase small-hide">{{ label }}</span>
+    {%- endif -%}
+    <span class="svg-wrapper svg-wrapper--full absolute top-0 right-0 inline-flex items-center">
+      <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-back-to-top"></svg>
+    </span>
+  </button>
+</scroll-top-button>

@@ -1,0 +1,12 @@
+<alert-element class="alert-element fixed top-0 no-js-hidden" id="Alert-{{ id }}" hidden>
+  <template>
+    <div class="form__message form__message--{{ type }}" role="alert">
+      <div class="form__message-box inline-flex">
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-{{ type }}"></svg>
+        </span>
+        <span class="form__message-text text-body"></span>
+      </div>
+    </div>
+  </template>
+</alert-element>

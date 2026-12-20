@@ -1,0 +1,51 @@
+.section__newsletter .newsletter-form{
+  display: inline-block;
+  max-width: 52rem;
+}
+
+.section__newsletter .newsletter-form__field-wrapper {
+  align-items: flex-start;
+}
+
+.section__newsletter .newsletter-form__field .field {
+  align-items: stretch;
+  padding: 0.4rem;
+  background: var(--input-background);
+  border-radius: var(--inputs-radius);
+  border: 0.1rem solid var(--input-border-color);
+}
+
+.section__newsletter .newsletter-form__field .field::before,
+.section__newsletter .newsletter-form__field .field::after {
+  display: none;
+}
+
+.section__newsletter .newsletter-form__field .field__input {
+  height: 100%;
+  background: transparent;
+}
+
+.section__newsletter .newsletter-form__field.form__field--error .field {
+  border-color: red;
+}
+
+.section__newsletter .newsletter-form__field.form__field--error .field .field__input {
+  box-shadow: none !important;
+}
+
+.section__newsletter .newsletter-form__button,
+.section__newsletter .newsletter-form__button .button {
+  height: 100%;
+  min-height: 4.8rem;
+}
+
+.section__newsletter .newsletter-form__button {
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__newsletter .newsletter-form {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

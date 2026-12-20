@@ -1,0 +1,279 @@
+.section__collage .collage {
+  display: grid;
+  grid-gap: var(--gap-desktop, var(--gap-mobile, 1.6rem));
+}
+
+.section__collage .card-wrapper,
+.section__collage .card-wrapper > .card,
+.section__collage .card-wrapper > .card :is(.card__inner, .card__media, .card__media-wrapper, .media) {
+  height: 100%;
+}
+
+.section__collage .card-collage .card__content{
+  position: absolute;
+  inset: 0;
+  padding: 1.6rem;
+  pointer-events: none;
+}
+
+.section__collage .card-collage .card__content:not(.mobile-below-image){
+  --color-foreground: var(--global-color-inverse-foreground);
+  --color-background: var(--global-color-inverse-background);
+  --gradient-background: rgb(var(--color-background));
+}
+
+.section__collage .card-collage .card__information{
+  padding: 0.8rem;
+}
+
+.section__collage .card-collage .card__heading {
+  --ellipsis: 5;
+  --font-family: var(--font-heading-family);
+  --font-size: var(--card-heading-font-size-mobile);
+  --font-weight: 800;
+  --text-transform: inherit;
+  --letter-spacing: var(--heading-letter-spacing, 0);
+  --line-height: 1.2;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.section__collage .card-collage .card__text,
+.section__collage .card-collage .card__text * {
+  font-weight: 600;
+}
+
+.section__collage .card-collage .card__text .text{
+  --ellipsis: 2;
+}
+
+.section__collage .card-collage .card__text .text::after{
+  content: none;
+}
+
+.section__collage .card-collage .card__buttons .link{
+  font-weight: bold;
+  line-height: var(--line-height-lowest, 1);
+}
+
+.section__collage .card-collage .card__heading + .card__text{
+  margin-top: 0.8rem;
+}
+
+.section__collage .card-collage .card__heading + .card__buttons,
+.section__collage .card-collage .card__text + .card__buttons{
+  margin-top: 1.6rem;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__collage .card-collage .card__buttons .link > span:not(.svg-wrapper){
+    --text-decoration-thickness: 0.1rem;
+    --text-decoration-thickness: 0.1rem;
+    display: inline;
+    padding-bottom: 0.2rem;
+    transition: background-size ease-in-out var(--duration-default);
+    background-color: transparent;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% var(--text-decoration-thickness);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .section__collage .collage {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    grid-gap: var(--gap-mobile, 1.6rem);
+  }
+
+  .section__collage .card-wrapper,
+  .section__collage .card-wrapper > .card,
+  .section__collage .card-wrapper > .card :is(.card__inner, .card__media, .card__media-wrapper, .media) {
+    height: auto;
+  }
+
+  .section__collage .card-collage .card__media .media {
+    padding-bottom: 100% !important;
+  }
+
+  .section__collage .card-collage .card__content.mobile-below-image{
+    position: relative;
+    inset: unset;
+    padding: 1.6rem 0 0 0;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__collage .collage {
+    grid-auto-flow: column;
+  }
+
+  .section__collage .collage--1-items,
+  .section__collage .collage--2-items,
+  .section__collage .collage--6-items {
+    grid-auto-flow: unset;
+  }
+
+  .section__collage .collage--1-items {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .section__collage .collage--2-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .section__collage .collage--6-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .section__collage .collage--3-items {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-2"
+      "collage-item-1 collage-item-3";
+  }
+
+  .section__collage .collage--3-items.collage--right {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-3"
+      "collage-item-2 collage-item-3";
+  }
+
+  .section__collage .collage--4-items {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-2"
+      "collage-item-1 collage-item-3"
+      "collage-item-4 collage-item-4";
+  }
+
+  .section__collage .collage--4-items.collage--right {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-3"
+      "collage-item-2 collage-item-3"
+      "collage-item-4 collage-item-4";
+  }
+
+  .section__collage .collage--5-items {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-1"
+      "collage-item-2 collage-item-3"
+      "collage-item-4 collage-item-5";
+  }
+
+  .section__collage .collage--5-items.collage--right {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-2"
+      "collage-item-3 collage-item-4"
+      "collage-item-5 collage-item-5";
+  }
+
+  .section__collage .collage__item {
+    grid-area: var(--grid-item-area);
+  }
+
+  .section__collage .collage--1-items .collage__item,
+  .section__collage .collage--2-items .collage__item,
+  .section__collage .collage--6-items .collage__item {
+    grid-area: unset;
+  }
+
+  .section__collage .card-collage .card__content {
+    --color-foreground: var(--global-color-inverse-foreground);
+    --color-background: var(--global-color-inverse-background);
+    --gradient-background: rgb(var(--color-background));
+  }
+
+  .section__collage .card-collage .card__heading {
+    --font-size: var(--card-heading-font-size-tablet);
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__collage .collage--4-items {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-1 collage-item-2 collage-item-3"
+      "collage-item-1 collage-item-1 collage-item-4 collage-item-4";
+  }
+
+  .section__collage .collage--4-items.collage--right {
+    grid-template-areas:
+      "collage-item-1 collage-item-2 collage-item-4 collage-item-4"
+      "collage-item-3 collage-item-3 collage-item-4 collage-item-4";
+  }
+
+  .section__collage .collage--5-items {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      "collage-item-1 collage-item-1 collage-item-2 collage-item-3"
+      "collage-item-1 collage-item-1 collage-item-4 collage-item-5";
+  }
+
+  .section__collage .collage--5-items.collage--right {
+    grid-template-areas:
+      "collage-item-1 collage-item-2 collage-item-5 collage-item-5"
+      "collage-item-3 collage-item-4 collage-item-5 collage-item-5";
+  }
+
+  .section__collage .collage--4-items.collage--left .collage__item:first-child .card__content,
+  .section__collage .collage--5-items.collage--left .collage__item:first-child .card__content,
+  .section__collage .collage--4-items.collage--right .collage__item:last-child .card__content,
+  .section__collage .collage--5-items.collage--right .collage__item:last-child .card__content{
+    padding: clamp(2.4rem, 3.5vw, 4rem);
+  }
+
+  .section__collage .card-collage .card__content {
+    padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  }
+
+  .section__collage .card-collage .card__heading {
+    --font-size: var(--card-heading-font-size-desktop);
+  }
+
+  .section__collage .card-collage .card__text .text {
+    display: -webkit-box !important;
+    max-height: 3.2em;
+    overflow: hidden;
+    -webkit-line-clamp: var(--ellipsis, 2);
+    -webkit-box-orient: vertical;
+    will-change: max-height;
+    transition: max-height 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .section__collage .card-collage:hover .card__text .text,
+  .section__collage .card-collage:focus-within .card__text .text {
+    max-height: 16em;
+    -webkit-line-clamp: unset;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .section__collage .card-collage .card__content {
+    padding: clamp(1.6rem, 3.5vw, 2.8rem);
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__collage .card-collage .card__content {
+    padding: clamp(1.6rem, 3.5vw, 3.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section__collage .card-collage .card__text .text {
+    transition: none;
+  }
+}

@@ -1,0 +1,42 @@
+{%- if settings.font_type == 'shopify_font' -%}
+  {%- unless settings.shopify_font_1.system? and settings.shopify_font_2.system? -%}
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+  {%- endunless -%}
+  {%- unless settings.shopify_font_1.system? -%}
+    {% comment %}theme-check-disable AssetPreload{% endcomment %}
+    <link rel="preload" as="font" href="{{ settings.shopify_font_1 | font_url }}" type="font/woff2" crossorigin>
+    {% comment %}theme-check-enable AssetPreload{% endcomment %}
+  {%- endunless -%}
+  {%- if settings.shopify_font_1 != settings.shopify_font_2 -%}
+    {%- unless settings.shopify_font_2.system? -%}
+      {% comment %}theme-check-disable AssetPreload{% endcomment %}
+      <link rel="preload" as="font" href="{{ settings.shopify_font_2 | font_url }}" type="font/woff2" crossorigin>
+      {% comment %}theme-check-enable AssetPreload{% endcomment %}
+    {%- endunless -%}
+  {%- endif -%}
+{%- elsif settings.font_type == 'google_font' -%}
+  {% comment %}theme-check-disable AssetPreload{% endcomment %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {% comment %}theme-check-enable AssetPreload{% endcomment %}
+  {%- if request.design_mode -%}
+    {%- liquid
+      assign google_font_1 = settings.google_font_1 | default: 'Roboto'
+      assign google_font_2 = settings.google_font_2 | default: 'Roboto'
+    -%}
+    {%- capture google_font_name_1 -%}
+      {{ google_font_1 | strip | replace: ' ', '+' }}:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900
+    {%- endcapture -%}
+    {% comment %}theme-check-disable AssetPreload{% endcomment %}
+    <link href="https://fonts.googleapis.com/css2?family={{ google_font_name_1 }}&display=swap" rel="stylesheet">
+    {% comment %}theme-check-enable AssetPreload{% endcomment %}
+    {%- if google_font_1 != google_font_2 -%}
+      {%- capture google_font_name_2 -%}
+        {{ google_font_2 | strip | replace: ' ', '+' }}:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900
+      {%- endcapture -%}
+      {% comment %}theme-check-disable AssetPreload{% endcomment %}
+      <link href="https://fonts.googleapis.com/css2?family={{ google_font_name_2 }}&display=swap" rel="stylesheet">
+      {% comment %}theme-check-enable AssetPreload{% endcomment %}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

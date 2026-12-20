@@ -1,0 +1,195 @@
+{%- liquid
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+  assign text = block.settings.text
+  assign text_font = block.settings.text_font
+  assign text_size_desktop = block.settings.text_size_desktop
+  assign text_size_mobile = block.settings.text_size_mobile
+  assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+  assign desktop_content_alignment = block.settings.desktop_content_alignment
+  assign mobile_content_alignment = block.settings.mobile_content_alignment
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = block.settings.background
+    assign background_gradient = block.settings.background_gradient | default: background_color
+    assign text_color = block.settings.text_color
+  endif
+-%}
+{%- capture content -%}
+  {%- capture text_style -%}
+    style="
+      --text-size-desktop: {{ text_size_desktop }}px;
+      --text-size-tablet: {{ text_size_tablet }}px;
+      --text-size-mobile: {{ text_size_mobile }}px;
+    "
+  {%- endcapture -%}
+  {%- assign text_class = 'text-size text-thickness-medium text-font-' | append: text_font -%}
+  {% render 'text', text: text, text_class: text_class, text_style: text_style %}
+{%- endcapture -%}
+<div class="page-width">
+  <div
+    class="footer__content-message spacing spacing-mobile{% if enable_custom_colors %} gradient{% endif %}"
+    {{ block.shopify_attributes }}
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+      {% if enable_custom_colors %}
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }}; 
+      {% endif %}
+    "
+  >
+    <div class="content {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">{{ content }}</div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Message",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "default": "If you are vision-impaired or have another impairment covered by the Americans with Disabilities Act (ADA) or a similar law, and you would like to discuss possible accommodations when using this website, please contact us at [contact].",
+      "label": "Content"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "select",
+      "id": "text_font",
+      "options": [
+        {
+          "value": "heading",
+          "label": "Heading font"
+        },
+        {
+          "value": "body",
+          "label": "Body font"
+        }
+      ],
+      "default": "body",
+      "label": "Font"
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "default": 16,
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "default": 12,
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "left",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "default": false,
+      "label": "Enable custom colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#F5F5F5",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 16
+    }
+  ],
+  "presets": [
+    {
+      "name": "Message"
+    }
+  ]
+}
+{% endschema %}

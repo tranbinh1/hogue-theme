@@ -1,0 +1,305 @@
+{% comment %}
+  Renders product variant-picker
+
+  Accepts:
+  - product: {Object} product object.
+  - product_form_id: {String} Id of the product form to which the variant picker is associated.
+  Usage:
+  {% render 'product-variant-picker', product: product, product_form_id: product_form_id %}
+{% endcomment %}
+{%- liquid
+  assign current_variant = variant | default: product.selected_or_first_available_variant
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    unless variant_resolved == true and variant != blank
+      capture hunting_variant_id
+        render 'hunting-variant-id', product: product
+      endcapture
+      assign hunting_variant_id = hunting_variant_id | strip | plus: 0
+      assign current_variant = product.variants | where: 'id', hunting_variant_id | first
+    endunless
+  endif
+-%}
+{%- if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting' -%}
+  {% render 'hunting-variant-picker', product: product, current_variant: current_variant, product_form_id: product_form_id, section_id: section_id, is_sticky: is_sticky, update_url: update_url %}
+{%- else -%}
+{%- unless product.has_only_default_variant -%}
+  {%- liquid
+    assign id_append = ''
+    assign swatch = settings.swatch | split: "," | strip | downcase | handle
+    assign pill = settings.pill | split: "," | strip | downcase | handle
+    assign swatch_style = settings.swatch_style
+    assign swatch_type = settings.swatch_type
+    if is_sticky
+      assign id_append = '-duplicate'
+      assign size_chart_trigger = false
+    endif
+    if size_chart_trigger
+      assign size_chart = settings.size_chart | split: "," | strip | downcase | handle
+    endif
+    assign variants_available_arr = product.variants | map: 'available'
+    assign variants_option1_arr = product.variants | map: 'option1'
+    assign variants_option2_arr = product.variants | map: 'option2'
+    assign variants_option3_arr = product.variants | map: 'option3'
+    assign has_group_options = false
+    for variant in product.variants
+      if variant.metafields.custom.group_option.value != blank
+        assign has_group_options = true
+        break
+      endif
+    endfor
+    assign is_knives_collection = false
+    assign is_accessories_collection = false
+    assign collection_metafield_values = product.metafields.custom.collection.value
+    if collection_metafield_values != blank
+      for collection_tag in collection_metafield_values
+        assign collection_tag_handle = collection_tag | handle
+        if collection_tag_handle == "knives"
+          assign is_knives_collection = true
+        elsif collection_tag_handle == "gear-accessories"
+          assign is_accessories_collection = true
+        endif
+      endfor
+    else
+      for product_collection in product.collections
+        if product_collection.handle == "knives"
+          assign is_knives_collection = true
+        elsif product_collection.handle == "gear-accessories"
+          assign is_accessories_collection = true
+        endif
+      endfor
+    endif
+  -%}
+  <product-variants id="product-variants-{{ section_id }}" class="block no-js-hidden" data-section="{{ section_id }}" data-url="{% if is_quick_add %}{{ product.url | split: '?' | first }}?view=quick-add{% else %}{{ product.url }}{% endif %}"{% if update_url == false %} data-update-url="false"{% endif %}{% if has_group_options %} data-grouped-variants="true"{% endif %} data-product="{{ product.id }}">
+    {%- if has_group_options -%}
+      <div class="product-variant-groups">
+        {%- assign max_group_count = product.variants.size -%}
+        {%- for target_group_count in (1..max_group_count) reversed -%}
+          {%- assign rendered_group_values = '' -%}
+          {%- for variant in product.variants -%}
+            {%- liquid
+              assign group_option = variant.metafields.custom.group_option.value | default: 'Other options'
+              assign group_token = '|' | append: group_option | append: '|'
+              assign group_variant_count = 0
+              for group_variant in product.variants
+                assign group_variant_option = group_variant.metafields.custom.group_option.value | default: 'Other options'
+                if group_variant_option == group_option
+                  assign group_variant_count = group_variant_count | plus: 1
+                endif
+              endfor
+              assign is_size_options_group = false
+              assign group_option_downcase = group_option | downcase
+              if is_accessories_collection and group_option_downcase contains "size options"
+                assign is_size_options_group = true
+              endif
+            -%}
+            {%- if group_variant_count == target_group_count -%}
+              {%- unless rendered_group_values contains group_token -%}
+                {%- assign rendered_group_values = rendered_group_values | append: group_token -%}
+            <fieldset
+              class="js product-form__input product-form__input--variant-groups product-form__input--variant-groups-{{ group_variant_count }} product-form__input--swatch"
+              style="--variant-group-columns: {% if group_variant_count > 6 %}6{% else %}{{ group_variant_count }}{% endif %}; --variant-group-span: {% if group_variant_count > 6 %}6{% else %}{{ group_variant_count }}{% endif %};"
+            >
+            <legend class="form__legend block">
+              <span class="text-thickness-bold text-capitalize">{% if is_size_options_group %}Size options{% else %}{{ group_option | capitalize }}{% endif %} ({{ group_variant_count }}):</span>
+            </legend>
+            <div class="field flex flex-wrap align-center gap-small">
+              {%- for group_variant in product.variants -%}
+                {%- assign group_variant_option = group_variant.metafields.custom.group_option.value | default: 'Other options' -%}
+                {%- if group_variant_option == group_option -%}
+                  {%- liquid
+                    assign group_variant_title = group_variant.title
+                    assign size_swatch_filename = ''
+                    assign title_metafield_keys = blank
+                    if is_knives_collection
+                      assign title_metafield_keys = "blade,handle" | split: ","
+                    elsif is_accessories_collection
+                      assign title_metafield_keys = "color,size,fit,finish,attachment" | split: ","
+                    endif
+                    if title_metafield_keys != blank
+                      assign group_variant_title = ''
+                      for metafield_key in title_metafield_keys
+                        assign metafield_value = group_variant.metafields.custom[metafield_key].value
+                        if metafield_value != blank
+                          if group_variant_title != blank
+                            assign group_variant_title = group_variant_title | append: " / "
+                          endif
+                          assign group_variant_title = group_variant_title | append: metafield_value
+                        endif
+                      endfor
+                    endif
+                    if is_size_options_group
+                      assign size_value_handle = group_variant.metafields.custom.size.value | handle
+                      assign size_swatch_filename = 'size-' | append: size_value_handle | append: '.png'
+                    endif
+                  -%}
+                  <div class="field__item inline-flex leading-base">
+                    <input
+                      type="radio"
+                      id="{{ section_id }}-group-{{ group_variant.id }}{{ id_append }}"
+                      name="group_option"
+                      value="{{ group_variant.id }}"
+                      data-variant-id="{{ group_variant.id }}"
+                      form="{{ product_form_id }}{{ id_append }}"
+                      {% if group_variant.id == current_variant.id %}checked{% endif %}
+                      {% unless group_variant.available %}class="disabled"{% endunless %}
+                    >
+                    <label
+                      for="{{ section_id }}-group-{{ group_variant.id }}{{ id_append }}"
+                      class="variant-group__item inline-flex items-center text-small center capitalize{% if size_swatch_filename == '' and group_variant.featured_image == blank %} variant-group__item--no-image{% endif %}"
+                      title="{{ group_variant_title | escape }}"
+                      {%- if size_swatch_filename != '' -%}
+                        style="--swatch-background-image: url({{ size_swatch_filename | asset_url }});"
+                      {%- elsif group_variant.featured_image -%}
+                        style="--swatch-background-image: url({{ group_variant.featured_image | image_url: width: 160 }});"
+                      {%- endif -%}
+                    >
+                      <span class="pattern block" role="none"></span>
+                      <span class="visually-hidden">
+                        {%- if group_variant.available -%}
+                          {{ group_variant_title }}
+                        {%- else -%}
+                          {{ 'products.product.variant_sold_out_or_unavailable' | t }}
+                        {%- endif -%}
+                      </span>
+                    </label>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            </fieldset>
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign custom_style = false
+        assign is_swatch = false
+        assign is_pill = false
+        assign option_name = option.name | downcase
+        assign swatch_count = option.values | map: 'swatch' | compact | size
+        if swatch_count > 0
+          assign is_swatch = true
+        elsif swatch contains option_name
+          assign is_swatch = true
+        endif
+        if pill contains option_name
+          assign is_pill = true
+        endif
+        if is_swatch or is_pill
+          assign custom_style = true
+        endif
+        if size_chart_trigger
+          assign is_size_chart = false
+          if size_chart contains option_name
+            assign is_size_chart = true
+          endif
+        endif
+      -%}
+      <fieldset class="js product-form__input{% if custom_style %}{% if is_swatch %} product-form__input--swatch product-form__input--swatch-{{ swatch_style }}{% elsif is_pill %} product-form__input--pill{% endif %}{% else %} product-form__input--dropdown{% endif %}">
+        {%- if custom_style -%}
+          <legend class="form__legend block">
+            <span class="text-thickness-bold text-capitalize">{{ option.name }}:</span>
+            <span class="text-thickness-medium" data-selected-value-option>{{ option.selected_value }}</span>
+          </legend>
+          <div class="field flex flex-wrap align-center gap-small">
+            {% render 'product-variant-options',
+              product: product,
+              current_variant: current_variant,
+              picker_type: 'custom',
+              option: option,
+              product_form_id: product_form_id,
+              variants_available_arr: variants_available_arr,
+              variants_option1_arr: variants_option1_arr,
+              variants_option2_arr: variants_option2_arr,
+              variants_option3_arr: variants_option3_arr,
+              is_swatch: is_swatch,
+              swatch_type: swatch_type,
+              section_id: section_id,
+              id_append: id_append 
+            %}
+            {%- if is_size_chart -%}
+              <div class="field__item">
+                {% render 'product-size-chart', size_chart_content: size_chart_content, section_id: section_id %}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- else -%}
+          <label class="form__label block" for="Option-{{ section_id }}-{{ forloop.index0 }}{{ id_append }}">
+            <span class="text-thickness-bold text-capitalize">{{ option.name }}:</span>
+            <span class="text-thickness-medium" data-selected-value-option>{{ option.selected_value }}</span>
+          </label>
+          <div class="field flex flex-wrap align-center gap-small">
+            <div class="field__item">
+              <select id="Option-{{ section_id }}-{{ forloop.index0 }}{{ id_append }}" class="select__select select__select--small" name="options[{{ option.name | escape }}]" form="{{ product_form_id }}{{ id_append }}">
+                {% render 'product-variant-options',
+                  product: product,
+                  current_variant: current_variant,
+                  picker_type: 'select',
+                  option: option,
+                  product_form_id: product_form_id,
+                  variants_available_arr: variants_available_arr,
+                  variants_option1_arr: variants_option1_arr,
+                  variants_option2_arr: variants_option2_arr,
+                  variants_option3_arr: variants_option3_arr,
+                  is_swatch: false,
+                  section_id: section_id,
+                  id_append: id_append
+                %}
+              </select>
+            </div>
+            {%- if is_size_chart -%}
+              <div class="field__item">
+                {% render 'product-size-chart', size_chart_content: size_chart_content, section_id: section_id %}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </fieldset>
+    {%- endfor -%}
+    {%- endif -%}
+    <script type="application/json">
+      {% render 'hunting-variants-json', product: product %}
+    </script>
+  </product-variants>
+{%- endunless -%}
+<noscript class="product-form__noscript-wrapper-{{ section_id }}">
+  <div class="product-form__input product-form__input--dropdown{% if product.has_only_default_variant %} hidden{% endif %}">
+    <label class="form__label" for="Variants-{{ section_id }}{{ id_append }}">{{- 'products.product.product_variants' | t -}}</label>
+    <div class="field p-relative">
+      <select name="id" id="Variants-{{ section_id }}{{ is_append }}" class="select__select select__select--small" form="{{ product_form_id }}">
+        {%- for variant in product.variants -%}
+          <option {% if variant == current_variant %} selected="selected"{% endif %}{% if variant.available == false %} disabled{% endif %} value="{{ variant.id }}">
+            {%- liquid
+              echo variant.title
+              echo variant.price | money | strip_html | prepend: ' - '
+              if variant.available == false
+                echo 'products.product.sold_out' | t | prepend: ' - '
+              endif
+              if variant.quantity_rule.increment > 1
+                echo 'products.product.quantity.multiples_of' | t: quantity: variant.quantity_rule.increment | prepend: ' - '
+              endif
+              if variant.quantity_rule.min > 1
+                echo 'products.product.quantity.minimum_of' | t: quantity: variant.quantity_rule.min | prepend: ' - '
+              endif
+              if variant.quantity_rule.max != null
+                echo 'products.product.quantity.maximum_of' | t: quantity: variant.quantity_rule.max | prepend: ' - '
+              endif
+              # TODO: enable theme-check once `item_count_for_variant` is accepted as valid filter
+              # theme-check-disable
+              assign cart_quantity = cart | item_count_for_variant: variant.id
+              # theme-check-enable
+              if cart_quantity > 0
+                echo 'products.product.quantity.in_cart_html' | t: quantity: cart_quantity | prepend: ' - '
+              endif
+            -%}
+          </option>
+        {%- endfor -%}
+      </select>
+    </div>
+  </div>
+</noscript>
+
+{%- endif -%}

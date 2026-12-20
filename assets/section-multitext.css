@@ -1,0 +1,56 @@
+.section__multitext .card-wrapper,
+.section__multitext .card-wrapper > .card,
+.section__multitext .card-wrapper > .card :is(.card__inner) {
+  height: 100%;
+}
+
+.section__multitext .card .card__content{
+  padding: 1.6rem;
+}
+
+.section__multitext .card .card__heading {
+  --font-family: var(--font-body-family);
+  --font-size: var(--card-heading-font-size-mobile);
+  --font-weight: 600;
+  --text-transform: inherit;
+  --letter-spacing: var(--body-letter-spacing);
+  --line-height: var(--body-line-height, 1.5);
+  margin-bottom: 1.6rem;
+}
+
+.section__multitext .card .card__text{
+  --ellipsis: 4;
+  margin-bottom: 1.6rem;
+}
+
+.section__multitext .card .card__text:last-child{
+  margin-bottom: 0;
+}
+
+@media screen and (min-width: 750px) {
+  .section__multitext .card .card__heading {
+    --font-size: var(--card-heading-font-size-tablet);
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__multitext .card .card__content{
+    padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  }
+
+  .section__multitext .card .card__heading {
+    --font-size: var(--card-heading-font-size-desktop);
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__multitext .card .card__content{
+    padding: clamp(1.6rem, 3.5vw, 4rem);
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__multitext .card .card__content{
+    padding: clamp(1.6rem, 3.5vw, 5.6rem);
+  }
+}

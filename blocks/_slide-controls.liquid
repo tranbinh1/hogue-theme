@@ -1,0 +1,133 @@
+{%- liquid
+  assign slide_dots = block.settings.slide_dots
+  assign slide_arrows = block.settings.slide_arrows
+  if slide_dots != 'hide'
+    assign pagination_class = ''
+    assign slide_dots_type = block.settings.slide_dots_type
+    if slide_dots_type != 'default'
+      assign pagination_class = 'swiper-pagination--' | prepend: ' ' | append: slide_dots_type
+    endif
+    assign desktop_dots_alignment = block.settings.desktop_dots_alignment | prepend: ' '
+    assign mobile_dots_alignment = block.settings.mobile_dots_alignment | prepend: ' ' | append: '-small'
+    assign pagination_class = pagination_class | append: desktop_dots_alignment | append: mobile_dots_alignment
+  endif
+  if slide_arrows != 'hide'
+    assign navigation_class = ''
+    assign slide_arrows_type = block.settings.slide_arrows_type
+    if slide_arrows_type != 'default'
+      assign navigation_class = 'swiper-navigation--hover' | prepend: ' '
+    endif
+  endif
+-%}
+{% render 'slider-controls',
+  slide_arrows: slide_arrows,
+  navigation_class: navigation_class,
+  slide_dots: slide_dots,
+  pagination_class: pagination_class,
+  slider_id: section.id
+%}
+{% schema %}
+{
+  "name": "Slide controls",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "slide_dots",
+      "options": [
+      {
+        "value": "hide",
+        "label": "Hide"
+      },
+      {
+        "value": "show",
+        "label": "Show"
+      },
+      {
+        "value": "hide_mobile",
+        "label": "Hide on mobile & tablet"
+      },
+      {
+        "value": "hide_desktop",
+        "label": "Hide on desktop"
+      }],
+      "default": "show",
+      "label": "Dots"
+    },
+    {
+      "type": "select",
+      "id": "slide_dots_type",
+      "options": [
+      {
+        "value": "default",
+        "label": "Default"
+      },
+      {
+        "value": "progress",
+        "label": "Progress effect"
+      }],
+      "default": "default",
+      "label": "Dots style",
+      "visible_if": "{{ block.settings.slide_dots != 'hide' }}"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_dots_alignment",
+      "default": "center",
+      "label": "Desktop dots alignment",
+      "visible_if": "{{ block.settings.slide_dots != 'hide' }}"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_dots_alignment",
+      "default": "center",
+      "label": "Mobile dots alignment",
+      "visible_if": "{{ block.settings.slide_dots != 'hide' }}"
+    },
+    {
+      "type": "select",
+      "id": "slide_arrows",
+      "options": [
+      {
+        "value": "hide",
+        "label": "Hide"
+      },
+      {
+        "value": "show",
+        "label": "Show"
+      },
+      {
+        "value": "hide_mobile",
+        "label": "Hide on mobile & tablet"
+      },
+      {
+        "value": "hide_desktop",
+        "label": "Hide on desktop"
+      }],
+      "default": "show",
+      "label": "Arrows"
+    },
+    {
+      "type": "select",
+      "id": "slide_arrows_type",
+      "options": [
+      {
+        "value": "default",
+        "label": "Default"
+      },
+      {
+        "value": "hover",
+        "label": "Hover on desktop"
+      }],
+      "default": "default",
+      "label": "Arrows style",
+      "visible_if": "{{ block.settings.slide_arrows != 'hide' }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slide controls"
+    }
+  ]
+}
+{% endschema %}

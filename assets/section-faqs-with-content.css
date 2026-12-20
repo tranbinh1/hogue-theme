@@ -1,0 +1,242 @@
+.section__faqs-with-content .title-wrapper{
+  margin-bottom: 2.4rem;
+}
+
+.section__faqs-with-content .title-wrapper .title{
+  flex: 0 0 auto;
+  font-size: var(--section-heading-font-size-mobile, 4rem);
+  font-weight: var(--section-heading-font-weight);
+  letter-spacing: var(--section-heading-letter-spacing);
+  text-transform: var(--section-heading-text-transform);
+  line-height: var(--heading-line-height, 1.2);
+  letter-spacing: var(--heading-letter-spacing, 0);
+  margin-top: 0;
+  margin-bottom: 2.4rem;
+}
+
+.section__faqs-with-content .title-wrapper .description a{
+  color: rgba(var(--color-foreground), 1);
+  text-decoration: underline;
+  text-underline-position: under;
+}
+
+.section__faqs-with-content .collapsible-content--textbox{
+  border-radius: var(--corner-radius);
+  border: var(--border-thickness) var(--border-style) var(--color-border);
+}
+
+.section__faqs-with-content .collapsible-content--textbox:after{
+  content: '';
+  position: absolute;
+  inset: calc(var(--border-thickness) * -1);
+  border-radius: var(--corner-radius);
+  box-shadow: var(--shadow-horizontal-offset) var(--shadow-vertical-offset) var(--shadow-blur-radius) var(--color-shadow);
+  z-index: var(--z-index-lowest, -1);
+}
+
+.section__faqs-with-content .page-width--full .collapsible-content--textbox{
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+}
+
+.section__faqs-with-content .page-width--full .collapsible-content--textbox:after{
+  content: none;
+}
+
+.section__faqs-with-content .collapsible-content .form-group {
+  padding: 2.4rem;
+  background: rgba(var(--color-foreground), .04);
+}
+
+.section__faqs-with-content .collapsible-content .form-group:empty{
+  display: none;
+}
+
+.section__faqs-with-content .collapsible-content .form-group .title{
+  grid-gap: min(1.6rem, var(--grid-base));
+  margin-bottom: 2.4rem;
+}
+
+.section__faqs-with-content .collapsible-content .form-group .title-item:not(.title-item--media){
+  flex-grow: 1;
+}
+
+.section__faqs-with-content .collapsible-content .form-group .title-item--media{
+  flex-shrink: 0;
+}
+
+.section__faqs-with-content .accordion:not(:last-child) {
+  margin-bottom: 1.6rem;
+}
+
+.section__faqs-with-content .accordion__details .accordion__summary {
+  --icon-size: 3.2rem;
+  padding-bottom: 1.6rem;
+}
+
+.section__faqs-with-content .accordion__details .accordion__icon {
+  --horizontal-size: 2rem;
+  --vertical-size: 0.2rem;
+}
+
+.section__faqs-with-content .accordion__details[open] .accordion__summary {
+  padding-bottom: 1.6rem;
+}
+
+.section__faqs-with-content .accordion__details .accordion__content {
+  border-top: 0.1rem solid var(--color-border);
+  padding-top: 1.6rem;
+  padding-bottom: 1.6rem;
+}
+
+.section__faqs-with-content .accordion:last-child .accordion__details .accordion__content{
+  padding-bottom: 0;
+}
+
+.section__faqs-with-content .accordion__details .accordion__title {
+  font-family: var(--font-heading-family);
+  font-size: 2rem;
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--heading-line-height, 1.2);
+  letter-spacing: var(--heading-letter-spacing, 0);
+}
+
+.section__faqs-with-content .form-group :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.section__faqs-with-content .form-group .field__input {
+  --inputs-border-width: 0.1rem;
+  --input-background: rgba(var(--color-white), 1);
+  --input-foreground: rgba(var(--color-black), 1);
+  border: var(--inputs-border-width, 0rem) solid var(--input-border-color);
+}
+
+.section__faqs-with-content .form-group .field__list li:not(:last-child) {
+  margin-bottom: 0.8rem;
+}
+
+.section__faqs-with-content .form-group .field__list--horizontal li:not(:last-child) {
+  margin-bottom: 0;
+  margin-right: 2.4rem;
+}
+
+.section__faqs-with-content .form-group input[type='checkbox']~.text,
+.section__faqs-with-content .form-group input[type='radio']~.text {
+  color: currentColor !important;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__faqs-with-content .collapsible-content--textbox {
+    border-radius: min(var(--corner-radius), 1.2rem);
+  }
+
+  .section__faqs-with-content .collapsible-content--textbox .faqs{
+    padding: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__faqs-with-content .title-wrapper{
+    margin-bottom: 3rem;
+  }
+
+  .section__faqs-with-content .accordion:not(:last-child) {
+    margin-bottom: 2.4rem;
+  }
+
+  .section__faqs-with-content .form-group .form__fields {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: var(--grid-base, 1.6rem);
+  }
+
+  .section__faqs-with-content .form-group .form__field {
+    margin-bottom: 0;
+  }
+
+  .section__faqs-with-content .form-group .form__field--full {
+    grid-column: span 2;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__faqs-with-content .title-wrapper{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    grid-gap: var(--grid-base);
+    margin-bottom: 5.6rem;
+  }
+
+  .section__faqs-with-content .title-wrapper .title{
+    font-size: var(--section-heading-font-size-desktop, 4rem);
+    flex-grow: 1;
+    margin-bottom: 0;
+  }
+
+  .section__faqs-with-content .title-wrapper .description{
+    border-radius: 0.8rem;
+    padding: 1.2rem 2.4rem;
+    color: rgba(var(--color-foreground), .6);
+    background-color: rgba(var(--color-foreground), .04);
+  }
+
+  .section__faqs-with-content .collapsible-content > div.grid{
+    flex-wrap: nowrap;
+  }
+
+  .section__faqs-with-content .collapsible-content .faqs {
+    flex-shrink: 1;
+  }
+
+  .section__faqs-with-content .collapsible-content .form-group {
+    flex-grow: 0;
+    width: 50rem;
+    padding: 4rem 1.6rem;
+  }
+
+  .section__faqs-with-content .collapsible-content--textbox .faqs,
+  .section__faqs-with-content .collapsible-content--textbox .form-group {
+    --offset: clamp(1.6rem, 3.5vw, 2.4rem);
+    padding: 4rem 1.6rem!important;
+  }
+
+  .section__faqs-with-content .collapsible-content .form-group .title{
+    margin-bottom: 4rem;
+  }
+
+  .section__faqs-with-content .accordion__details .accordion__title {
+    font-size: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__faqs-with-content .collapsible-content .form-group {
+    --offset: clamp(2.4rem, 3.5vw, 5.6rem);
+    width: 60rem;
+    padding: clamp(2.4rem, 3.5vw, 5.6rem);
+  }
+
+  .section__faqs-with-content .collapsible-content--textbox .faqs,
+  .section__faqs-with-content .collapsible-content--textbox .form-group {
+    padding-left: clamp(2.4rem, 3.5vw, 5.6rem)!important;
+    padding-right: clamp(2.4rem, 3.5vw, 5.6rem)!important;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__faqs-with-content .collapsible-content .form-group {
+    --offset: clamp(4rem, 3.5vw, 8rem);
+    width: 67rem;
+    padding: clamp(4rem, 3.5vw, 8rem);
+  }
+
+  .section__faqs-with-content .collapsible-content--textbox .faqs,
+  .section__faqs-with-content .collapsible-content--textbox .form-group {
+    padding: clamp(4rem, 3.5vw, 8rem)!important;
+  }
+}

@@ -1,0 +1,869 @@
+{%- doc -%}
+  @param {boolean} [has_banner]
+{%- enddoc -%}
+{%- liquid
+  assign type = block.settings.type
+  assign products_to_show = block.settings.products_to_show
+  if type == 'collection'
+    assign collection = block.settings.collection
+    assign product_list = collection.products
+    if request.page_type == 'product'
+      assign product_list = product_list | reject: 'id', product.id
+    endif
+  elsif type == 'list_products'
+    assign product_list = block.settings.product_list
+    if request.page_type == 'product'
+      assign product_list = product_list | reject: 'id', product.id
+    endif
+  elsif type == 'metaobject'
+    assign product_list = '' | split: ','
+    assign metaobject_reference = block.settings.metaobject_reference | strip | split: '.'
+    if metaobject_reference.size == 2
+      assign metaobject_type = metaobject_reference[0] | strip
+      assign entry_handle = metaobject_reference[1] | strip
+      assign product_group = metaobjects[metaobject_type][entry_handle]
+      assign product_list = product_group.product_list.value
+    endif
+    assign shuffle_products = block.settings.shuffle_products
+  endif
+  assign heading = block.settings.heading | default: collection.title
+  assign button_label = block.settings.button_label
+  if button_label != blank
+    assign button_link = block.settings.button_link | default: collection.url
+    assign button_type = block.settings.button_type
+    assign button_style = block.settings.button_style
+    assign button_size = block.settings.button_size
+    assign button_shape = block.settings.button_shape
+    assign button_outlined = block.settings.button_outlined
+  endif
+  assign spacing_grid_desktop = block.settings.spacing_grid_desktop
+  assign spacing_grid_mobile = block.settings.spacing_grid_mobile
+  assign columns_desktop = block.settings.columns_desktop | plus: 0
+  assign columns_tablet = block.settings.columns_tablet | plus: 0
+  assign columns_mobile = block.settings.columns_mobile | plus: 0
+  assign enable_spill = block.settings.enable_spill
+  assign enable_keyboard_control = block.settings.enable_keyboard_control
+  assign enable_mousewheel_control = block.settings.enable_mousewheel_control
+  assign slide_dots = block.settings.slide_dots
+  assign slide_arrows = block.settings.slide_arrows
+  assign grid_on_mobile = block.settings.grid_on_mobile
+  if has_banner == true
+    assign columns_desktop = columns_desktop | at_most: 2
+  endif 
+  assign media_aspect_ratio = block.settings.image_ratio
+  assign enable_secondary_images = block.settings.enable_secondary_images
+  assign show_badge = block.settings.show_badge
+  assign badge_position = block.settings.badge_position
+  assign show_vendor = block.settings.show_vendor
+  assign show_quick_add = block.settings.enable_quick_add
+  assign show_view_details = block.settings.enable_view_details
+  assign enable_structured_data_schema = block.settings.enable_structured_data_schema
+  assign custom_event_enabled = settings.custom_event_enabled
+  assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+  assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+  if disable_image_loading_effect
+    assign image_loading_effect = 'none'
+  else
+    assign image_loading_effect = settings.image_loading_effect
+  endif
+  if disable_image_hover_effect
+    assign image_hover_effect = 'none'
+  else
+    assign image_hover_effect = settings.image_hover_effect
+  endif
+-%}
+{%- capture sizes -%}
+  {%- assign page_width = settings.page_width -%}
+  (min-width: {{ page_width }}px) {{ page_width | minus: spacing_grid_desktop | divided_by: columns_desktop }}px,
+  (min-width: 1033px) calc((100vw - {{ spacing_grid_desktop }}px) / {{ columns_desktop }}),
+  (min-width: 750px) calc((100vw - {{ spacing_grid_mobile }}px) / {{ columns_tablet }}),
+  calc((100vw - {{ spacing_grid_mobile }}px) / {{ columns_mobile }})
+{%- endcapture -%}
+{%- assign schema_items = '' -%}
+{%- assign tracking_items = '' -%}
+{%- liquid
+  assign use_shuffle_order = false
+  if type == 'metaobject' and shuffle_products and product_list.size > 1
+    assign use_shuffle_order = true
+    assign shuffle_seed = "now" | date: "%N" | plus: 0
+    assign last_index = product_list.size | minus: 1
+    capture shuffle_pairs_raw
+      for i in (0..last_index)
+        assign rand_key = i | times: 2654435761 | plus: shuffle_seed | modulo: 1000000007
+        assign rand_key_padded = rand_key | append: '' | prepend: '0000000000' | slice: -10, 10
+        echo rand_key_padded | append: ':' | append: i
+        unless forloop.last
+          echo ','
+        endunless
+      endfor
+    endcapture
+    assign shuffle_pairs = shuffle_pairs_raw | split: ',' | sort
+    capture shuffle_order_raw
+      for pair in shuffle_pairs
+        assign pair_parts = pair | split: ':'
+        echo pair_parts[1]
+        unless forloop.last
+          echo ','
+        endunless
+      endfor
+    endcapture
+    assign shuffle_order = shuffle_order_raw | split: ','
+  endif
+-%}
+{%- capture product_cards -%}
+  {%- assign skip_card_styles = false -%}
+  {%- assign rendered_product_count = 0 -%}
+  {%- assign has_list_product = false -%}
+  {%- if use_shuffle_order -%}
+    {%- assign loop_source = shuffle_order -%}
+  {%- else -%}
+    {%- assign loop_source = product_list -%}
+  {%- endif -%}
+  {%- for loop_entry in loop_source -%}
+    {%- liquid
+      if type != 'metaobject' and rendered_product_count >= products_to_show
+        break
+      endif
+      if use_shuffle_order
+        assign current_index = loop_entry | plus: 0
+        assign product_item = nil
+        for shuffled_item in product_list offset: current_index limit: 1
+          assign product_item = shuffled_item
+        endfor
+      else
+        assign product_item = loop_entry
+      endif
+      assign card_product = product_item
+      assign selected_variant = ''
+      assign list_variant_resolved = false
+      assign use_variant = nil
+      if type == 'metaobject'
+        assign card_product = product_item.product.value
+        if card_product == blank
+          continue
+        endif
+        if request.page_type == 'product' and card_product.id == product.id
+          continue
+        endif
+        assign selected_variant = card_product.selected_or_first_available_variant
+        assign item_variant = product_item.product_variant.value
+        assign use_variant = false
+        if item_variant != blank and item_variant.product.id == card_product.id
+          assign selected_variant = item_variant
+          assign use_variant = true
+        endif
+      endif
+      assign has_list_product = true
+      if template.suffix == 'hogue-hunting'
+        assign hunting_preferred_variant = nil
+        if type == 'metaobject'
+          assign hunting_preferred_variant = product_item.product_variant.value
+        endif
+        capture hunting_list_variant_id
+          render 'hunting-variant-id', product: card_product, variant: hunting_preferred_variant
+        endcapture
+        if hunting_list_variant_id == blank
+          continue
+        endif
+        assign hunting_list_variant_id = hunting_list_variant_id | strip | plus: 0
+        assign selected_variant = card_product.variants | where: 'id', hunting_list_variant_id | first
+        assign use_variant = true
+        assign list_variant_resolved = true
+      endif
+      assign is_hunting_variant = false
+      if use_variant and selected_variant.metafields.custom.is_hogue_hunting.value == true and selected_variant.matched != false
+        assign is_hunting_variant = true
+      endif
+    -%}
+    <div class="product-grid__item swiper-slide">
+      {%- liquid
+        assign placeholder_index = rendered_product_count | modulo: 6 | plus: 1
+        assign placeholder = 'product-' | append: placeholder_index
+      -%}
+      {% render 'card-product',
+        card_product: card_product,
+        variant: selected_variant,
+        variant_resolved: list_variant_resolved,
+        use_variant: use_variant,
+        split_variants: use_variant,
+        is_hunting_variant: is_hunting_variant,
+        media_aspect_ratio: media_aspect_ratio,
+        enable_secondary_images: enable_secondary_images,
+        show_badge: show_badge,
+        badge_position: badge_position,
+        show_vendor: show_vendor,
+        show_quick_add: show_quick_add,
+        show_view_details: show_view_details,
+        placeholder: placeholder,
+        image_loading_effect: image_loading_effect,
+        image_hover_effect: image_hover_effect,
+        skip_card_styles: skip_card_styles,
+        sizes: sizes,
+        section_id: section.id,
+        marked: false
+      %}
+    </div>
+    {%- assign skip_card_styles = true -%}
+    {%- if enable_structured_data_schema -%}
+      {%- capture list_product_schema -%}{% render 'product-schema', product: card_product, variant: selected_variant, variant_resolved: list_variant_resolved %}{%- endcapture -%}
+      {%- capture schema_items -%}
+        {{- schema_items -}}{%- if rendered_product_count > 0 -%},{%- endif -%}
+        {"@type": "ListItem", "position": {{ rendered_product_count | plus: 1 }}, {{ list_product_schema }}}
+      {%- endcapture -%}
+    {%- endif -%}
+    {%- if custom_event_enabled -%}
+      {%- liquid
+        assign tracking_variant = selected_variant | default: card_product.selected_or_first_available_variant
+        assign tracking_price = card_product.price
+        if type == 'metaobject' or list_variant_resolved
+          assign tracking_price = tracking_variant.price
+        endif
+      -%}
+      {%- capture tracking_items -%}
+        {{- tracking_items -}}{%- if rendered_product_count > 0 -%},{%- endif -%}
+        {
+          "id": {{ card_product.id | append: '' | json }},
+          "sku": {{ tracking_variant.sku | json }},
+          "title": {{ card_product.title | json }},
+          "brand": {{ card_product.vendor | json }},
+          "category": {{ card_product.type | json }},
+          "price": {{ tracking_price | divided_by: 100.0 | round: 2 }},
+          "variant": {{ tracking_variant.title | json }}
+        }
+      {%- endcapture -%}
+    {%- endif -%}
+    {%- assign rendered_product_count = rendered_product_count | plus: 1 -%}
+  {%- endfor -%}
+  {%- liquid
+    assign show_placeholders = false
+    if product_list == blank
+      assign show_placeholders = true
+    elsif type == 'metaobject' and has_list_product == false
+      assign show_placeholders = true
+    endif
+  -%}
+  {%- if show_placeholders -%}
+    {%- for i in (1..products_to_show) -%}
+      <div class="product-grid__item swiper-slide">
+        {%- liquid
+          assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+          assign placeholder = 'product-' | append: placeholder_index
+        -%}
+        {% render 'card-product',
+          media_aspect_ratio: media_aspect_ratio,
+          show_vendor: show_vendor,
+          placeholder: placeholder,
+          sizes: sizes,
+          skip_card_styles: true,
+          section_id: section.id,
+          marked: false
+        %}
+      </div>
+      {%- assign skip_card_styles = true -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign products_to_display = rendered_product_count -%}
+{%- if heading != blank or button_label != blank -%}
+  <div class="tab__content-header small-hide">
+    {%- if heading != blank -%}
+      <h3 class="tab__content-heading">{{ heading }}</h3>
+    {%- endif -%}
+    {%- if button_label != blank -%}
+      <div class="tab__content-buttons">
+        <div class="tab__content-button">
+          {% render 'button',
+            button_label: button_label,
+            button_link: button_link,
+            button_type: button_type,
+            button_style: button_style,
+            button_size: button_size,
+            button_shape: button_shape,
+            button_class: '',
+            button_outlined: button_outlined
+          %}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+<theme-swiper
+  class="theme-swiper{% if enable_spill %} theme-swiper--spill{% endif %}"
+  data-swiper='
+    {
+      "observer": true,
+      "observeParents": true,
+      "observeSlideChildren": true,
+      "preloadImages": false,
+      "direction": "horizontal",
+      "allowTouchMove": true,
+      "loop": false,
+      "watchSlidesProgress": true,
+      "speed": 500,
+      "slidesPerView": "auto",
+      "spaceBetween": {{ spacing_grid_mobile }},
+      "autoplay": false,
+      "autoHeight": false,
+      {% if enable_mousewheel_control %}
+        "mousewheel": {
+          "forceToAxis": true
+        },
+      {% endif %}
+      {% if enable_keyboard_control %}
+        "keyboard": {
+          "enabled": true,
+          "onlyInViewport": true
+        },
+      {% endif %}
+      "breakpoints": {
+        "375": {
+          "slidesPerView": {{ columns_mobile }},
+          "spaceBetween": {{ spacing_grid_mobile }}
+        },
+        "750": {
+          "slidesPerView": {{ columns_tablet }},
+          "spaceBetween": {{ spacing_grid_desktop }}
+        },
+        "1033": {
+          "slidesPerView": {{ columns_desktop | at_most: 4 }},
+          "spaceBetween": {{ spacing_grid_desktop }}
+        },
+        "1440": {
+          "slidesPerView": {{ columns_desktop | at_most: 5 }},
+          "spaceBetween": {{ spacing_grid_desktop }}
+        },
+        "1600": {
+          "slidesPerView": {{ columns_desktop }},
+          "spaceBetween": {{ spacing_grid_desktop }}
+        }
+      }
+    }
+  '
+  id="Slider-{{ section.id }}-{{ block.id }}"
+  data-slider-id="{{ section.id }}-{{ block.id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="swiper{% if grid_on_mobile %} swiper--grid-mobile{% endif %} col-{{ columns_desktop }} col-{{ columns_tablet }}-tablet col-{{ columns_mobile }}-mobile">
+    <div class="product-grid contains-card contains-card--product swiper-wrapper"
+      style="
+        --gap-desktop: {{ spacing_grid_desktop }}px;
+        --gap-mobile: {{ spacing_grid_mobile }}px;
+      "
+    >
+      {{ product_cards }}
+    </div>
+  </div>
+  {%- assign slider_id = section.id | append: '-' | append: block.id -%}
+  {% render 'slider-controls', slide_arrows: slide_arrows, navigation_class: 'swiper-navigation--sides-offset', slide_dots: slide_dots, pagination_class: '', slider_id: slider_id %}
+</theme-swiper>
+{%- if products_to_display > 0 -%}
+  {%- if custom_event_enabled -%}
+    <script type="application/json" data-tracking-list-id="products_with_banner_{{ section.id }}">
+    {
+      "list_name": "Products with banner",
+      "items": [
+        {{ tracking_items }}
+      ]
+    }
+    </script>
+  {%- endif -%}
+  {%- if enable_structured_data_schema -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "@id": "{{ shop.url }}#{{ section.id }}",
+        "name": "Product carousel",
+        "itemListElement": [
+          {{ schema_items }}
+        ]
+      }
+    </script>
+  {%- endif -%}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Product carousel",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "type",
+      "options": [
+        {
+          "value": "collection",
+          "label": "Collection"
+        },
+        {
+          "value": "list_products",
+          "label": "List products"
+        },
+        {
+          "value": "metaobject",
+          "label": "Metaobject"
+        }
+      ],
+      "default": "collection",
+      "label": "Select products from"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 25,
+      "step": 1,
+      "default": 4,
+      "label": "Maximum products to show"
+    },
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Choose a collection"
+    },
+    {
+      "type": "header",
+      "content": "List products"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Choose products",
+      "limit": 25
+    },
+    {
+      "type": "text",
+      "id": "metaobject_reference",
+      "label": "Metaobject reference",
+      "info": "Format: type.entry-handle. Example: product_group.new-arrivals",
+      "visible_if": "{{ block.settings.type == 'metaobject' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "shuffle_products",
+      "label": "Shuffle products",
+      "default": false,
+      "info": "Show products in a random order each time the page cache refreshes",
+      "visible_if": "{{ block.settings.type == 'metaobject' }}"
+    },
+    {
+      "type": "liquid",
+      "id": "variant_ids",
+      "label": "Variant IDs",
+      "info": "Enter numeric variant IDs separated by a newline (\n), one ID per line.",
+      "visible_if": "{{ block.settings.type == 'list_products' }}"
+    },
+    {
+      "type": "header",
+      "content": "Carousel header"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Leave blank to use the collection title"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "info": "Leave the label blank to hide the button"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "visible_if": "{{ block.settings.button_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "button_type",
+      "options": [
+        {
+          "value": "link",
+          "label": "Link"
+        },
+        {
+          "value": "button",
+          "label": "Button"
+        }
+      ],
+      "default": "button",
+      "label": "Button type",
+      "visible_if": "{{ block.settings.button_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "options": [
+        {
+          "value": "default",
+          "label": "Primary button"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary button"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary button"
+        }
+      ],
+      "default": "default",
+      "label": "Button style",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "medium",
+      "label": "Button size",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "button_shape",
+      "options": [
+        {
+          "value": "shape-default",
+          "label": "Default"
+        },
+        {
+          "value": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "value": "round",
+          "label": "Round"
+        }
+      ],
+      "default": "shape-default",
+      "label": "Button shape",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_outlined",
+      "default": false,
+      "label": "Make the button outlined",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "default": "2",
+      "label": "Number of columns on desktop",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_tablet",
+      "default": "2",
+      "label": "Number of columns on tablet",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "Number of columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 56,
+      "unit": "px",
+      "label": "Gap on desktop"
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 24,
+      "unit": "px",
+      "label": "Gap on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Carousel"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_spill",
+      "label": "Enable partial item visibility in the carousel while scrolling",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_keyboard_control",
+      "label": "Enable keyboard control",
+      "default": false,
+      "info": "Allows users to control navigation using keyboard keys"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mousewheel_control",
+      "label": "Enable mousewheel control",
+      "default": false,
+      "info": "Allows users to control navigation using the mouse scroll wheel"
+    },
+    {
+      "type": "select",
+      "id": "slide_dots",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide_mobile",
+          "label": "Hide on mobile & tablet"
+        },
+        {
+          "value": "hide_desktop",
+          "label": "Hide on desktop"
+        }
+      ],
+      "default": "show",
+      "label": "Dots"
+    },
+    {
+      "type": "select",
+      "id": "slide_arrows",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide_mobile",
+          "label": "Hide on mobile & tablet"
+        },
+        {
+          "value": "hide_desktop",
+          "label": "Hide on desktop"
+        }
+      ],
+      "default": "show",
+      "label": "Arrows"
+    },
+    {
+      "type": "checkbox",
+      "id": "grid_on_mobile",
+      "label": "Disable carousel on mobile",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Product card"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (2:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (16:9)"
+        },
+        {
+          "value": "tall",
+          "label": "Tall (9:16)"
+        },
+        {
+          "value": "classic",
+          "label": "Classic (9:11)"
+        }
+      ],
+      "default": "adapt",
+      "label": "Image ratio"
+    },
+    {
+      "type": "select",
+      "id": "enable_secondary_images",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "second",
+          "label": "Show second image on hover"
+        },
+        {
+          "value": "carousel",
+          "label": "Show images in carousel"
+        }
+      ],
+      "default": "none",
+      "label": "Enable secondary images"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "default": true,
+      "label": "Show product badge"
+    },
+    {
+      "type": "select",
+      "id": "badge_position",
+      "options": [
+        {
+          "value": "top left",
+          "label": "Top left"
+        },
+        {
+          "value": "top right",
+          "label": "Top right"
+        }
+      ],
+      "default": "top left",
+      "label": "Badge position",
+      "visible_if": "{{ section.settings.show_badge == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "Show vendor"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "default": false,
+      "label": "Enable quick add button"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_view_details",
+      "default": false,
+      "label": "Enable quick view button"
+    },
+    {
+      "type": "header",
+      "content": "Structured data schema"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_structured_data_schema",
+      "label": "Enable structured data schema",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product carousel",
+      "settings": {
+        "type": "collection",
+        "products_to_show": 8,
+        "collection": "",
+        "product_list": [],
+        "heading": "",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "medium",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 8,
+        "columns_desktop": "2",
+        "columns_tablet": "2",
+        "columns_mobile": "2",
+        "enable_spill": false,
+        "enable_keyboard_control": false,
+        "enable_mousewheel_control": false,
+        "slide_dots": "show",
+        "slide_arrows": "show",
+        "grid_on_mobile": false,
+        "image_ratio": "square",
+        "enable_secondary_images": "second",
+        "show_badge": true,
+        "badge_position": "top left",
+        "show_vendor": false,
+        "enable_quick_add": true,
+        "enable_view_details": true,
+        "enable_structured_data_schema": false
+      }
+    }
+  ]
+}
+{% endschema %}

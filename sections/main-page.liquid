@@ -1,0 +1,223 @@
+{{ 'section-page.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign section_width = section.settings.section_width
+  if section_width == 'custom'
+    assign customize_width = section.settings.customize_width
+  endif
+  assign hide_page_title = section.settings.hide_page_title
+  if hide_page_title == false
+    assign desktop_alignment = section.settings.desktop_alignment
+    assign mobile_alignment = section.settings.mobile_alignment
+  endif
+  assign show_date = section.settings.show_date
+  assign show_author = section.settings.show_author
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign padding_top_mobile = section.settings.padding_top_mobile
+  assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+-%}
+{%- capture sidebar -%}
+  {% content_for "block", type: "_sidebar", id: "sidebar", show_sidebar: true %}
+{%- endcapture -%}
+<div class="section__main-page spacing spacing-mobile gradient"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+  "
+>
+  <div class="page-width page-width--{{ section_width }} clearfix"
+    {% if section_width == 'custom' %}
+      style="--page-width: {{ customize_width }}px;"
+    {% endif %}
+  >
+    {{ sidebar }}
+    <div class="main">
+      {%- if hide_page_title == false -%}
+        <div class="section__header {{ desktop_alignment }} {{ mobile_alignment }}-small">
+          <h1 class="page-title">{{- page.title | escape -}}</h1>
+        </div>
+      {%- endif -%}
+      <div class="section__main max-w-full">
+        <div class="page rte clearfix">
+          {%- if show_author or show_date -%}
+            <p class="page-info text-body text-small">
+              {%- if show_date -%}
+                <span>
+                  {%- assign published_at = page.published_at | time_tag: format: 'date' | strip_html -%}
+                  {{ 'page.date_html' | t: date: published_at }}
+                </span>
+              {%- endif -%}
+              {%- if show_author -%}
+                <span>— {{ page.author }}</span>
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+          {%- liquid
+            assign page_content = page.content
+            if shop.policies[page.handle] != blank
+              assign page_content = shop.policies[page.handle].body
+            endif
+          -%}
+          {{ page_content }}
+          {%- if page.handle == 'data-sharing-opt-out' -%}
+            {%- render 'privacy-opt-in' -%}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Page",
+  "tag": "section",
+  "class": "section section-main-page",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "_sidebar"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "default",
+          "label": "Page width"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "custom",
+          "label": "Customized width"
+        }
+      ],
+      "default": "default",
+      "label": "Section width"
+    },
+    {
+      "type": "range",
+      "id": "customize_width",
+      "min": 800,
+      "max": 1800,
+      "step": 10,
+      "default": 800,
+      "unit": "px",
+      "label": "Customize width",
+      "visible_if": "{{ section.settings.section_width == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Page header"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_page_title",
+      "label": "Hide page title",
+      "default": false
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_alignment",
+      "default": "center",
+      "label": "Alignment on desktop",
+      "visible_if": "{{ section.settings.hide_page_title == false }}"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_alignment",
+      "default": "center",
+      "label": "Alignment on mobile",
+      "visible_if": "{{ section.settings.hide_page_title == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Page content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "default": true,
+      "label": "Show date"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "default": false,
+      "label": "Show author"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page",
+      "blocks": [
+        {
+          "type": "_sidebar",
+          "static": true,
+          "id": "sidebar"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

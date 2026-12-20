@@ -1,0 +1,206 @@
+{% comment %}
+  Renders a collage card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-collage', card_collage: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign has_video = false
+  assign element_tag = 'div'
+  assign image = card_collage.image
+  assign video = card_collage.video
+  assign video_url = card_collage.video_url
+  if video != blank or video_url != blank
+    assign has_video = true
+    assign element_tag = 'video-media'
+    assign video_id = video.id | default: video_url.id
+    assign video_alt = 'video.load_video' | t: description: video.alt | escape
+    assign video_description = card_collage.video_description | default: video_alt
+    assign image = card_collage.video.preview_image | default: card_collage.image
+    assign enable_video_autoplay = card_collage.enable_video_autoplay
+    assign enable_video_looping = card_collage.enable_video_looping
+    assign show_play_pause_button = card_collage.show_play_pause_button
+    assign enable_structured_data_schema = card_collage.enable_structured_data_schema
+  else
+    assign enable_structured_data_schema = false
+  endif
+  assign image_overlay_opacity = card_collage.image_overlay_opacity
+  assign enable_custom_colors = card_collage.enable_custom_colors
+  if enable_custom_colors
+    assign image_overlay_color = card_collage.overlay_color
+    assign image_overlay_gradient = card_collage.overlay_gradient
+  endif
+  assign ratio = image.aspect_ratio | default: 1
+  assign default_width = default_width | default: 1500
+-%}
+<div class="card-wrapper relative">
+  <div class="card card-collage{% if card_collage_class != blank %} {{ card_collage_class }}{% endif %} border-box">
+    <div class="card__inner relative">
+      <div class="card__media">
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+          {%- if image_overlay_opacity != 0 -%}
+            style="
+              --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+              {% if enable_custom_colors %}
+              --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+              --overlay-color: rgb({{ image_overlay_color.rgba }});
+              {% endif %}
+            "
+          {%- endif -%}
+        >
+          <{{ element_tag }}
+            class="media media--transparent media--adapt media--{{ image_hover_effect }}"
+            style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+            {% if has_video %}
+              data-media-id="{{ video_id }}"
+              {% if enable_video_autoplay %}
+                autoplay
+              {% endif %}
+              {% unless video %}
+                host="{{ video_url.type }}"
+              {% endunless %}
+            {% endif %}
+          >
+            {%- if has_video -%}
+              <button class="media__poster" type="button" aria-label="{{ video_alt }}" id="Deferred-Poster-{{ video_id }}">
+            {%- endif -%}
+            {%- if image != blank -%}
+              {% render 'image',
+                image: image,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              %}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+            {%- if has_video -%}
+                {%- unless enable_video_autoplay -%}
+                  {% render 'video-icon' %}
+                {%- endunless -%}
+              </button>
+              <template>
+                {% render 'video',
+                  video: video,
+                  video_url: video_url,
+                  video_id: video_id,
+                  video_alt: video_alt,
+                  enable_video_looping: enable_video_looping,
+                  enable_video_autoplay: enable_video_autoplay
+                %}
+              </template>
+              {%- if show_play_pause_button -%}
+                {% render 'video-toggle-button',
+                  video_id: video_id,
+                  is_play: enable_video_autoplay
+                %}
+              {%- endif -%}
+            {%- endif -%}
+          </{{ element_tag }}>
+        </image-animation>
+        <a
+          class="card__media-link"
+          {% if card_collage.button_link != blank %}
+            href="{{ card_collage.button_link }}"
+          {% else %}
+            role="link"
+            aria-disabled="true"
+          {% endif %}
+        >
+          <span class="visually-hidden">{{ card_collage.button_label | escape }}</span>
+        </a>
+      </div>
+      {%- if card_collage.heading != blank or card_collage.description != blank or card_collage.button_label != blank -%}
+        {%- liquid
+          assign desktop_content_position = card_collage.desktop_content_position
+          assign mobile_content_position = card_collage.mobile_content_position
+          assign desktop_content_alignment = card_collage.desktop_content_alignment
+          assign mobile_content_alignment = card_collage.mobile_content_alignment
+          assign mobile_content_below_image = card_collage.mobile_content_below_image
+        -%}
+        <div class="card__content card__content--center flex align-{{ desktop_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center' }} align-{{ mobile_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center' }}-small {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small{% if mobile_content_below_image %} mobile-below-image{% endif %}"
+        >
+          <div class="card__information inline-block inline-{{ desktop_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} inline-{{ mobile_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }}-small"
+          >
+            {%- if card_collage.heading != blank -%}
+              {%- liquid
+                assign heading_size_desktop = card_collage.heading_size_desktop
+                assign heading_size_mobile = card_collage.heading_size_mobile
+                assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+              -%}
+              <h3 class="card__heading"
+                style="
+                  --card-heading-font-size-desktop: {{ heading_size_desktop }}px;
+                  --card-heading-font-size-tablet: {{ heading_size_tablet }}px;
+                  --card-heading-font-size-mobile: {{ heading_size_mobile }}px;
+                "
+              >
+                {{- card_collage.heading | escape -}}
+              </h3>
+            {%- endif -%}
+            {%- if card_collage.description != blank -%}
+              {%- liquid
+                assign text_size_desktop = card_collage.text_size_desktop
+                assign text_size_mobile = card_collage.text_size_mobile
+                assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+              -%}
+              <div class="card__text">
+                {%- capture text_style -%}
+                  style="
+                    --text-size-desktop: {{ text_size_desktop }}px;
+                    --text-size-tablet: {{ text_size_tablet }}px;
+                    --text-size-mobile: {{ text_size_mobile }}px;
+                  "
+                {%- endcapture -%}
+                {% render 'text', text: card_collage.description, text_class: 'text text-ellipsis text-size', text_style: text_style %}
+              </div>
+            {%- endif -%}
+            {%- if card_collage.button_label != blank -%}
+              {%- liquid
+                if card_collage.button_type == 'link'
+                  assign button_icon = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-link-caret"></svg>'
+                endif
+              -%}
+              <div class="card__buttons pointer-events-all">
+                <div class="card__button">
+                  {% render 'button',
+                    button_label: card_collage.button_label,
+                    button_link: card_collage.button_link,
+                    button_type: card_collage.button_type,
+                    button_icon: button_icon,
+                    button_style: card_collage.button_style,
+                    button_size: card_collage.button_size,
+                    button_shape: card_collage.button_shape,
+                    button_outlined: card_collage.button_outlined,
+                    button_class: 'uppercase'
+                  %}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+{%- if enable_structured_data_schema -%}
+  {%- liquid
+    assign preview_image = video.preview_image | default: image
+    capture video_schema
+      render 'video-schema', video: video, video_url: video_url, video_description: video_description, video_preview: preview_image, video_heading: card_collage.heading, section_id: section.id
+    endcapture
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      {{ video_schema }}
+    }
+  </script>
+{%- endif -%}

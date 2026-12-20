@@ -1,0 +1,151 @@
+{% layout none %}
+<!doctype html>
+<html class="js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_background }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+    {%- assign formatted_balance = gift_card.balance | money_without_trailing_zeros | strip_html -%}
+    <title>{{ 'gift_cards.issued.title' | t: value: formatted_balance, shop: shop.name }}</title>
+    <meta name="description" content="{{ 'gift_cards.issued.subtext' | t }}">
+    {% render 'fonts' %}
+    {% render 'global-style' %}
+    {{ content_for_header }}
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {{ 'template-giftcard.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+  </head>
+  <body class="page--{{ request.page_type | replace: 'customers/', '' }} gradient gift-card">
+    {% render 'svg-sprites' %}
+    <header>
+      <div class="gift-card__price">
+        <h1>
+          {% if settings.currency_code_enabled %}
+            {{ gift_card.balance | money_with_currency }}
+          {% else %}
+            {{ gift_card.balance | money }}
+          {% endif %}
+        </h1>
+        {%- if gift_card.enabled == false or gift_card.expired -%}
+          <p class="badge badge--expired shrink-none center break">{{ 'gift_cards.issued.expired' | t }}</p>
+        {%- endif -%}
+      </div>
+      {% if gift_card.expires_on %}
+        {%- assign gift_card_expiration_date = gift_card.expires_on | date: '%B %e, %Y' -%}
+        <p class="gift-card__text">
+          {{ 'gift_cards.issued.expiration_date' | t: expires_on: gift_card_expiration_date }}
+        </p>
+      {% endif %}
+    </header>
+    <main id="MainContent" class="content-for-layout focus-none" role="main">
+      {%- assign logo_width = settings.logo_width -%}
+      <div class="gift-card__image-wrapper" style="--logo-width: {{ logo_width }}px">
+        {%- if settings.logo_svg != blank -%}
+          <div class="header__heading-logo-wrapper"
+            style="--logo-width: {{ logo_width }}px"
+          >
+            {% render 'logo',
+              logo_type: 'icon',
+              logo: settings.logo_svg,
+              logo_width: '',
+              logo_class: ''
+            %}
+          </div>
+        {%- elsif settings.logo != blank -%}
+          <div class="header__heading-logo-wrapper"
+            style="--logo-width: {{ logo_width }}px"
+          >
+            {% render 'logo',
+              logo_type: 'image',
+              logo: settings.logo,
+              logo_width: logo_width,
+              logo_class: 'header__heading-logo max-w-full h-auto motion-reduce'
+            %}
+          </div>
+        {%- else %}
+          <img
+            class="gift-card__image"
+            src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
+            alt=""
+            height="{{ 570 | divided_by: 1.5 }}"
+            width="570"
+            loading="eager"
+          >
+        {%- endif %}
+      </div>
+      <div class="gift-card__text-wrapper center">
+        <p class="gift-card__text">{{ 'gift_cards.issued.how_to_use_gift_card' | t }}</p>
+      </div>
+      <p id="gift-card-code" class="gift-card__number">{{ gift_card.code | format_code }}</p>
+      <div class="gift-card__qr-code" data-identifier="{{ gift_card.qr_identifier }}"></div>
+      {%- if gift_card.pass_url -%}
+        <a href="{{ gift_card.pass_url }}" class="gift_card__apple-wallet no-print">
+          <img
+            src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
+            width="120"
+            height="40"
+            alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t }}"
+            loading="lazy"
+          >
+        </a>
+      {%- endif -%}
+      <div class="gift-card__buttons no-print">
+        <span class="gift-card__copy-success form__message" role="status"></span>
+        <template id="giftCardCopySuccess">
+          <div class="form__message form__message--success">
+            <div class="form__message-box inline-flex">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon" aria-hidden="true" focusable="false">
+                  <use href="#icon-tick"></use>
+                </svg>
+              </span>
+              <span class="form__message-text text-body">{{ 'gift_cards.issued.copy_code_success' | t }}</span>
+            </div>
+          </div>
+        </template>
+        <button class="button button-default gift-card__copy-button">
+          <span>{{ 'gift_cards.issued.copy_code' | t }}</span>
+        </button>
+        <a
+          href="{{ shop.url }}"
+          class="button button-default button--secondary"
+          target="_blank"
+          rel="noopener"
+          aria-describedby="a11y-new-window-message"
+        >
+          <span>{{ 'gift_cards.issued.shop_link' | t }}</span>
+        </a>
+      </div>
+    </main>
+    <div hidden>
+      <span id="a11y-new-window-message">{{ 'accessibility.link_messages.new_window' | t }}</span>
+    </div>
+  </body>
+</html>
+<script>
+  var string = { qrImageAlt: {{ 'gift_cards.issued.qr_image_alt' | t | json }} };
+  document.addEventListener('DOMContentLoaded', function() {
+   new QRCode( document.querySelector('.gift-card__qr-code'), {
+      text: document.querySelector('.gift-card__qr-code').dataset.identifier,
+      width: 72,
+      height: 72,
+      imageAltText: string.qrImageAlt
+    });
+  });
+  var template = document.getElementById("giftCardCopySuccess");
+  var clonedTemplate = template.content.cloneNode(true);
+  var isMessageDisplayed = false
+  document.querySelector('.gift-card__copy-button').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('gift-card-code').innerText).then(function () {
+      if (!isMessageDisplayed) {
+        document.querySelector('.gift-card__copy-success').appendChild(clonedTemplate);
+        isMessageDisplayed = true
+      }
+    });
+  });
+</script>

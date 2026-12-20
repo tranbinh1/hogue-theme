@@ -1,0 +1,14 @@
+{%- if logo_type == 'icon' -%}
+  {{ logo }}
+  <span class="visually-hidden">{{ shop.name }}</span>
+{%- elsif logo_type == 'image' -%}
+  {%- liquid
+    assign logo_alt = logo.alt | default: shop.name | escape
+    assign logo_height = logo_width | divided_by: logo.aspect_ratio
+  -%}
+  {% capture sizes %}(max-width: {{ logo_width | times: 2 }}px) 50vw, {{ logo_width }}px{% endcapture %}
+  {% capture widths %}{{ logo_width }}, {{ logo_width | times: 1.5 | round }}, {{ logo_width | times: 2 }}{% endcapture %}
+  {{ logo | image_url: width: 600 | image_tag: class: logo_class, widths: widths, height: logo_height, width: logo_width, alt: logo_alt, sizes: sizes, preload: true }}
+{%- else -%}
+  {{ shop.name }}
+{%- endif -%}

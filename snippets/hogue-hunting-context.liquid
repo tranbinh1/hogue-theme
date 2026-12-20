@@ -1,0 +1,36 @@
+{%- liquid
+  assign hunting_context = false
+  if template.suffix == 'hogue-hunting'
+    assign hunting_context = true
+  endif
+  assign hunting_filter_value = 'true'
+  for hunting_filter in collection.filters
+    if hunting_filter.param_name == 'filter.v.m.custom.is_hogue_hunting'
+      assign hunting_filter_value = hunting_filter.true_value.value | default: 'true'
+      break
+    endif
+  endfor
+  assign selected_context_variant = product.selected_or_first_available_variant
+  assign fallback_hunting_variant = nil
+  for context_variant in product.variants
+    if context_variant.metafields.custom.is_hogue_hunting.value == true
+      assign fallback_hunting_variant = fallback_hunting_variant | default: context_variant
+      if context_variant.available
+        assign fallback_hunting_variant = context_variant
+        break
+      endif
+    endif
+  endfor
+-%}
+<script>
+  window.hogueHuntingConfig = {
+    hunting: {{ hunting_context | json }},
+    filterValue: {{ hunting_filter_value | append: '' | json }},
+    product: {% if request.page_type == 'product' %}{
+      selectedId: {{ selected_context_variant.id | json }},
+      selectedHunting: {% if selected_context_variant.metafields.custom.is_hogue_hunting.value == true %}true{% else %}false{% endif %},
+      fallbackId: {{ fallback_hunting_variant.id | json }}
+    }{% else %}null{% endif %}
+  };
+</script>
+{% render 'hogue-hunting-script' %}

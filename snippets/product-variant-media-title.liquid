@@ -1,0 +1,50 @@
+{%- comment -%}variant_resolved: internal flag for a variant already validated by its parent.{%- endcomment -%}
+{%- comment -%}
+  Media tooltip from variant metafields, falling back to variant/product title.
+  Accepts product and an optional variant. Output is escaped for an HTML attribute.
+{%- endcomment -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign media_variant = variant | default: product.selected_or_first_available_variant
+    if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+      unless variant_resolved == true and variant != blank
+      capture hunting_nested_variant_id
+          render 'hunting-variant-id', product: product, variant: media_variant
+        endcapture
+        assign hunting_nested_variant_id = hunting_nested_variant_id | strip | plus: 0
+        assign media_variant = product.variants | where: 'id', hunting_nested_variant_id | first
+    endunless
+    endif
+  assign media_variant_title = product.title
+  unless product.has_only_default_variant
+    assign media_variant_title = media_variant.title | default: product.title
+  endunless
+  assign is_knives_collection = false
+  assign is_accessories_collection = false
+  for product_collection in product.collections
+    if product_collection.handle == 'knives'
+      assign is_knives_collection = true
+    elsif product_collection.handle == 'gear-accessories'
+      assign is_accessories_collection = true
+    endif
+  endfor
+  assign media_variant_fields = '' | split: ','
+  if is_knives_collection
+    assign media_variant_fields = 'blade,handle' | split: ','
+  elsif is_accessories_collection
+    assign media_variant_fields = 'color,size,fit,finish,attachment' | split: ','
+  endif
+  assign media_variant_details = ''
+  for media_variant_field in media_variant_fields
+    assign media_variant_value = media_variant.metafields.custom[media_variant_field].value
+    if media_variant_value != blank
+      if media_variant_details != blank
+        assign media_variant_details = media_variant_details | append: ' / '
+      endif
+      assign media_variant_details = media_variant_details | append: media_variant_value
+    endif
+  endfor
+  assign media_variant_title = media_variant_details | default: media_variant_title
+  -%}
+  {{- media_variant_title | escape -}}
+{%- endif -%}

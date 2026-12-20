@@ -1,0 +1,381 @@
+{%- if section.blocks.size > 0 -%}
+  {{ 'section-search-suggestion.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    assign section_width = section.settings.section_width
+    if section_width == 'custom'
+      assign customize_width = section.settings.customize_width
+    endif
+    assign padding_top = section.settings.padding_top
+    assign padding_bottom = section.settings.padding_bottom
+    assign padding_top_mobile = section.settings.padding_top_mobile
+    assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+    if request.page_type == 'search'
+      if search.results_count > 0
+        assign section_heading = 'search.search' | t
+      else
+        assign section_heading = 'search.no_results_html' | t: terms: search.terms
+      endif
+    else
+      assign section_heading = 'search.search' | t
+    endif
+    if section_heading != blank
+      assign section_heading_tag = section.settings.heading_tag
+      assign section_heading_size = section.settings.heading_size
+      if section_heading_size == 'custom'
+        assign section_heading_size_desktop = section.settings.heading_size_desktop
+        assign section_heading_size_mobile = section.settings.heading_size_mobile
+        assign section_heading_size_tablet = section_heading_size_desktop | times: 0.7 | round | at_least: section_heading_size_mobile
+      endif
+    endif
+    assign section_desktop_alignment = section.settings.desktop_alignment 
+    assign section_mobile_alignment = section.settings.mobile_alignment
+    assign enable_custom_colors = section.settings.enable_custom_colors
+    if enable_custom_colors
+      assign background_color = section.settings.background
+      assign background_gradient = section.settings.background_gradient | default: background_color
+      assign text_color = section.settings.text_color
+    endif
+  -%}
+  {%- if section_heading_size == 'custom' -%}
+    {%- capture section_heading_style -%}
+      style="
+        --section-heading-font-size-desktop: {{ section_heading_size_desktop }}px;
+        --section-heading-font-size-tablet: {{ section_heading_size_tablet }}px;
+        --section-heading-font-size-mobile: {{ section_heading_size_mobile }}px;
+      "
+    {%- endcapture -%}
+  {%- endif -%}
+  <div
+    class="section__search-suggestion spacing spacing-mobile gradient"
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+      {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      {% endif %}
+    "
+  >
+    <div
+      class="page-width page-width--{{ section_width }}"
+      {% if section_width == 'custom' %}
+        style="--page-width: {{ customize_width }}px;"
+      {% endif %}
+    >
+      {% render 'section-header',
+        heading: section_heading,
+        heading_tag: section_heading_tag,
+        heading_style: section_heading_style,
+        desktop_alignment: section_desktop_alignment,
+        mobile_alignment: section_mobile_alignment
+      %}
+      <div class="section__main max-w-full">
+        <div class="search-bar">
+          {%- content_for "block", type: "_search-form", id: "search-form" -%}
+        </div>
+        <div class="search-suggestion">
+          {%- content_for 'blocks' -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Search suggestion",
+  "tag": "section",
+  "class": "section section-search-suggestion",
+  "limit": 1,
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup",  "custom.menu"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "default",
+          "label": "Page width"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "custom",
+          "label": "Customized width"
+        }
+      ],
+      "default": "default",
+      "label": "Section width"
+    },
+    {
+      "type": "range",
+      "id": "customize_width",
+      "min": 800,
+      "max": 1800,
+      "step": 10,
+      "default": 800,
+      "unit": "px",
+      "label": "Customize width",
+      "visible_if": "{{ section.settings.section_width == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        {
+          "value": "default",
+          "label": "Default"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": "default",
+      "label": "Heading size"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "default": 40,
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "label": "Heading size on desktop",
+      "unit": "px",
+      "visible_if": "{{ section.settings.heading_size == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "default": 40,
+      "min": 20,
+      "max": 40,
+      "step": 1,
+      "label": "Heading size on mobile",
+      "unit": "px",
+      "visible_if": "{{ section.settings.heading_size == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "options": [
+        {
+          "value": "p",
+          "label": "Paragraph"
+        },
+        {
+          "value": "h1",
+          "label": "Heading 1"
+        },
+        {
+          "value": "h2",
+          "label": "Heading 2"
+        },
+        {
+          "value": "h3",
+          "label": "Heading 3"
+        },
+        {
+          "value": "h4",
+          "label": "Heading 4"
+        },
+        {
+          "value": "h5",
+          "label": "Heading 5"
+        },
+        {
+          "value": "h6",
+          "label": "Heading 6"
+        }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_alignment",
+      "default": "center",
+      "label": "Alignment on desktop"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_alignment",
+      "default": "center",
+      "label": "Alignment on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_search-keyword"
+    },
+    {
+      "type": "_search-suggestion"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search suggestion",
+      "category": "Search",
+      "blocks": [
+        {
+          "type": "_search-keyword",
+          "settings": {
+            "keyword_list": "",
+            "link_list": "search-suggesstions",
+            "collection_list": [],
+            "text": "<p><strong>POPULAR SEARCHES YOU MAY BE LOOKING FOR</strong></p>",
+            "text_size_desktop": 18,
+            "text_size_mobile": 18,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "padding_top": 0,
+            "padding_bottom": 40,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 24
+          }
+        },
+        {
+          "type": "_search-suggestion",
+          "settings": {
+            "heading": "Search Tips:",
+            "heading_size_desktop": 16,
+            "heading_size_mobile": 16,
+            "text": "<ul><li>Make sure you are searching for the correct terms</li><li>Try a broader search</li><li>Use different keywords</li><li>Double check your spelling</li><li>Use more general product terms or fewer keywords</li></ul>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": false,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#000000",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0
+          }
+        },
+        {
+          "type": "_search-form",
+          "static": true,
+          "id": "search-form",
+          "settings": {
+            "padding_top": 0,
+            "padding_bottom": 40,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 24
+          }
+        }
+      ],
+      "settings": {
+        "section_width": "default",
+        "customize_width": 800,
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "padding_top": 56,
+        "padding_bottom": 80,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 24
+      }
+    }
+  ]
+}
+{% endschema %}

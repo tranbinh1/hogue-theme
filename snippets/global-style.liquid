@@ -1,0 +1,610 @@
+{%- style -%}
+  {%- liquid
+    assign font_type = settings.font_type
+    assign body_font = settings.body_font
+    assign heading_font = settings.heading_font
+  -%}
+  {%- if font_type == 'shopify_font' -%}
+    {%- liquid
+      assign shopify_font_1 = settings.shopify_font_1
+      assign shopify_font_2 = settings.shopify_font_2
+    -%}
+    {%- for font_variant in shopify_font_1.variants -%}
+      {{ font_variant | font_face: font_display: 'swap' }}
+    {%- endfor -%}
+    {%- if shopify_font_1 != shopify_font_2 -%}
+      {%- for font_variant in shopify_font_2.variants -%}
+        {{ font_variant | font_face: font_display: 'swap' }}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- elsif font_type == 'google_font' -%}
+    {%- liquid
+      assign google_font_1 = settings.google_font_1 | default: 'Roboto'
+      assign google_font_2 = settings.google_font_2 | default: 'Roboto'
+    -%}
+    {%- capture google_font_name_1 -%}
+      {{ google_font_1 | strip | replace: ' ', '+' }}:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900
+    {%- endcapture -%}
+    @import url('https://fonts.googleapis.com/css?family={{ google_font_name_1 }}&display=swap');
+    {%- if google_font_1 != google_font_2 -%}
+      {%- capture google_font_name_2 -%}
+        {{ google_font_2 | strip | replace: ' ', '+' }}:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900
+      {%- endcapture -%}
+      @import url('https://fonts.googleapis.com/css?family={{ google_font_name_2 }}&display=swap');
+    {%- endif -%}
+  {%- elsif font_type == 'custom_font' -%}
+    {%- liquid
+      assign custom_font_family_1 = settings.custom_font_name_1 | default: 'Custom Font 1'
+      assign custom_font_family_2 = settings.custom_font_name_2 | default: 'Custom Font 2'
+      assign custom_font_files_1 = settings.custom_font_1 | newline_to_br | split: '<br />'
+      assign custom_font_files_2 = settings.custom_font_2 | newline_to_br | split: '<br />'
+      assign custom_font_files = custom_font_files_1 | concat: custom_font_files_2
+      assign custom_font_files_1_count = custom_font_files_1.size
+    -%}
+    {%- for custom_font_file in custom_font_files -%}
+      {%- liquid
+        assign custom_font_file = custom_font_file | strip | remove: '.woff2' | remove: '.woff'
+        assign custom_font_variant = custom_font_file | split: '_' | last | downcase
+        assign custom_font_weight = custom_font_variant | remove: 'n' | times: 100
+        if forloop.index <= custom_font_files_1_count
+          assign custom_font_family = custom_font_family_1
+        else
+          assign custom_font_family = custom_font_family_2
+        endif
+      -%}
+      {%- if custom_font_file != blank -%}
+      @font-face {
+        font-family: '{{ custom_font_family }}';
+        src: url('{{ custom_font_file | append: '.woff2' | asset_url }}') format('woff2');
+        font-weight: {{ custom_font_weight }};
+        font-style: normal;
+        font-display: swap;
+      }
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}    
+  {%- liquid
+    assign font_heading_h1_size = settings.font_heading_h1_size
+    assign font_heading_h2_size = settings.font_heading_h2_size
+    assign font_heading_h3_size = settings.font_heading_h3_size
+    assign font_heading_h4_size = settings.font_heading_h4_size
+    assign font_heading_h5_size = settings.font_heading_h5_size
+    assign font_heading_h6_size = settings.font_heading_h6_size
+    assign background_color = settings.background
+    assign background_gradient = settings.background_gradient | default: background_color
+    assign text_color = settings.text_color
+    assign button_background_color = settings.button_background
+    assign button_background_gradient = settings.button_background_gradient | default: button_background_color
+    assign button_text_color = settings.button_text
+    assign button_border_color = settings.button_border
+    assign button_background_color_hover = settings.button_background_hover
+    assign button_background_gradient_hover = settings.button_background_gradient_hover | default: button_background_color_hover
+    assign button_text_color_hover = settings.button_text_hover
+    assign button_border_color_hover = settings.button_border_hover
+    assign button_secondary_background_color = settings.button_secondary_background
+    assign button_secondary_background_gradient = settings.button_secondary_background_gradient | default: button_secondary_background_color
+    assign button_secondary_text_color = settings.button_secondary_text
+    assign button_secondary_border_color = settings.button_secondary_border
+    assign button_secondary_text_color_hover = settings.button_secondary_text_hover
+    assign button_secondary_background_color_hover = settings.button_secondary_background_hover
+    assign button_secondary_background_gradient_hover = settings.button_secondary_background_gradient_hover | default: button_secondary_background_color_hover
+    assign button_secondary_border_color_hover = settings.button_secondary_border_hover
+    assign button_tertiary_background_color = settings.button_tertiary_background
+    assign button_tertiary_background_gradient = settings.button_tertiary_background_gradient | default: button_tertiary_background_color
+    assign button_tertiary_text_color = settings.button_tertiary_text
+    assign button_tertiary_border_color = settings.button_tertiary_border
+    assign button_tertiary_text_color_hover = settings.button_tertiary_text_hover
+    assign button_tertiary_background_color_hover = settings.button_tertiary_background_hover
+    assign button_tertiary_background_gradient_hover = settings.button_tertiary_background_gradient_hover | default: button_tertiary_background_color_hover
+    assign button_tertiary_border_color_hover = settings.button_tertiary_border_hover
+    assign link_color = settings.link_color
+    assign link_color_hover = settings.link_color_hover
+    assign link_color_active = settings.link_color_active
+    assign rating_empty_color = settings.rating_empty_color
+    assign rating_full_color = settings.rating_full_color
+    assign black_color = settings.black_color
+    assign white_color = settings.white_color
+    assign gray_color = settings.gray_color
+    assign border_color = settings.border_color
+    assign hotspot_color = settings.hotspot_color
+    assign hotspot_background = settings.hotspot_background
+    assign error_background = settings.error_background
+    assign error_color = settings.error_color
+    assign success_background = settings.success_background
+    assign success_color = settings.success_color
+    assign info_background = settings.info_background
+    assign info_color = settings.info_color
+    assign social_background = settings.social_background
+    assign social_icon = settings.social_icon
+    assign social_background_hover = settings.social_background_hover
+    assign social_icon_hover = settings.social_icon_hover
+    assign arrow_background = settings.arrow_background
+    assign arrow_color = settings.arrow_color
+    assign arrow_border = settings.arrow_border
+    assign arrow_background_hover = settings.arrow_background_hover
+    assign arrow_color_hover = settings.arrow_color_hover
+    assign arrow_border_hover = settings.arrow_border_hover
+    assign dot_background_active = settings.dot_background_active
+    assign dot_background_inactive = settings.dot_background_inactive
+    assign input_background = settings.input_background
+    assign input_color = settings.input_color
+    assign input_placeholder = settings.input_placeholder
+    assign input_border_color = settings.input_border_color
+    assign input_uncheck_color = settings.input_uncheck_color
+    assign input_checked_color = settings.input_checked_color
+    assign default_price_color = settings.default_price_color
+    assign sale_price_color = settings.sale_price_color
+    assign compare_price_color = settings.compare_price_color
+    assign shadow_color = settings.shadow_color
+    assign caption_color = settings.caption_color
+    assign caption_background = settings.caption_background
+    assign progress_bar_background = settings.progress_bar_background
+    assign progress_bar_color = settings.progress_bar_color
+    assign tag_background = settings.tag_background
+    assign tag_color = settings.tag_color
+    assign cart_bubble_background = settings.cart_bubble_background
+    assign cart_bubble_color = settings.cart_bubble_color
+  -%}
+  :root {
+    --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+    --gradient-background: {{ background_gradient }};
+    --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    --global-color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+    --global-gradient-background: {{ background_gradient }};
+    --global-color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    --global-color-inverse-foreground: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+    --global-color-inverse-background: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    {% if font_type == 'shopify_font' %}
+      {% if body_font == 'first_font' %}
+      --font-body-family: {{ shopify_font_1.family }}, {{ shopify_font_1.fallback_families }};
+      --font-body-style: {{ shopify_font_1.style }};
+      --font-body-weight: {{ shopify_font_1.weight }};
+      {% else %}
+      --font-body-family: {{ shopify_font_2.family }}, {{ shopify_font_2.fallback_families }};
+      --font-body-style: {{ shopify_font_2.style }};
+      --font-body-weight: {{ shopify_font_2.weight }};
+      {% endif %}
+      {% if heading_font == 'first_font' %}
+      --font-heading-family: {{ settings.shopify_font_1.family }}, {{ settings.shopify_font_1.fallback_families }};
+      --font-heading-style: {{ settings.shopify_font_1.style }};
+      --font-heading-weight: {{ settings.shopify_font_1.weight }};
+      {% else %}
+      --font-heading-family: {{ shopify_font_2.family }}, {{ shopify_font_2.fallback_families }};
+      --font-heading-style: {{ shopify_font_2.style }};
+      --font-heading-weight: {{ shopify_font_2.weight }};
+      {% endif %}
+    {% elsif font_type == 'google_font' %}
+      {% if body_font == 'first_font' %}
+      --font-body-family: '{{ google_font_1 }}', sans-serif;
+      --font-body-style: normal;
+      --font-body-weight: normal;
+      {% else %}
+      --font-body-family: '{{ google_font_2 }}', sans-serif;
+      --font-body-style: normal;
+      --font-body-weight: normal;
+      {% endif %}
+      {% if heading_font == 'first_font' %}
+      --font-heading-family: '{{ google_font_1 }}', sans-serif;
+      --font-heading-style: normal;
+      --font-heading-weight: normal;
+      {% else %}
+      --font-heading-family: '{{ google_font_2 }}', sans-serif;
+      --font-heading-style: normal;
+      --font-heading-weight: normal;
+      {% endif %}
+    {% elsif font_type == 'custom_font' %}
+      {% if body_font == 'first_font' %}
+      --font-body-family: '{{ custom_font_family_1 }}', sans-serif;
+      --font-body-style: normal;
+      --font-body-weight: normal;
+      {% else %}
+      --font-body-family: '{{ custom_font_family_2 }}', sans-serif;
+      --font-body-style: normal;
+      --font-body-weight: normal;
+      {% endif %}
+      {% if heading_font == 'first_font' %}
+      --font-heading-family: '{{ custom_font_family_1 }}', sans-serif;
+      --font-heading-style: normal;
+      --font-heading-weight: normal;
+      {% else %}
+      --font-heading-family: '{{ custom_font_family_2 }}', sans-serif;
+      --font-heading-style: normal;
+      --font-heading-weight: normal;
+      {% endif %}
+    {% endif %}
+    --body-line-height: {{ settings.body_line_height | divided_by: 100.0 }};
+    --body-letter-spacing: {{ settings.body_letter_spacing | divided_by: 1000.0 }}em;
+    --heading-line-height: {{ settings.heading_line_height | divided_by: 100.0 }};
+    --heading-letter-spacing: {{ settings.heading_letter_spacing | divided_by: 1000.0 }}em;
+    --font-heading-h1-size: {{ font_heading_h1_size }}px;
+    --font-heading-h2-size: {{ font_heading_h2_size }}px;
+    --font-heading-h3-size: {{ font_heading_h3_size }}px;
+    --font-heading-h4-size: {{ font_heading_h4_size }}px;
+    --font-heading-h5-size: {{ font_heading_h5_size }}px;
+    --font-heading-h6-size: {{ font_heading_h6_size }}px;
+    --color-button: rgb({{ button_background_color.rgba }});
+    --gradient-button: {{ button_background_gradient }};
+    --color-button-text: rgb({{ button_text_color.rgba }});
+    --color-button-border: rgb({{ button_border_color.rgba }});
+    --color-secondary-button: rgb({{ button_secondary_background_color.rgba }});
+    --gradient-secondary-button: {{ button_secondary_background_gradient }};
+    --color-secondary-button-text: rgb({{ button_secondary_text_color.rgba }});
+    --color-secondary-button-border: rgb({{ button_secondary_border_color.rgba }});
+    --color-tertiary-button: rgb({{ button_tertiary_background_color.rgba }});
+    --gradient-tertiary-button: {{ button_tertiary_background_gradient }};
+    --color-tertiary-button-text: rgb({{ button_tertiary_text_color.rgba }});
+    --color-tertiary-button-border: rgb({{ button_tertiary_border_color.rgba }});
+    --color-button-text-hover: rgb({{ button_text_color_hover.rgba }});
+    --color-button-border-hover: rgb({{ button_border_color_hover.rgba }});
+    --gradient-button-hover: {{ button_background_gradient_hover }};
+    --color-button-hover: rgb({{ button_background_color_hover.rgba }});
+    --color-secondary-button-text-hover: rgb({{ button_secondary_text_color_hover.rgba }});
+    --color-secondary-button-border-hover: rgb({{ button_secondary_border_color_hover.rgba }});
+    --gradient-secondary-button-hover: {{ button_secondary_background_gradient_hover }};
+    --color-secondary-button-hover: rgb({{ button_secondary_background_color_hover.rgba }});
+    --color-tertiary-button-text-hover: rgb({{ button_tertiary_text_color_hover.rgba }});
+    --color-tertiary-button-border-hover: rgb({{ button_tertiary_border_color_hover.rgba }});
+    --gradient-tertiary-button-hover: {{ button_tertiary_background_gradient_hover }};
+    --color-tertiary-button-hover: rgb({{ button_tertiary_background_color_hover.rgba }});
+    --color-link: rgb({{ link_color.rgba }});
+    --color-link-hover: rgb({{ link_color_hover.rgba }});
+    --color-link-active: rgb({{ link_color_active.rgba }});
+    --color-white: {{ white_color.red }},{{ white_color.green }},{{ white_color.blue }};
+    --color-black: {{ black_color.red }},{{ black_color.green }},{{ black_color.blue }};
+    --color-gray: {{ gray_color.red }},{{ gray_color.green }},{{ gray_color.blue }};
+    --color-border: rgb({{ border_color.rgba }});
+    --color-rating-empty: rgb({{ rating_empty_color.rgba }});
+    --color-rating-full: rgb({{ rating_full_color.rgba }});
+    --hotspot-color: rgb({{ hotspot_color.rgba }});
+    --hotspot-background: rgb({{ hotspot_background.rgba }});
+    --social-background: rgb({{ social_background.rgba }});
+    --social-foreground: rgb({{ social_icon.rgba }});
+    --social-background-hover: rgb({{ social_background_hover.rgba }});
+    --social-foreground-hover: rgb({{ social_icon_hover.rgba }});
+    --arrow-background: rgb({{ arrow_background.rgba }});
+    --arrow-color: rgb({{ arrow_color.rgba }});
+    --arrow-border: rgb({{ arrow_border.rgba }});
+    --arrow-background-hover: rgb({{ arrow_background_hover.rgba }});
+    --arrow-color-hover: rgb({{ arrow_color_hover.rgba }});
+    --arrow-border-hover: rgb({{ arrow_border_hover.rgba }});
+    --arrow-background-disabled: {{ arrow_background | color_modify: 'alpha', 1 }};
+    --arrow-color-disabled: #B5B5B5;
+    --arrow-border-disabled: transparent;
+    --dot-background-active: rgb({{ dot_background_active.rgba }});
+    --dot-background-inactive: rgb({{ dot_background_inactive.rgba }});
+    --input-background: rgb({{ input_background.rgba }});
+    --input-foreground: rgb({{ input_color.rgba }});
+    --input-placeholder: rgb({{ input_placeholder.rgba }});
+    --input-border-color: rgb({{ input_border_color.rgba }});
+    --input-uncheck-color: rgb({{ input_uncheck_color.rgba }});
+    --input-checked-color: rgb({{ input_checked_color.rgba }});
+    --color-default-price: rgb({{ default_price_color.rgba }});
+    --color-sale-price: rgb({{ sale_price_color.rgba }});
+    --color-compare-price: rgb({{ compare_price_color.rgba }});
+    --color-error: rgb({{ error_color.rgba }});
+    --background-error: rgb({{ error_background.rgba }});
+    --color-success: rgb({{ success_color.rgba }});
+    --background-success: rgb({{ success_background.rgba }});
+    --color-info: rgb({{ info_color.rgba }});
+    --background-info: rgb({{ info_background.rgba }});
+    --color-shadow: rgb({{ shadow_color.rgba }});
+    --color-shadow-4: {{ shadow_color | color_modify: 'alpha', 0.04 }};
+    --color-shadow-5: {{ shadow_color | color_modify: 'alpha', 0.05 }};
+    --color-shadow-8: {{ shadow_color | color_modify: 'alpha', 0.08 }};
+    --color-shadow-10: {{ shadow_color | color_modify: 'alpha', 0.1 }};
+    --color-shadow-15: {{ shadow_color | color_modify: 'alpha', 0.15 }};
+    --color-shadow-20: {{ shadow_color | color_modify: 'alpha', 0.2 }};
+    --color-shadow-25: {{ shadow_color | color_modify: 'alpha', 0.25 }};
+    --color-shadow-30: {{ shadow_color | color_modify: 'alpha', 0.3 }};
+    --color-shadow-50: {{ shadow_color | color_modify: 'alpha', 0.5 }};
+    --color-shadow-100: {{ shadow_color | color_modify: 'alpha', 1 }};
+    --product-card-box-shadow: 0rem 0rem 1.6rem 0rem rgba(0, 0, 0, 0.051);
+    --media-border-width: {{ settings.media_border_thickness }}px;
+    --media-border-style: {{ settings.media_border_style | default: 'solid' }};
+    --media-radius: {{ settings.media_radius }}px;
+    --page-width: {{ settings.page_width }}px;
+    --caption-background: rgb({{ caption_background.rgba }});
+    --caption-foreground: rgb({{ caption_color.rgba }});
+    {%- liquid
+      assign product_title_line_text = settings.product_title_line_text
+      assign product_title_font = settings.product_title_font
+      assign product_title_text_size_desktop = settings.product_title_text_size_desktop
+      assign product_title_text_size_mobile = settings.product_title_text_size_mobile
+      assign product_title_text_size_tablet = product_title_text_size_desktop | times: 0.7 | round | at_least: product_title_text_size_mobile
+      assign product_title_text_thickness = settings.product_title_text_thickness
+      assign product_title_letter_spacing = settings.product_title_letter_spacing
+      assign product_title_line_height = settings.product_title_line_height
+      assign product_title_text_transform = settings.product_title_text_transform
+      assign product_button_background_color = settings.product_button_background
+      assign product_button_background_gradient = settings.product_button_background_gradient | default: product_button_background_color
+      assign product_button_text_color = settings.product_button_text
+      assign product_button_border_color = settings.product_button_border
+      assign product_button_background_color_hover = settings.product_button_background_hover
+      assign product_button_background_gradient_hover = settings.product_button_background_gradient_hover | default: product_button_background_color_hover
+      assign product_button_text_color_hover = settings.product_button_text_hover
+      assign product_button_border_color_hover = settings.product_button_border_hover
+    -%}
+    --product-card-title-ellipsis: {% if product_title_line_text != 'full' %}{{ product_title_line_text }}{% else %}100{% endif %};
+    --product-card-title-font-family: {% if product_title_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --product-card-title-font-size-desktop: {{product_title_text_size_desktop }}px;
+    --product-card-title-font-size-tablet: {{ product_title_text_size_tablet }}px;
+    --product-card-title-font-size-mobile: {{ product_title_text_size_mobile }}px;
+    --product-card-title-font-weight: {{ product_title_text_thickness }};
+    --product-card-title-letter-spacing: {{ product_title_letter_spacing | divided_by: 1000.0 }}em;
+    --product-card-title-line-height: {{ product_title_line_height | divided_by: 100.0 }};
+    --product-card-title-text-transform: {{ product_title_text_transform }};
+    --product-color-button: rgb({{ product_button_background_color.rgba }});
+    --product-gradient-button: {{ product_button_background_gradient }};
+    --product-color-button-text: rgb({{ product_button_text_color.rgba }});
+    --product-color-button-border: rgb({{ product_button_border_color.rgba }});
+    --product-color-button-text-hover: rgb({{ product_button_text_color_hover.rgba }});
+    --product-gradient-button-hover: {{ product_button_background_gradient_hover }};
+    --product-color-button-hover: rgb({{ product_button_background_color_hover.rgba }});
+    --product-color-button-border-hover: rgb({{ product_button_border_color_hover.rgba }});
+    {%- liquid
+      assign collection_title_font = settings.collection_title_font
+      assign collection_title_text_size_desktop = settings.collection_title_text_size_desktop
+      assign collection_title_text_size_mobile = settings.collection_title_text_size_mobile
+      assign collection_title_text_size_tablet = collection_title_text_size_desktop | times: 0.7 | round | at_least: collection_title_text_size_mobile
+      assign collection_title_text_thickness = settings.collection_title_text_thickness
+      assign collection_title_letter_spacing = settings.collection_title_letter_spacing
+      assign collection_title_line_height = settings.collection_title_line_height
+      assign collection_title_text_transform = settings.collection_title_text_transform
+    -%}
+    --collection-card-title-font-family: {% if collection_title_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --collection-card-title-font-size-desktop: {{collection_title_text_size_desktop }}px;
+    --collection-card-title-font-size-tablet: {{ collection_title_text_size_tablet }}px;
+    --collection-card-title-font-size-mobile: {{ collection_title_text_size_mobile }}px;
+    --collection-card-title-font-weight: {{ collection_title_text_thickness }};
+    --collection-card-title-letter-spacing: {{ collection_title_letter_spacing | divided_by: 1000.0 }}em;
+    --collection-card-title-line-height: {{ collection_title_line_height | divided_by: 100.0 }};
+    --collection-card-title-text-transform: {{ collection_title_text_transform }};
+    {%- liquid
+      assign blog_title_font = settings.blog_title_font
+      assign blog_title_text_size_desktop = settings.blog_title_text_size_desktop
+      assign blog_title_text_size_mobile = settings.blog_title_text_size_mobile
+      assign blog_title_text_size_tablet = blog_title_text_size_desktop | times: 0.7 | round | at_least: blog_title_text_size_mobile
+      assign blog_title_text_thickness = settings.blog_title_text_thickness
+      assign blog_title_letter_spacing = settings.blog_title_letter_spacing
+      assign blog_title_line_height = settings.blog_title_line_height
+      assign blog_title_text_transform = settings.blog_title_text_transform
+    -%}
+    --blog-card-title-font-family: {% if blog_title_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --blog-card-title-font-size-desktop: {{blog_title_text_size_desktop }}px;
+    --blog-card-title-font-size-tablet: {{ blog_title_text_size_tablet }}px;
+    --blog-card-title-font-size-mobile: {{ blog_title_text_size_mobile }}px;
+    --blog-card-title-font-weight: {{ blog_title_text_thickness }};
+    --blog-card-title-letter-spacing: {{ blog_title_letter_spacing | divided_by: 1000.0 }}em;
+    --blog-card-title-line-height: {{ blog_title_line_height | divided_by: 100.0 }};
+    --blog-card-title-text-transform: {{ blog_title_text_transform }};
+    {%- liquid
+      assign popup_radius = settings.popup_radius
+      assign popup_border_thickness = settings.popup_border_thickness
+      assign popup_border_opacity = settings.popup_border_opacity
+      assign popup_shadow_horizontal_offset = settings.popup_shadow_horizontal_offset
+      assign popup_shadow_vertical_offset = settings.popup_shadow_vertical_offset
+      assign popup_shadow_blur = settings.popup_shadow_blur
+      assign popup_background = settings.popup_background
+      assign popup_text_color = settings.popup_text_color
+    -%}
+    --popup-border-width: {{ popup_border_thickness }}px;
+    --popup-border-opacity: {{ popup_border_opacity | divided_by: 100.0 }};
+    --popup-corner-radius: {{ popup_radius }}px;
+    --popup-shadow-horizontal-offset: {{ popup_shadow_horizontal_offset }}px;
+    --popup-shadow-vertical-offset: {{ popup_shadow_vertical_offset }}px;
+    --popup-shadow-blur-radius: {{ popup_shadow_blur }}px;
+    --popup-color-background: {{ popup_background.red }}, {{ popup_background.green }}, {{ popup_background.blue }};
+    --popup-color-foreground: {{ popup_text_color.red }}, {{ popup_text_color.green }}, {{ popup_text_color.blue }};
+    {%- liquid
+      assign drawer_radius = settings.drawer_radius
+      assign drawer_border_thickness = settings.drawer_border_thickness
+      assign drawer_border_opacity = settings.drawer_border_opacity
+      assign drawer_shadow_horizontal_offset = settings.drawer_shadow_horizontal_offset
+      assign drawer_shadow_vertical_offset = settings.drawer_shadow_vertical_offset
+      assign drawer_shadow_blur = settings.drawer_shadow_blur
+      assign drawer_background = settings.drawer_background
+      assign drawer_text_color = settings.drawer_text_color
+    -%}
+    --drawer-radius: {{ drawer_radius }}px;
+    --drawer-border-width: {{ drawer_border_thickness }}px;
+    --drawer-border-opacity: {{ drawer_border_opacity | divided_by: 100.0 }};
+    --drawer-shadow-horizontal-offset: {{ drawer_shadow_horizontal_offset }}px;
+    --drawer-shadow-vertical-offset: {{ drawer_shadow_vertical_offset }}px;
+    --drawer-shadow-blur-radius: {{ drawer_shadow_blur }}px;
+    --drawer-color-background: {{ drawer_background.red }}, {{ drawer_background.green }}, {{ drawer_background.blue }};
+    --drawer-color-foreground: {{ drawer_text_color.red }}, {{ drawer_text_color.green }}, {{ drawer_text_color.blue }};
+    {%- liquid
+      assign spacing_sections_desktop = settings.spacing_sections
+      if spacing_sections_desktop < 24
+        assign spacing_sections_mobile = spacing_sections_desktop
+      else
+        assign spacing_sections_mobile = spacing_sections_desktop | times: 0.5 | round | at_least: 20
+      endif
+      if spacing_sections_desktop < 32
+        assign spacing_sections_tablet = spacing_sections_desktop
+      else
+        assign spacing_sections_tablet = spacing_sections_desktop | times: 0.75 | round | at_least: 30
+      endif
+      assign section_heading_font = settings.section_heading_font
+      assign section_heading_text_size_desktop = settings.section_heading_text_size_desktop
+      assign section_heading_text_size_mobile = settings.section_heading_text_size_mobile
+      assign section_heading_text_size_tablet = section_heading_text_size_desktop | times: 0.7 | round | at_least: section_heading_text_size_mobile
+      assign section_heading_text_thickness = settings.section_heading_text_thickness
+      assign section_heading_letter_spacing = settings.section_heading_letter_spacing
+      assign section_heading_line_height = settings.section_heading_line_height
+      assign section_heading_text_transform = settings.section_heading_text_transform
+      assign section_description_text_size = settings.section_description_text_size
+      assign section_description_text_thickness = settings.section_description_text_thickness
+      assign section_description_letter_spacing = settings.section_description_letter_spacing
+      assign section_description_line_height = settings.section_description_line_height
+      assign section_description_text_transform = settings.section_description_text_transform
+    -%}
+    --spacing-sections-desktop: {{ spacing_sections_desktop }}px;
+    --spacing-sections-tablet: {{ spacing_sections_tablet }}px;
+    --spacing-sections-mobile: {{ spacing_sections_mobile }}px;
+    --grid-base: 16px;
+    --grid-base-small: 8px;
+    --grid-base-medium: 24px;
+    --grid-base-large: 32px;
+    --grid-base-wide: 48px;
+    --section-heading-font-family: {% if section_heading_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --section-heading-font-size-desktop: {{ section_heading_text_size_desktop }}px;
+    --section-heading-font-size-tablet: {{ section_heading_text_size_tablet }}px;
+    --section-heading-font-size-mobile: {{ section_heading_text_size_mobile }}px;
+    --section-heading-font-weight: {{ section_heading_text_thickness }};
+    --section-heading-letter-spacing: {{ section_heading_letter_spacing | divided_by: 1000.0 }}em;
+    --section-heading-line-height: {{ section_heading_line_height | divided_by: 100.0 }};
+    --section-heading-text-transform: {{ section_heading_text_transform }};
+    --section-description-font-size: {{ section_description_text_size }}px;
+    --section-description-font-weight: {{ section_description_text_thickness }};
+    --section-description-letter-spacing: {{ section_description_letter_spacing | divided_by: 1000.0 }}em;
+    --section-description-line-height: {{ section_description_line_height | divided_by: 100.0 }};
+    --section-description-text-transform: {{ section_description_text_transform }};
+    {%- liquid
+      assign button_font = settings.button_font
+      assign button_font_size = settings.button_font_size
+      assign button_thickness = settings.button_thickness
+      assign button_letter_spacing = settings.button_letter_spacing
+      assign button_text_transform = settings.button_text_transform
+      assign buttons_radius = settings.buttons_radius
+      assign buttons_border_thickness = settings.buttons_border_thickness
+      assign buttons_shadow_horizontal_offset = settings.buttons_shadow_horizontal_offset
+      assign buttons_shadow_vertical_offset = settings.buttons_shadow_vertical_offset
+      assign buttons_shadow_blur = settings.buttons_shadow_blur
+    -%}
+    --buttons-font-family: {% if button_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --buttons-font-size: {{ button_font_size }}px;
+    --buttons-font-weight: {{ button_thickness }};
+    --buttons-letter-spacing: {{ button_letter_spacing | divided_by: 1000.0 }}em;
+    --buttons-text-transform: {{ button_text_transform }};
+    --buttons-radius: {{ buttons_radius }}px;
+    --buttons-border-width: {{ buttons_border_thickness }}px;
+    --buttons-shadow-horizontal-offset: {{ buttons_shadow_horizontal_offset }}px;
+    --buttons-shadow-vertical-offset: {{ buttons_shadow_vertical_offset }}px;
+    --buttons-shadow-blur-radius: {{ buttons_shadow_blur }}px;
+    {%- liquid
+      assign inputs_radius = settings.inputs_radius
+      assign inputs_border_thickness = settings.inputs_border_thickness
+      assign inputs_shadow_horizontal_offset = settings.inputs_shadow_horizontal_offset
+      assign inputs_shadow_vertical_offset = settings.inputs_shadow_vertical_offset
+      assign inputs_shadow_blur = settings.inputs_shadow_blur
+    -%}
+    --inputs-radius: {{ inputs_radius }}px;
+    --inputs-border-width: {{ inputs_border_thickness }}px;
+    --inputs-shadow-horizontal-offset: {{ inputs_shadow_horizontal_offset }}px;
+    --inputs-shadow-vertical-offset: {{ inputs_shadow_vertical_offset }}px;
+    --inputs-shadow-blur-radius: {{ inputs_shadow_blur }}px;
+    {%- liquid
+      assign variant_pills_radius = settings.variant_pills_radius
+      assign variant_pills_border_thickness = settings.variant_pills_border_thickness
+      assign variant_pills_border_opacity = settings.variant_pills_border_opacity
+    -%}
+    --variant-pills-radius: {{ variant_pills_radius }}px;
+    --variant-pills-border-width: {{ variant_pills_border_thickness }}px;
+    --variant-pills-border-opacity: {{ variant_pills_border_opacity | divided_by: 100.0 }};
+    {%- liquid
+      assign badges_border_thickness = settings.badges_border_thickness
+      assign badges_border_radius = settings.badges_border_radius
+      assign sale_badge_color = settings.sale_badge_color
+      assign sale_badge_background = settings.sale_badge_background
+      assign sale_badge_border = settings.sale_badge_border
+      assign sold_out_badge_color = settings.sold_out_badge_color
+      assign sold_out_badge_background = settings.sold_out_badge_background
+      assign sold_out_badge_border = settings.sold_out_badge_border
+      assign new_badge_color = settings.new_badge_color
+      assign new_badge_background = settings.new_badge_background
+      assign new_badge_border = settings.new_badge_border
+      assign custom_badge_color = settings.custom_badge_color
+      assign custom_badge_background = settings.custom_badge_background
+      assign custom_badge_border = settings.custom_badge_border
+    -%}
+    --badges-border-width: {{ badges_border_thickness }}px;
+    --badges-border-radius: {{ badges_border_radius }}px;
+    --sale-badge-color: rgb({{ sale_badge_color.rgba }});
+    --sale-badge-background: rgb({{ sale_badge_border.rgba }});
+    --sale-badge-border: rgb({{ sale_badge_background.rgba }});
+    --sold-out-badge-color: rgb({{ sold_out_badge_color.rgba }});
+    --sold-out-badge-background: rgb({{ sold_out_badge_background.rgba }});
+    --sold-out-badge-border: rgb({{ sold_out_badge_border.rgba }});
+    --new-badge-color: rgb({{ new_badge_color.rgba }});
+    --new-badge-background: rgb({{ new_badge_background.rgba }});
+    --new-badge-border: rgb({{ new_badge_border.rgba }});
+    --custom-badge-color: rgb({{ custom_badge_color.rgba }});
+    --custom-badge-background: rgb({{ custom_badge_background.rgba }});
+    --custom-badge-border: rgb({{ custom_badge_border.rgba }});
+    --progress-bar-background: rgb({{ progress_bar_background.rgba }});
+    --progress-bar-color: rgb({{ progress_bar_color.rgba }});
+    --tag-background: rgb({{ tag_background.rgba }});
+    --tag-color: rgb({{ tag_color.rgba }});
+    --page-padding-inline: 1.6rem;
+    --page-padding-block: 0rem;
+    --duration-short: 150ms;
+    --duration-default: 300ms;
+    --duration-long: 500ms;
+    --duration-extra-long: 750ms;
+    --z-index-temporary: 5;
+    --z-index-lowest: -1;
+    --z-index-flat: 1;
+    --z-index-base: 0;
+    --z-index-highest: 10;
+    --line-height-base: 0;
+    --line-height-lowest: 1;
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+    --line-height-loose: 1.8;
+    --letter-spacing-tight: -0.03em;
+    --letter-spacing-base: 0;
+    --letter-spacing-loose: 0.03em;
+    --overlay-gradient: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5) 35.5%, rgba(0, 0, 0, 1) 100%);
+    --overlay-color: #000000FF;
+    --cart-bubble-background: rgb({{ cart_bubble_background.rgba }});
+    --cart-bubble-color: rgb({{ cart_bubble_color.rgba }});
+    {% if template.suffix == 'hogue-hunting' %}
+      {%- assign hogue_hunting_accent_color = '#F47B20' -%}
+      --color-button: {{ hogue_hunting_accent_color }};
+      --gradient-button: {{ hogue_hunting_accent_color }};
+      --color-button-border: {{ hogue_hunting_accent_color }};
+      --gradient-tertiary-button-hover: {{ hogue_hunting_accent_color }};
+      --color-tertiary-button-hover: {{ hogue_hunting_accent_color }};
+      --color-link-hover: {{ hogue_hunting_accent_color }};
+      --color-link-active: {{ hogue_hunting_accent_color }};
+      --color-rating-full: {{ hogue_hunting_accent_color }};
+      --hotspot-color: {{ hogue_hunting_accent_color }};
+      --caption-foreground: {{ hogue_hunting_accent_color }};
+      --product-color-button: {{ hogue_hunting_accent_color }};
+      --product-gradient-button: {{ hogue_hunting_accent_color }};
+      --product-color-button-border: {{ hogue_hunting_accent_color }};
+      --new-badge-background: {{ hogue_hunting_accent_color }};
+      --new-badge-border: {{ hogue_hunting_accent_color }};
+      --progress-bar-color: {{ hogue_hunting_accent_color }};
+      --tag-background: {{ hogue_hunting_accent_color }};
+      --cart-bubble-background: {{ hogue_hunting_accent_color }};
+    {% endif %}
+    {% if template.suffix == 'hogue-hunting' %}
+      {%- capture hogue_hunting_accent_rgb -%}
+        {{ hogue_hunting_accent_color | color_extract: 'red' }}, {{ hogue_hunting_accent_color | color_extract: 'green' }}, {{ hogue_hunting_accent_color | color_extract: 'blue' }}
+      {%- endcapture -%}
+      --primary-brand-color-background: {{ hogue_hunting_accent_rgb }};
+      --primary-brand-color-foreground: {{ hogue_hunting_accent_rgb }};
+      --secondary-brand-color-foreground: {{ hogue_hunting_accent_rgb }};
+      {% for brand_color in shop.brand.colors.secondary %}
+        --secondary-brand-color-background-{{ forloop.index0 }}: {{ hogue_hunting_accent_rgb }};
+      {% endfor %}
+    {% else %}
+      {% if shop.brand.colors.primary.size > 0 %}
+        --primary-brand-color-background: {{ shop.brand.colors.primary[0].background.red }}, {{ shop.brand.colors.primary[0].background.green }}, {{ shop.brand.colors.primary[0].background.blue }};
+        --primary-brand-color-foreground: {{ shop.brand.colors.primary[0].foreground.red }}, {{ shop.brand.colors.primary[0].foreground.green }}, {{ shop.brand.colors.primary[0].foreground.blue }};
+      {% endif %}
+      {% if shop.brand.colors.secondary.size > 0 %}
+        --secondary-brand-color-foreground: {{ shop.brand.colors.secondary[0].foreground.red }}, {{ shop.brand.colors.secondary[0].foreground.green }}, {{ shop.brand.colors.secondary[0].foreground.blue }};
+        {% for brand_color in shop.brand.colors.secondary %}
+          --secondary-brand-color-background-{{ forloop.index0 }}: {{ brand_color.background.red }}, {{ brand_color.background.green }}, {{ brand_color.background.blue }};
+        {% endfor %}
+      {% endif %}
+    {% endif %}
+    --product-placeholder: url({{ settings.product_placeholder_image | image_url: width: 800 }});
+    --collection-placeholder: url({{ settings.collection_placeholder_image | image_url: width: 800 }});
+    --article-placeholder: url({{ settings.article_placeholder_image | image_url: width: 800 }});
+  }
+{%- endstyle -%}
+{{ 'vendor.css' | asset_url | stylesheet_tag }}

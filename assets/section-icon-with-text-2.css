@@ -1,0 +1,80 @@
+.section__icon-with-text-2 .card{
+  background: transparent;
+}
+
+.section__icon-with-text-2 .card .card__icon{
+  line-height: var(--line-height-base, 0);
+  font-size: 0;
+}
+
+.section__icon-with-text-2 .card .card__icon .svg-wrapper,
+.section__icon-with-text-2 .card .card__icon .media-wrapper {
+  width: 7.5rem;
+  height: 7.5rem;
+  display: inline-block;
+}
+
+.section__icon-with-text-2 .card .card__content {
+  padding: 0;
+}
+
+.section__icon-with-text-2 .card .card__heading {
+  --font-family: var(--font-heading-family);
+  --font-size: var(--card-heading-font-size-mobile);
+  --font-weight: bold;
+  --text-transform: inherit;
+  --letter-spacing: var(--heading-letter-spacing);
+  --line-height: var(--heading-line-height, 1.2);
+  margin-top: 0;
+  margin-bottom: 0.6rem;
+}
+
+.section__icon-with-text-2 .card .card__text {
+  --ellipsis: 4;
+  margin-bottom: 0.8rem;
+}
+
+.section__icon-with-text-2 .card .card__text:last-child{
+  margin-bottom: 0!important;
+}
+
+@media screen and (min-width: 750px) {
+  .section__icon-with-text-2 .card .card__icon .svg-wrapper,
+  .section__icon-with-text-2 .card .card__icon .media-wrapper {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  .section__icon-with-text-2 .card .card__heading {
+    --font-size: var(--card-heading-font-size-tablet);
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__icon-with-text-2 .card .card__icon .svg-wrapper,
+  .section__icon-with-text-2 .card .card__icon .media-wrapper {
+    width: 8.5rem;
+    height: 8.5rem;
+    display: inline-block;
+  }
+
+  .section__icon-with-text-2 .card .card__content {
+    gap: var(--grid-base, 1.6rem);
+  }
+
+  .section__icon-with-text-2 .card .card__heading {
+    --font-size: var(--card-heading-font-size-desktop);
+  }
+
+  .section__icon-with-text-2 .card .card__text{
+    margin-bottom: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__icon-with-text-2 .card .card__icon .svg-wrapper,
+  .section__icon-with-text-2 .card .card__icon .media-wrapper {
+    width: 9rem;
+    height: 9rem;
+  }
+}

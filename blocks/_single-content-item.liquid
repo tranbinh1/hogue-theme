@@ -1,0 +1,114 @@
+{%- capture content -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+{%- if content != blank -%}
+  {%- liquid
+    assign desktop_content_position = block.settings.desktop_content_position
+    assign mobile_content_position = block.settings.mobile_content_position
+    assign desktop_content_alignment = block.settings.desktop_content_alignment
+    assign mobile_content_alignment = block.settings.mobile_content_alignment
+  -%}
+  <div
+    class="banner__content banner__content-no-padding banner__content--{{ desktop_content_position }} banner__content--{{ mobile_content_position }}-small relative border-box"
+    {{ block.shopify_attributes }}
+  >
+    <div class="banner__box banner__box--padding border-box inline-flex w-full whitespace-normal">
+      <div class="banner__box-wrapper inline-flex flex-column {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small w-full flex-auto">
+        {{ content }}
+        <!-- CUSTOM_REGION: CONTENT -->
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Single content item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "desktop_content_position",
+      "options": [
+        {
+          "value": "top-center",
+          "label": "Top"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom"
+        }
+      ],
+      "default": "middle-center",
+      "label": "Desktop content position"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_position",
+      "options": [
+      {
+        "value": "top",
+        "label": "Top"
+      },
+      {
+        "value": "middle",
+        "label": "Middle"
+      },
+      {
+        "value": "bottom",
+        "label": "Bottom"
+      }],
+      "default": "middle",
+      "label": "Mobile content position"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "center",
+      "label": "Mobile content alignment"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_caption"
+    },
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "_text"
+    },
+    {
+      "type": "_buttons"
+    },
+    {
+      "type": "_links"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Single content item",
+      "blocks": [
+        {
+          "type": "_heading"
+        },
+        {
+          "type": "_text"
+        },
+        {
+          "type": "_buttons"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

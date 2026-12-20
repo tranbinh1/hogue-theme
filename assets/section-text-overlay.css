@@ -1,0 +1,156 @@
+.card-text-overlay .card__media .media > img{
+  transition: transform var(--duration-default) cubic-bezier(0, 0, 0.17, 0.61);
+}
+
+.card-text-overlay.show-content .card__media .media > img{
+  transform: scale(1.3);
+}
+
+.card-text-overlay .card__content,
+.card-text-overlay .card__information.card__information--overlay {
+  position: absolute;
+  inset: 0;
+  padding: 1.6rem;
+}
+
+.card-text-overlay .card__information.card__information--overlay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: var(--duration-default) ease-in-out;
+  transition-property: opacity;
+}
+
+.card-text-overlay.show-content .card__information:not(.card__information--overlay){
+  opacity: 0;
+  visibility: hidden;
+}
+
+.card-text-overlay.show-content .card__information.card__information--overlay{
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.card-text-overlay.not-image .card__inner {
+  padding-bottom: 100%;
+}
+
+.card-text-overlay .card__heading {
+  --font-family: var(--font-body-family);
+  --font-size: var(--card-heading-font-size-mobile);
+  --font-weight: bold;
+  --text-transform: capitalize;
+  --letter-spacing: var(--letter-spacing-base, 0);
+  --line-height: var(--line-height-tight, 1.2);
+}
+
+.card-text-overlay .card__text,
+.card-text-overlay .card__text * {
+  font-weight: 600;
+}
+
+.card-text-overlay .card-toggle{
+  bottom: 2.4rem;
+  right: 2.4rem;
+  z-index: calc(var(--z-index-temporary, 5) - 3);
+  line-height: var(--line-height-base, 0);
+}
+
+.card-text-overlay .card-toggle__button {
+  --point-size: 4rem;
+  --horizontal-size: 1.6rem;
+  --vertical-size: .2rem;
+  padding: 0;
+  width: var(--point-size);
+  height: var(--point-size);
+  background: transparent;
+  border: 0.25rem solid currentColor;
+  color: rgba(var(--color-white), 1);
+}
+
+.card-text-overlay .card-toggle__button::before{
+  content: none;
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.16;
+  border-radius: 100%;
+}
+
+.card-text-overlay .card-toggle__button-icon{
+  transition: transform var(--duration-default) ease;
+  will-change: transform;
+}
+
+.card-text-overlay .card-toggle__button-icon::before,
+.card-text-overlay .card-toggle__button-icon::after{
+  content: '';
+  color: currentColor;
+  background: currentColor;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: .2rem;
+  transform: translate3D(-50%, -50%, 0) rotate(0);
+  transition: all var(--duration-default) ease;
+}
+
+.card-text-overlay .card-toggle__button-icon::before{
+  width: var(--horizontal-size);
+  height: var(--vertical-size);
+}
+
+.card-text-overlay .card-toggle__button-icon::after{
+  width: var(--vertical-size);
+  height: var(--horizontal-size);
+}
+
+.card-text-overlay .card-toggle__button:hover .card-toggle__button-icon,
+.card-text-overlay.show-content .card-toggle__button .card-toggle__button-icon{
+  transform: rotate(135deg);
+}
+
+@media screen and (min-width: 750px) {
+  .card-text-overlay .card__heading {
+    --font-size: var(--card-heading-font-size-tablet);
+  }
+}
+
+@media (min-width: 750px) and (max-width: 1032px) {
+  .card-text-overlay .card-toggle__button{
+    bottom: 1.6rem;
+    right: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .card-text-overlay .card__content,
+  .card-text-overlay .card__information.card__information--overlay {
+    padding: 2.4rem;
+  }
+
+  .card-text-overlay .card__heading{
+    --font-size: var(--card-heading-font-size-desktop);
+  }
+
+  .card-text-overlay .card-toggle__button{
+    --point-size: 4.667rem;
+    --horizontal-size: 2.2rem;
+    --vertical-size: .25rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .card-text-overlay .card__content,
+  .card-text-overlay .card__information.card__information--overlay {
+    padding: 3.2rem;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .card-text-overlay .card__content,
+  .card-text-overlay .card__information.card__information--overlay {
+    padding: 4rem;
+  }
+}

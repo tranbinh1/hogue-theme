@@ -1,0 +1,28 @@
+{%- if desktop_image != blank -%}
+  <picture class="{{ picture_classes }}">
+    {%- if mobile_image != blank -%}
+      <source
+        media="(max-width: 749px)"
+        srcset="
+					{{ mobile_image | image_url: width: '400x' }} 400w,
+					{{ mobile_image | image_url: width: '600x' }} 600w,
+					{{ mobile_image | image_url: width: '800x' }} 800w,
+					{{ mobile_image | image_url: width: '1000x' }} 1000w"
+        width="{{ mobile_image.width }}"
+        height="{{ mobile_image.height }}"
+      >
+    {%- endif -%}
+    {% render 'image',
+      image: desktop_image,
+      class: 'motion-reduce',
+      loading: loading,
+      sizes: sizes,
+      widths: widths,
+      default_width: default_width,
+      fetch_priority: fetch_priority
+    %}
+  </picture>
+{%- else -%}
+  {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+  <span class="visually-hidden">{{ shop.name | escape }}</span>
+{%- endif -%}

@@ -1,0 +1,79 @@
+{% comment %}
+  Renders a instagram card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-instagram', card_instagram: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign default_width = default_width | default: 1500
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+-%}
+<div class="card-wrapper relative">
+  <div class="card card-instagram border-box">
+    <div class="card__inner relative">
+      <a class="card__media"
+        {%- if card_instagram.image_url != empty -%}
+          href="{{ card_instagram.image_url}}"
+        {%- else -%}
+          role="link"
+          aria-disabled="true"
+        {%- endif -%}
+      >
+        <image-animation
+          class="card__media-wrapper media-wrapper media-wrapper--style"
+          data-image-animate="{{ image_loading_effect }}"
+        >
+          <div class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+            {% if media_aspect_ratio == 'adapt' %}
+              style="padding-bottom: {{ 1 | divided_by: highest_ratio | times: 100 }}%;"
+            {% endif %}
+          >
+            {%- if card_instagram.image != blank -%}
+              {% render 'image',
+                image: card_instagram.image,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              %}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </div>
+        </image-animation>
+        {% comment %} {%- if card_instagram.image_url != empty -%}
+          <div class="media__icon flex items-center center rounded-full absolute gradient">
+            <span class="svg-wrapper svg-wrapper--full inline-flex items-center">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-instagram"></svg>
+            </span>
+          </div>
+        {%- endif -%} {% endcomment %}
+      </a>
+      {%- if card_instagram.button_label != blank -%}
+        <div class="card__content card__content--center center">
+          <div class="card__information">
+            <div class="card__buttons">
+              <div class="card__button">
+                {% render 'button',
+                  button_label: card_instagram.button_label,
+                  button_link: card_instagram.button_link,
+                  button_type: card_instagram.button_type,
+                  button_style: card_instagram.button_style,
+                  button_size: card_instagram.button_size,
+                  button_shape: card_instagram.button_shape,
+                  button_outlined: card_instagram.button_outlined,
+                  button_class: ''
+                %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

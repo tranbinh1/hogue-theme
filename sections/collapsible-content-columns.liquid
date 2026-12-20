@@ -1,0 +1,589 @@
+{%- assign show_collapsible_content_columns = true -%}
+{%- if template.name == 'product' and product.metafields.custom.accordions.value == blank -%}
+  {%- assign show_collapsible_content_columns = false -%}
+{%- endif -%}
+
+{%- if show_collapsible_content_columns -%}
+{{ 'section-collapsible-content-columns.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  capture banner_1
+    content_for 'block', type: '_single-banner', id: 'banner-1'
+  endcapture
+  capture banner_2
+    content_for 'block', type: '_single-banner', id: 'banner-2'
+  endcapture
+  capture collapsible_heading
+    content_for 'block', type: '_heading', id: 'heading'
+  endcapture
+  capture collapsible_text
+    content_for 'block', type: '_text', id: 'text'
+  endcapture
+  capture collapsible_group
+    content_for 'blocks'
+  endcapture
+  assign banner_1 = banner_1 | strip
+  assign banner_2 = banner_2 | strip
+  assign collapsible_heading = collapsible_heading | strip
+  assign collapsible_text = collapsible_text | strip
+  assign collapsible_group = collapsible_group | strip
+  assign has_collapsible_content = false
+  assign collapsible_group_settings = collapsible_group | split: "collapsible-group-settings " | last | split: " -->" | first
+  assign collapsible_title_font = collapsible_group_settings | split: "title-font=" | last | split: " " | first
+  assign collapsible_title_size_desktop = collapsible_group_settings | split: "title-size-desktop=" | last | split: " " | first
+  assign collapsible_title_size_mobile = collapsible_group_settings | split: "title-size-mobile=" | last | split: " " | first
+  assign collapsible_title_style = collapsible_group_settings | split: "title-style=" | last | split: " " | first
+  assign collapsible_title_thickness = collapsible_group_settings | split: "title-thickness=" | last | split: " " | first
+  assign collapsible_title_letter_spacing = collapsible_group_settings | split: "title-letter-spacing=" | last | split: " " | first
+  assign collapsible_title_line_height = collapsible_group_settings | split: "title-line-height=" | last | split: " " | first
+  assign collapsible_content_size_desktop = collapsible_group_settings | split: "content-size-desktop=" | last | split: " " | first
+  assign collapsible_content_size_mobile = collapsible_group_settings | split: "content-size-mobile=" | last | split: " " | first
+  assign collapsible_content_thickness = collapsible_group_settings | split: "content-thickness=" | last | split: " " | first
+  assign collapsible_padding_top = collapsible_group_settings | split: "padding-top=" | last | split: " " | first
+  assign collapsible_padding_bottom = collapsible_group_settings | split: "padding-bottom=" | last | split: " " | first
+  assign collapsible_padding_top_mobile = collapsible_group_settings | split: "padding-top-mobile=" | last | split: " " | first
+  assign collapsible_padding_bottom_mobile = collapsible_group_settings | split: "padding-bottom-mobile=" | last | split: " " | first
+  assign collapsible_single_open = false
+  if collapsible_group_settings contains "single-open=true"
+    assign collapsible_single_open = true
+  endif
+  unless collapsible_heading == blank and collapsible_text == blank and collapsible_group == blank
+    assign has_collapsible_content = true
+  endunless
+  assign use_product_accordions = false
+  if template.name == 'product' and product.metafields.custom.accordions.value != blank
+    assign product_accordions = product.metafields.custom.accordions.value
+    assign use_product_accordions = true
+    assign has_collapsible_content = false
+    assign product_banners = product_accordions.banners.value
+    assign product_accordion_group = product_accordions.accordion_group.value
+    if product_accordion_group != blank
+      assign has_collapsible_content = true
+    endif
+  endif
+  assign visible_banner_count = 0
+  if use_product_accordions
+    assign visible_banner_count = product_banners.size
+  else
+    unless banner_1 == blank
+      assign visible_banner_count = visible_banner_count | plus: 1
+    endunless
+    unless banner_2 == blank
+      assign visible_banner_count = visible_banner_count | plus: 1
+    endunless
+  endif
+  assign columns_desktop = visible_banner_count
+  if has_collapsible_content
+    assign columns_desktop = columns_desktop | plus: 1
+  endif
+  assign columns_desktop = columns_desktop | at_least: 1
+  assign columns_tablet = visible_banner_count | at_least: 1
+  assign columns_mobile = 1
+  assign spacing_grid_desktop = section.settings.spacing_grid_desktop
+  assign spacing_grid_mobile = section.settings.spacing_grid_mobile
+  assign section_heading = section.settings.heading
+  if section_heading != blank
+    assign section_heading_tag = section.settings.heading_tag
+    assign section_heading_size = section.settings.heading_size
+    if section_heading_size == 'custom'
+      assign section_heading_size_desktop = section.settings.heading_size_desktop
+      assign section_heading_size_mobile = section.settings.heading_size_mobile
+      assign section_heading_size_tablet = section_heading_size_desktop | times: 0.7 | round | at_least: section_heading_size_mobile
+    endif
+  endif
+  assign enable_custom_colors = section.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = section.settings.background
+    assign background_gradient = section.settings.background_gradient | default: background_color
+    assign text_color = section.settings.text_color
+  endif
+-%}
+
+{%- if section_heading_size == 'custom' -%}
+  {%- capture section_heading_style -%}
+    style="
+      --section-heading-font-size-desktop: {{ section_heading_size_desktop }}px;
+      --section-heading-font-size-tablet: {{ section_heading_size_tablet }}px;
+      --section-heading-font-size-mobile: {{ section_heading_size_mobile }}px;
+    "
+  {%- endcapture -%}
+{%- endif -%}
+
+<div
+  class="section__collapsible-content-columns spacing spacing-mobile gradient"
+  style="
+    --padding-top: {{ section.settings.padding_top }}px;
+    --padding-bottom: {{ section.settings.padding_bottom }}px;
+    --padding-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    {% endif %}
+  "
+>
+  <div class="page-width{% if section.settings.full_width %} page-width--full{% endif %}">
+    {% render 'section-header',
+      heading: section_heading,
+      heading_tag: section_heading_tag,
+      heading_style: section_heading_style,
+      caption: section.settings.caption,
+      description: section.settings.description,
+      desktop_alignment: section.settings.desktop_alignment,
+      mobile_alignment: section.settings.mobile_alignment
+    %}
+    <div class="section__main max-w-full">
+      <div
+        class="collapsible-content-columns__grid contains-card contains-card--card grid grid--gap grid--{{ columns_desktop }}-col grid--{{ columns_mobile }}-col-mobile grid--{{ columns_tablet }}-col-tablet"
+        style="
+          --gap-desktop: {{ spacing_grid_desktop }}px;
+          --gap-mobile: {{ spacing_grid_mobile }}px;
+        "
+      >
+        {%- if use_product_accordions -%}
+          {%- for banner in product_banners -%}
+            {%- assign banner_video = banner.video.value -%}
+            {%- assign banner_video_id = banner_video.id | default: section.id | append: "-" | append: forloop.index -%}
+            <div class="collapsible-content-columns__item grid__item">
+              <div class="banner banner--hover relative">
+                <div class="banner__media relative">
+                  {%- if banner.video.value != blank -%}
+                    <video-media class="media media--transparent media--adapt" style="padding-bottom: {{ 1 | divided_by: banner.image.value.aspect_ratio | times: 100 }}%;" data-media-id="{{ banner_video_id }}" autoplay>
+                      <template>
+                        {{ banner_video | video_tag: playsinline: true, autoplay: true, loop: true, controls: false, muted: true, class: "w-full h-full object-cover" }}
+                      </template>
+                      {%- render "video-volumn-button", video_id: banner_video_id, is_muted: true -%}
+                      {%- render "video-toggle-button", video_id: banner_video_id, is_play: true -%}
+                    </video-media>
+                  {%- elsif banner.video_url.value != blank -%}
+                    {%- assign banner_video_url = banner.video_url.value -%}
+                    {%- if banner_video_url contains "youtube.com/watch" -%}
+                      {%- assign banner_video_id = banner_video_url | split: "v=" | last | split: "&" | first -%}
+                      {%- assign banner_video_url = "https://www.youtube.com/embed/" | append: banner_video_id -%}
+                    {%- elsif banner_video_url contains "youtu.be/" -%}
+                      {%- assign banner_video_id = banner_video_url | split: "youtu.be/" | last | split: "?" | first -%}
+                      {%- assign banner_video_url = "https://www.youtube.com/embed/" | append: banner_video_id -%}
+                    {%- elsif banner_video_url contains "vimeo.com/" -%}
+                      {%- assign banner_video_id = banner_video_url | split: "vimeo.com/" | last | split: "?" | first -%}
+                      {%- assign banner_video_url = "https://player.vimeo.com/video/" | append: banner_video_id -%}
+                    {%- endif -%}
+                    <video-media class="media media--transparent media--adapt" style="padding-bottom: {{ 1 | divided_by: banner.image.value.aspect_ratio | times: 100 }}%;" data-media-id="{{ banner_video_id }}" host="{% if banner_video_url contains "youtube.com" %}youtube{% else %}vimeo{% endif %}" autoplay>
+                      <template>
+                        <iframe class="w-full h-full" src="{{ banner_video_url }}{% if banner_video_url contains "?" %}&{% else %}?{% endif %}playsinline=1&controls=0&autoplay=1&mute=1&loop=1" title="Banner video" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                      </template>
+                      {%- render "video-volumn-button", video_id: banner_video_id, is_muted: true -%}
+                      {%- render "video-toggle-button", video_id: banner_video_id, is_play: true -%}
+                    </video-media>
+                  {%- else -%}
+                    <div class="media media--transparent media--adapt" style="padding-bottom: {{ 1 | divided_by: banner.image.value.aspect_ratio | times: 100 }}%;">
+                      {%- if banner.image.value != blank -%}
+                        {% render "image", image: banner.image.value, loading: "lazy", sizes: "50vw", widths: "375, 550, 750, 1100, 1500", default_width: 1500 %}
+                      {%- else -%}
+                        {{ "image" | placeholder_svg_tag: "placeholder-svg" }}
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- unless banner_1 == blank -%}
+            <div class="collapsible-content-columns__item grid__item">{{ banner_1 }}</div>
+          {%- endunless -%}
+          {%- unless banner_2 == blank -%}
+            <div class="collapsible-content-columns__item grid__item">{{ banner_2 }}</div>
+          {%- endunless -%}
+        {%- endif -%}
+        {%- if has_collapsible_content -%}
+          <div class="collapsible-content-columns__item collapsible-content-columns__item--collapsible grid__item">
+            <div class="collapsible-content-columns__content w-full">
+              {%- if use_product_accordions -%}
+                {%- assign product_accordion_group = product_accordions.accordion_group.value -%}
+                {%- if product_accordion_group != blank -%}
+                  {%- if product_accordion_group.heading.value != blank -%}
+                    <div class="heading__block element-spacing" style="--padding-top: 0px; --padding-bottom: 16px; --padding-top-mobile: 0px; --padding-bottom-mobile: 16px;">
+                      <h3 class="inline-richtext text-size text-font-heading text-thickness-extrabold text-uppercase" style="--text-size-desktop: 48px; --text-size-tablet: 40px; --text-size-mobile: 40px;">{{ product_accordion_group.heading.value }}</h3>
+                    </div>
+                  {%- endif -%}
+                  {%- if product_accordion_group.description.value != blank -%}
+                    {%- capture product_accordion_description -%}{{ product_accordion_group.description | metafield_tag }}{%- endcapture -%}
+                    <div class="text__block element-spacing" style="--padding-top: 0px; --padding-bottom: 16px; --padding-top-mobile: 0px; --padding-bottom-mobile: 16px;">
+                      {%- render 'text', text: product_accordion_description, text_class: 'text-size text-font-body text-thickness-medium', text_style: 'style="--text-size-desktop: 16px; --text-size-tablet: 16px; --text-size-mobile: 16px;"' -%}
+                    </div>
+                  {%- endif -%}
+                  <details-disclosures
+                    class="collapsible-group accordions details-disclosures element-spacing block w-full relative"{% if collapsible_single_open %} only-one{% endif %}
+                    style="
+                      --padding-top: {{ collapsible_padding_top }}px;
+                      --padding-bottom: {{ collapsible_padding_bottom }}px;
+                      --padding-top-mobile: {{ collapsible_padding_top_mobile }}px;
+                      --padding-bottom-mobile: {{ collapsible_padding_bottom_mobile }}px;
+                      --collapsible-title-font-family: {% if collapsible_title_font == "body" %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+                      --collapsible-title-text-size-desktop: {{ collapsible_title_size_desktop }}px;
+                      --collapsible-title-text-size-tablet: {{ collapsible_title_size_desktop | times: 0.7 | round | at_least: collapsible_title_size_mobile }}px;
+                      --collapsible-title-text-size-mobile: {{ collapsible_title_size_mobile }}px;
+                      --collapsible-title-text-thickness: {{ collapsible_title_thickness }};
+                      --collapsible-title-letter-spacing: {{ collapsible_title_letter_spacing | divided_by: 1000.0 }}em;
+                      --collapsible-title-line-height: {{ collapsible_title_line_height | divided_by: 100.0 }};
+                      --collapsible-title-text-transform: {{ collapsible_title_style }};
+                      --collapsible-content-text-size-desktop: {{ collapsible_content_size_desktop }}px;
+                      --collapsible-content-text-size-tablet: {{ collapsible_content_size_desktop | times: 0.7 | round | at_least: collapsible_content_size_mobile }}px;
+                      --collapsible-content-text-size-mobile: {{ collapsible_content_size_mobile }}px;
+                      --collapsible-content-text-thickness: {{ collapsible_content_thickness }};
+                    "
+                  >
+                    {%- for item in product_accordion_group.items.value -%}
+                      {%- assign item_details_attributes = blank -%}
+                      {%- if item.open_by_default.value -%}
+                        {%- assign item_details_attributes = 'open' -%}
+                      {%- endif -%}
+                      {%- assign item_title = item.title.value -%}
+                      {%- assign item_details_id = section.id | append: '-' | append: forloop.index -%}
+                      {%- capture item_content -%}
+                        {{ item.content | metafield_tag }}
+                      {%- endcapture -%}
+                      <details-disclosure class="collapsible-row accordion block">
+                        {%- liquid
+                          render 'details', details_label: item_title, details_content: item_content, details_id: item_details_id, details_attributes: item_details_attributes
+                        -%}
+                      </details-disclosure>
+                    {%- endfor -%}
+                  </details-disclosures>
+                {%- endif -%}
+              {%- else -%}
+                {{ collapsible_heading }}
+                {{ collapsible_text }}
+                {{ collapsible_group }}
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Collapsible (columns)",
+  "tag": "section",
+  "class": "section section-collapsible-content-columns",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup", "custom.menu"]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make section full width",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "default", "label": "Default" },
+        { "value": "custom", "label": "Custom" }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading size on desktop",
+      "default": 40,
+      "visible_if": "{{ section.settings.heading_size == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 14,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading size on mobile",
+      "default": 32,
+      "visible_if": "{{ section.settings.heading_size == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" },
+        { "value": "div", "label": "Div" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "select",
+      "id": "desktop_alignment",
+      "label": "Desktop alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_alignment",
+      "label": "Mobile alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Grid"
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Grid spacing on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_mobile",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Grid spacing on mobile",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Animations"
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_loading_effect",
+      "label": "Disable the image loading effect",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_hover_effect",
+      "label": "Disable the image hover effect",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 10
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_collapsible-group"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collapsible (columns)",
+      "blocks": [
+        {
+          "type": "_single-banner",
+          "static": true,
+          "id": "banner-1",
+          "blocks": [
+            {
+              "type": "_single-media-item",
+              "static": true,
+              "id": "single-media-item",
+              "settings": {
+                "image": "",
+                "image_ratio": "adapt",
+                "image_behavior": "none",
+                "image_overlay_opacity": 0,
+                "enable_video_autoplay": true,
+                "enable_video_looping": true,
+                "show_play_pause_button": false,
+                "enable_structured_data_schema": false,
+                "enable_custom_colors": false,
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              }
+            },
+            {
+              "type": "_single-content-item",
+              "static": true,
+              "id": "single-content-item",
+              "settings": {
+                "desktop_content_position": "middle-center",
+                "desktop_content_alignment": "center",
+                "mobile_content_alignment": "center"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_single-banner",
+          "static": true,
+          "id": "banner-2",
+          "blocks": [
+            {
+              "type": "_single-media-item",
+              "static": true,
+              "id": "single-media-item",
+              "settings": {
+                "image": "",
+                "image_ratio": "adapt",
+                "image_behavior": "none",
+                "image_overlay_opacity": 0,
+                "enable_video_autoplay": true,
+                "enable_video_looping": true,
+                "show_play_pause_button": false,
+                "enable_structured_data_schema": false,
+                "enable_custom_colors": false,
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              }
+            },
+            {
+              "type": "_single-content-item",
+              "static": true,
+              "id": "single-content-item",
+              "settings": {
+                "desktop_content_position": "middle-center",
+                "desktop_content_alignment": "center",
+                "mobile_content_alignment": "center"
+              }
+            }
+          ]
+        },
+        {
+          "type": "_heading",
+          "static": true,
+          "id": "heading"
+        },
+        {
+          "type": "_text",
+          "static": true,
+          "id": "text"
+        },
+        {
+          "type": "_collapsible-group",
+          "settings": {
+            "enable_single_open_collapsible_row": true
+          },
+          "blocks": [
+            { "type": "_collapsible-row" },
+            { "type": "_collapsible-row" },
+            { "type": "_collapsible-row" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

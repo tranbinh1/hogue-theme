@@ -1,0 +1,35 @@
+{%- capture article_schema -%}
+  "@type": "BlogPosting",
+  "headline": {{ article.title | json }},
+  "url": "{{ shop.url }}{{ article.url }}",
+  {% if article.excerpt != blank %}
+    "description": {{ article.excerpt | strip_html | json }},
+  {% endif %}
+  {% if article.image %}
+    "image": {
+      "@type": "ImageObject",
+      "url": {{ article.image | image_url: width: article.image.width | prepend: "https:" | json }},
+      "image": {{ article.image | image_url: width: article.image.width | prepend: "https:" | json }},
+      "height": {{ article.image.height | json }},
+      "width": {{ article.image.width | json }}
+    },
+  {% endif %}
+  "datePublished":  {{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+  "dateCreated": {{ article.created_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+  "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+  "author": {
+    "@type": "Person",
+    "name": {{ article.author | json }}
+  },
+  "publisher": {
+    "@type": "Organization",
+    {% if settings.logo %}
+      "logo": {
+        "@type": "ImageObject",
+        "url": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }}
+      },
+    {% endif %}
+    "name": {{ shop.name | json }}
+  }
+{%- endcapture -%}
+{{ article_schema }}

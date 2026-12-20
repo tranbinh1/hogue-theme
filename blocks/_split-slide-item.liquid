@@ -1,0 +1,485 @@
+{%- liquid
+  assign element_tag = 'div'
+  assign sizes = '100vw'
+  assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+  assign desktop_image = block.settings.image
+  assign mobile_image = block.settings.mobile_image | default: desktop_image
+  assign image_overlay_opacity = block.settings.image_overlay_opacity
+  assign has_video = false
+  assign video = block.settings.video
+  assign video_url = block.settings.video_url
+  if video != blank or video_url != blank
+    assign has_video = true
+    assign element_tag = 'video-media'
+    assign image_behavior = 'none'
+    assign video_id = video.id | default: video_url.id
+    assign video_alt = 'video.load_video' | t: description: video.alt | escape
+    assign video_heading = block.settings.video_heading | default: video_alt
+    assign video_description = block.settings.video_description | default: video_alt
+    assign desktop_image = video.preview_image | default: desktop_image
+    assign mobile_image = video.preview_image | default: mobile_image
+    assign show_play_pause_button = block.settings.show_play_pause_button
+    assign enable_structured_data_schema = block.settings.enable_structured_data_schema
+  else
+    assign image_behavior = block.settings.image_behavior
+    if image_behavior == 'ambient'
+      assign sizes = '120vw'
+      assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
+    endif
+    assign enable_structured_data_schema = false
+  endif
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = block.settings.background
+    assign background_gradient = block.settings.background_gradient | default: background_color
+    assign text_color = block.settings.text_color
+    assign image_overlay_color = block.settings.overlay_color
+    assign image_overlay_gradient = block.settings.overlay_gradient
+  endif
+  assign loading = '[loading-' | append: block.id | append: ']'
+  assign fetch_priority = '[fetch_priority-' | append: block.id | append: ']'
+  if block.index == 1
+    assign loading = 'eager'
+    if section.index <= 2
+      assign fetch_priority = 'high'
+    endif
+  endif
+  capture content
+    content_for 'blocks'
+  endcapture
+-%}
+<!-- START: SLIDE -->
+<div
+  class="slideshow__item swiper-slide"
+  data-type="{% if has_video %}video{% else %}image{% endif %}"
+  {{ block.shopify_attributes }}
+  {%- if enable_custom_colors -%}
+    style="
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    "
+  {%- endif -%}
+>
+  <div
+    class="banner gradient relative"
+    id="Banner-{{ block.id }}"
+  >
+    <div class="banner__media relative">
+      <div class="media-wrapper media-wrapper--style"
+        {%- if image_overlay_opacity != 0 -%}
+          style="
+            --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+            {%- if enable_custom_colors -%}
+              --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+              --overlay-color: rgb({{ image_overlay_color.rgba }});
+            {%- endif -%}
+          "
+        {%- endif -%}
+      >
+        <{{ element_tag }}
+          class="media media--transparent media--ratio{% if image_behavior != 'none' %} media--{{ image_behavior }}{% endif %}"
+          {% if has_video %}
+            data-media-id="{{ video_id }}"
+            autoplay
+            {% unless video %}
+              host="{{ video_url.type }}"
+            {% endunless %}
+          {% endif %}
+        >
+          {%- if has_video -%}
+            <button class="media__poster" type="button" aria-label="{{ video_alt }}" id="Deferred-Poster-{{ video_id }}">
+          {%- endif -%}
+            {%- if desktop_image != blank -%}
+              {% render 'picture',
+                picture_classes: 'block absolute inset-0 w-full h-full overflow-hidden',
+                desktop_image: desktop_image,
+                mobile_image: mobile_image,
+                loading: loading,
+                sizes: sizes,
+                widths: widths,
+                default_width: 3840,
+                fetch_priority: fetch_priority
+              %}
+            {%- else -%}
+              {% capture current %}{% cycle 1, 2 %}{% endcapture %}
+              {{ 'lifestyle-' | append: current | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          {%- if has_video -%}
+            </button>
+            <template>
+              {% render 'video',
+                video: video,
+                video_url: video_url,
+                video_id: video_id,
+                video_alt: video_alt,
+                enable_video_looping: true,
+                enable_video_autoplay: true
+              %}
+            </template>
+            {%- if show_play_pause_button -%}
+              {% render 'video-toggle-button',
+                video_id: video_id,
+                is_play: true
+              %}
+            {%- endif -%}
+          {%- endif -%}
+        </{{ element_tag }}>
+      </div>
+      {%- capture peek -%}
+        <div class="split-slideshow__peek">
+          {%- liquid
+            assign peek_sizes = '50vw'
+            assign peek_widths = '375, 550, 750, 1100'
+          -%}
+          <div class="split-slideshow__peek-container relative overflow-hidden w-full small-hide medium-hide">
+            <div class="media-wrapper media-wrapper--style"
+              {%- if image_overlay_opacity != 0 -%}
+                style="
+                  --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+                  {%- if enable_custom_colors -%}
+                    --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+                    --overlay-color: rgb({{ image_overlay_color.rgba }});
+                  {%- endif -%}
+                "
+              {%- endif -%}
+            >
+              <div class="media media--transparent{% if image_behavior != 'none' %} media--{{ image_behavior }}{% endif %}">
+                {%- if desktop_image != blank -%}
+                  {%- liquid
+                    assign loading = 'lazy'
+                    assign fetch_priority = 'auto'
+                    assign loading = 'eager'
+                    if section.index <= 2
+                      assign fetch_priority = 'high'
+                    endif
+                  -%}
+                  {% render 'picture',
+                    picture_classes: 'block absolute inset-0 w-full h-full overflow-hidden',
+                    desktop_image: desktop_image,
+                    mobile_image: mobile_image,
+                    loading: loading,
+                    sizes: peek_sizes,
+                    widths: peek_widths,
+                    default_width: 1100,
+                    fetch_priority: fetch_priority
+                  %}
+                {%- else -%}
+                  {% capture current %}{% cycle 1, 2 %}{% endcapture %}
+                  {{ 'lifestyle-' | append: current | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- endcapture -%}
+      {%- if enable_structured_data_schema -%}
+        {%- liquid
+          assign preview_image = video.preview_image | default: block.settings.image
+          capture video_schema
+            render 'video-schema', video: video, video_url: video_url, video_description: video_description, video_preview: preview_image, video_heading: video_heading, section_id: section.id
+          endcapture
+        -%}
+        <script type="application/ld+json">
+          {
+            "@context": "http://schema.org",
+            {{ video_schema }}
+          }
+        </script>
+      {%- endif -%}
+    </div>
+    {%- if content != blank -%}
+      {%- liquid
+        assign desktop_content_alignment = block.settings.desktop_content_alignment
+        assign mobile_content_alignment = block.settings.mobile_content_alignment
+      -%}
+      <div class="banner__content relative border-box">
+        <div class="banner__box border-box inline-flex w-full whitespace-normal">
+          <div class="banner__box-wrapper inline-flex flex-column {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small w-full flex-auto">{{ content }}</div>
+        </div>
+      </div>
+    {%- endif -%}
+    <!-- START: PEEK -->
+    {{ peek }}
+    <!-- END: PEEK -->
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Slide item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Upload an image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "select",
+      "id": "image_behavior",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "ambient",
+        "label": "Ambient movement"
+      },
+      {
+        "value": "fixed",
+        "label": "Fixed background position"
+      }],
+      "default": "none",
+      "label": "Image behavior"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Image overlay opacity",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Shopify-hosted video"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "header",
+      "content": "Or embed video from URL",
+      "info": "Shows when no Shopify-hosted video is selected"
+    },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "accept": ["youtube", "vimeo"],
+      "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+      "label": "Video url",
+      "info": "Use a YouTube or Vimeo url"
+    },
+    {
+      "type": "header",
+      "content": "Video behavior",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_play_pause_button",
+      "label": "Show play / pause button",
+      "default": false,
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Video heading",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "text",
+      "id": "video_heading",
+      "label": "Video heading",
+      "info": "Add a heading for the video structured data.",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Video description",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "text",
+      "id": "video_description",
+      "label": "Describe the video",
+      "info": "Describe the video for customers using screen readers. [Learn more](https://help.shopify.com/manual/online-store/themes/theme-structure/theme-features#video-block)",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "left",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#CECECE",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000",
+      "alpha": true,
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "overlay_gradient",
+      "label": "Overlay gradient",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Structured data schema",
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_structured_data_schema",
+      "label": "Enable structured data schema",
+      "default": true,
+      "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_caption"
+    },
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "_text"
+    },
+    {
+      "type": "_buttons"
+    },
+    {
+      "type": "_links"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slide item",
+      "settings": {
+        "image": "",
+        "mobile_image": "",
+        "image_behavior": "none",
+        "image_overlay_opacity": 0,
+        "video_url": "",
+        "show_play_pause_button": false,
+        "video_description": "",
+        "desktop_content_alignment": "left",
+        "mobile_content_alignment": "center",
+        "enable_custom_colors": false,
+        "overlay_color": "#000000",
+        "overlay_gradient": "",
+        "enable_structured_data_schema": false
+      },
+      "blocks": [
+        {
+          "type": "_heading",
+          "settings": {
+            "heading": "Add text as a heading",
+            "heading_size_desktop": 48,
+            "heading_size_mobile": 40,
+            "heading_tag": "h2",
+            "highlighted_text": "none",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "color_highlight": "",
+            "background_highlight": "",
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 16
+          }
+        },
+        {
+          "type": "_text",
+          "settings": {
+            "text": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "enable_read_more_button": false,
+            "max_lines_desktop": 5,
+            "max_lines_mobile": 5,
+            "enable_custom_colors": false,
+            "text_color": "#171717",
+            "padding_top": 0,
+            "padding_bottom": 24,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 24
+          }
+        },
+        {
+          "type": "_buttons",
+          "settings": {
+            "direction": "horizontal",
+            "spacing_grid_desktop": 0,
+            "spacing_grid_mobile": 0,
+            "padding_top": 8,
+            "padding_bottom": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0
+          },
+          "blocks": [
+            {
+              "type": "_button",
+              "settings": {
+                "button_label": "Shop Now",
+                "button_link": "shopify://collections/all",
+                "button_type": "button",
+                "button_style": "default",
+                "button_size": "large",
+                "button_shape": "shape-default",
+                "button_outlined": false,
+                "button_full_width": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

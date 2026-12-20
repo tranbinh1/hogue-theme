@@ -1,0 +1,19 @@
+{%- if cart.cart_level_discount_applications.size > 0 -%}
+  <ul
+    class="cart__list list-unstyled"
+    role="list"
+    aria-label="{{ 'cart.discount.title' | t }}"
+  >
+    {%- for discount in cart.cart_level_discount_applications -%}
+      <li class="cart__list-item discounts flex align-start justify-between clearfix" data-discount-code="{{ discount }}" aria-label="{{ 'cart.discount.discount_applied' | t: code: discount }}">
+        <div class="cart__list-name text-body text-thickness-semibold left inline-flex align-center">
+          <span class="svg-wrapper inline-flex items-center">
+            <svg class="icon icon-tag" aria-hidden="true" focusable="false"><use href="#icon-tag"></svg>
+          </span>
+          {{ discount.title }}
+        </div>
+        <div class="cart__list-value text-body text-thickness-semibold text-capitalize right">-{{ discount.total_allocated_amount | money }}</div>
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

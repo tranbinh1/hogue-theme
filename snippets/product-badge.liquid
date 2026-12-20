@@ -1,0 +1,126 @@
+{%- liquid
+  assign enable_single_badge = settings.enable_single_badge
+  assign show_sale_badge = settings.show_sale_badge
+  assign show_out_of_stock_badge = settings.show_out_of_stock_badge
+  assign show_custom_badge = settings.show_custom_badge
+  assign badge_available = product.available
+  assign badge_compare_at_price = product.compare_at_price
+  assign badge_price = product.price
+  assign badge_id_suffix = product.id
+  if variant != blank
+    assign badge_available = variant.available
+    assign badge_compare_at_price = variant.compare_at_price
+    assign badge_price = variant.price
+    assign badge_id_suffix = product.id | append: '-' | append: variant.id
+  endif
+  comment
+    Custom label source: when the badge is rendered for a variant (SKU card),
+    read only the variant metafield (custom.variant_label). Otherwise read the
+    product metafield (custom.product_label).
+  endcomment
+  if variant != blank
+    assign custom_label = variant.metafields.custom.variant_label.value
+  else
+    assign custom_label = product.metafields.custom.product_label.value
+  endif
+  assign is_sitewide_discount_badge = false
+  if settings.enable_sitewide_discount and settings.sitewide_discount_percent > 0
+    assign sitewide_discount_amount = badge_price | times: settings.sitewide_discount_percent | divided_by: 100.0 | floor
+    unless badge_compare_at_price
+      assign badge_compare_at_price = badge_price
+    endunless
+    assign badge_price = badge_price | minus: sitewide_discount_amount
+    assign is_sitewide_discount_badge = true
+  endif
+  assign has_badges = false
+  if badge_available
+    if show_sale_badge
+      assign sale_badge_type = settings.sale_badge_type
+      if badge_compare_at_price > badge_price
+        assign has_badges = true
+      endif
+    endif
+  elsif show_out_of_stock_badge
+    assign has_badges = true
+  endif
+  if show_custom_badge and custom_label != blank
+    assign has_badges = true
+  endif
+-%}
+{%- if has_badges -%}
+  {%- assign position = position | default: 'top left' -%}
+  <div class="badges {{ class }} {{ position }}">
+    {%- if show_custom_badge and custom_label != blank -%}
+      {%- liquid
+        assign new_badge = ''
+        assign custom_badge = ''
+        assign badge = custom_label | strip
+        assign badge_handle = badge | handleize
+        assign badge_type = 'Custom'
+        assign badge_class = 'custom-badge custom-badge--' | append: badge_handle
+        if badge_handle == 'new'
+          assign badge_type = 'New'
+          assign badge_class = 'new-badge'
+        elsif badge_handle == 'best-seller'
+          assign badge_type = 'Best-Seller'
+          assign badge_class = badge_class | append: ' best-seller-badge'
+        endif
+      -%}
+      {%- capture label_badge -%}
+        <span
+          id="{{ badge_type }}-Badge-{{ section_id }}-{{ badge_id_suffix }}"
+          class="badge {{ badge_class }} center break shrink-none capitalize"
+        >{{- badge | escape -}}</span>
+      {%- endcapture -%}
+      {%- liquid
+        if badge_handle == 'new'
+          assign new_badge = label_badge
+        else
+          assign custom_badge = label_badge
+        endif
+      -%}
+    {%- endif -%}
+    {%- if badge_available -%}
+      {%- capture sale_badge -%}
+        {%- if show_sale_badge -%}
+          {%- if badge_compare_at_price > badge_price -%}
+            <span
+              id="Sale-Badge-{{ section_id }}-{{ badge_id_suffix }}"
+              class="badge sale-badge center break shrink-none capitalize"
+            >
+              {%- if sale_badge_type == 'percent' or is_sitewide_discount_badge -%}
+                {%- assign sale_percent = badge_compare_at_price | minus: badge_price | times: 100.0 | divided_by: badge_compare_at_price | round -%}
+                {{ 'products.product.on_sale_with_percent' | t: sale_percent: sale_percent }}
+              {%- else -%}
+                {{ 'products.product.on_sale' | t }}
+              {%- endif -%}
+            </span>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endcapture -%}
+    {%- elsif show_out_of_stock_badge -%}
+      {%- capture sold_out_badge -%}
+        <span
+          id="Out-Of-Stock-Badge-{{ section_id }}-{{ badge_id_suffix }}"
+          class="badge sold-out-badge center break shrink-none capitalize"
+        >{{- 'products.product.sold_out' | t -}}</span>
+      {%- endcapture -%}
+    {%- endif -%}
+    {%- if enable_single_badge -%}
+      {%- if sale_badge != blank -%}
+        {{ sale_badge }}
+      {%- elsif new_badge != blank -%}
+        {{ new_badge }}
+      {%- elsif custom_badge != blank -%}
+        {{ custom_badge }}
+      {%- elsif sold_out_badge != blank -%}
+        {{ sold_out_badge }}
+      {%- endif -%}
+    {%- else -%}
+      {{ sale_badge }}
+      {{ new_badge }}
+      {{ custom_badge }}
+      {{ sold_out_badge }}
+    {%- endif -%}
+  </div>
+{%- endif -%}

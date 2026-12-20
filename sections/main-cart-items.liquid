@@ -1,0 +1,1544 @@
+{{ 'component-cart.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign desktop_alignment = section.settings.desktop_alignment
+  assign mobile_alignment = section.settings.mobile_alignment
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign padding_top_mobile = section.settings.padding_top_mobile
+  assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+  assign image_loading_effect = settings.image_loading_effect
+  assign image_hover_effect = settings.image_hover_effect
+  assign cart_message = section.blocks | where: "type", "cart_message" | first
+  assign cart_icon_with_text = section.blocks | where: "type", "icon_with_text" | first
+  assign cart_cross_sell = section.blocks | where: "type", "cross_sell" | first
+  assign custom_event_enabled = settings.custom_event_enabled
+-%}
+<div
+  class="section__main-cart-items spacing spacing-mobile gradient"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+  "
+>
+  <div class="page-width">
+    <div class="section__header {{ desktop_alignment }} {{ mobile_alignment }}-small">
+      <h1 class="page-title">
+        {{ 'cart.title' | t }}
+        <cart-counter data-count="{{ cart.item_count }}" data-format="[count]">
+          <sup>{{ cart.item_count }}</sup>
+        </cart-counter>
+      </h1>
+    </div>
+    <div class="section__main max-w-full">
+      <div class="cart-wrapper{% if cart == empty %} is-empty{% endif %}" id="Cart-{{ section.id }}" data-cart-items="{{ cart.item_count }}">
+        <div class="cart__warnings center">
+          <h2 class="cart__warnings-title capitalize">{{ 'cart.empty.text' | t }}</h2>
+          <a href="{{ routes.collections_url }}/knives" data-hunting-href="{{ routes.collections_url }}/hunting-knives" class="button button--default button--large">
+            <span>{{ 'general.continue_shopping' | t }}</span>
+          </a>
+        </div>
+        <div class="cart clearfix relative w-full">
+          {% render 'loading-overlay', id: section.id %}
+          <div class="cart__item cart__item-items">
+            <div class="cart__contents-wrapper">
+              <cart-items class="block w-full" data-loading-overlay="#LoadingOverlay-{{ section.id }}" data-section="{{ section.id }}">
+                <form action="{{ routes.cart_url }}" class="cart__contents critical-hidden" method="post" id="CartForm-{{ section.id }}">
+                  <div class="js-contents">
+                    {%- if cart != empty -%}
+                      <table class="cart-items" id="CartItems-{{ section.id }}">
+                        <caption class="visually-hidden">{{ 'cart.title' | t }}</caption>
+                        <thead class="small-hide">
+                          <tr>
+                            <th colspan="2" scope="col" class="text-thickness-bold text-uppercase left">{{ 'cart.headings.product' | t }}</th>
+                            <th colspan="1" scope="col" class="cart-items__heading--wide cart-items__heading--quantity text-thickness-bold text-uppercase left">{{ 'cart.headings.quantity' | t }}</th>
+                            <th colspan="1" scope="col" class="text-thickness-bold text-uppercase right">{{ 'cart.headings.total' | t }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {%- for item in cart.items -%}
+                            <tr class="cart-item" id="CartItem-{{ item.index | plus: 1 }}-{{ section.id }}">
+                              <td class="cart-item__media leading-base relative">
+                                {%- liquid
+                                  assign media_variant_title = item.product.title
+                                  unless item.product.has_only_default_variant
+                                    assign media_variant_title = item.variant.title
+                                  endunless
+                                  assign is_knives_collection = false
+                                  assign is_accessories_collection = false
+                                  for product_collection in item.product.collections
+                                    if product_collection.handle == 'knives'
+                                      assign is_knives_collection = true
+                                    elsif product_collection.handle == 'gear-accessories'
+                                      assign is_accessories_collection = true
+                                    endif
+                                  endfor
+                                  assign media_variant_fields = '' | split: ','
+                                  if is_knives_collection
+                                    assign media_variant_fields = 'blade,handle' | split: ','
+                                  elsif is_accessories_collection
+                                    assign media_variant_fields = 'color,size,fit,finish,attachment' | split: ','
+                                  endif
+                                  assign media_variant_details = ''
+                                  for media_variant_field in media_variant_fields
+                                    assign media_variant_value = item.variant.metafields.custom[media_variant_field].value
+                                    if media_variant_value != blank
+                                      if media_variant_details != blank
+                                        assign media_variant_details = media_variant_details | append: ' / '
+                                      endif
+                                      assign media_variant_details = media_variant_details | append: media_variant_value
+                                    endif
+                                  endfor
+                                  assign media_variant_title = media_variant_details | default: media_variant_title
+                                -%}
+                                <a href="{{ item.url }}" class="cart-item__link relative color-current" title="{{ media_variant_title | escape }}">
+                                  <image-animation
+                                    class="media-wrapper media-wrapper--style"
+                                    data-image-animate="{{ image_loading_effect }}"
+                                  >
+                                    <div class="media media--transparent media--square media--{{ image_hover_effect }}">
+                                      {%- if item.image -%}
+                                        {%- liquid
+                                          assign image_width = 120
+                                          assign image_height = image_width | divided_by: item.image.aspect_ratio | ceil
+                                        -%}
+                                        {% render 'image',
+                                          image: item.image,
+                                          class: 'motion-reduce',
+                                          loading: 'lazy',
+                                          image_width: image_width,
+                                          image_height: image_height,
+                                          default_width: 240
+                                        %}
+                                      {%- else -%}
+                                        {%- liquid
+                                          assign placeholder_image = settings.product_placeholder_image
+                                          if placeholder_image != blank
+                                            assign image_width = 120
+                                            assign image_height = image_width | divided_by: placeholder_image.aspect_ratio | ceil
+                                          endif
+                                        -%}
+                                        {%- render 'placeholder-image',
+                                          placeholder_image: placeholder_image,
+                                          placeholder_default: 'product-1',
+                                          placeholder_alt: item.product.title,
+                                          class: 'motion-reduce',
+                                          loading: 'lazy',
+                                          image_width: image_width,
+                                          image_height: image_height,
+                                          default_width: 240
+                                        -%}
+                                      {%- endif -%}
+                                    </div>
+                                  </image-animation>
+                                </a>
+                              </td>
+                              <td class="cart-item__details">
+                                <a
+                                  href="{{ item.url }}"
+                                  class="cart-item__name break text-body text-thickness-bold text-uppercase text-ellipsis link link--text focus-inset"
+                                >
+                                  <span>{{ item.product.title | escape }}</span>
+                                </a>
+                                {% comment %} {%- if item.sku != blank -%}
+                                  <p class="cart-item__text text-body text-small text-uppercase text-thickness-semibold">{{ item.sku | escape }}</p>
+                                {%- endif -%} {% endcomment %}
+                                {%- if item.product.has_only_default_variant == false
+                                  or item.properties.size != 0
+                                  or item.selling_plan_allocation != null
+                                -%}
+                                  <dl class="cart-item__list">
+                                    {%- render 'cart-item-properties', item: item -%}
+                                    {%- if item.product.has_only_default_variant == false and item.item_components.size == 0 -%}
+                                      {%- for option in item.options_with_values -%}
+                                        <div class="text-body text-small text-thickness-semibold">
+                                          <dt>{{ option.name | escape }}:</dt>
+                                          <dd>{{ option.value | escape }}</dd>
+                                        </div>
+                                      {%- endfor -%}
+                                    {%- endif -%}
+                                  </dl>
+                                  {%- if item.selling_plan_allocation != null -%}
+                                    <p class="cart-item__text text-body text-thickness-semibold">{{ item.selling_plan_allocation.selling_plan.name }}</p>
+                                  {%- endif -%}
+                                {%- endif -%}
+                                {%- if item.item_components.size != 0 -%}
+                                  {%- render 'cart-item-components', item: item -%}
+                                {%- endif -%}
+                                <div class="cart-item__price">
+                                  {%- render 'cart-item-price', item: item -%}
+                                </div>
+                                {%- render 'cart-item-discounts', item: item -%}
+                              </td>
+                              <td class="cart-item__quantity">
+                                <div class="flex flex-wrap align-center justify-start justify-between-small">
+                                  {%- liquid
+                                    assign input_name = 'updates[]'
+                                    assign input_index = item.index | plus: 1
+                                    assign input_id = 'Cart-Quantity-' | append: input_index | append: '-' | append: section.id
+                                  -%}
+                                  {%- capture input_attributes -%}
+                                    name="quantity"
+                                    {% # theme-check-disable -%}
+                                    min="0"
+                                    data-min="{{ item.variant.quantity_rule.min }}"
+                                    {% if item.variant.quantity_rule.max != null %}
+                                      max="{{ item.variant.quantity_rule.max }}"
+                                    {% endif %}
+                                    step="{{ item.variant.quantity_rule.increment }}"
+                                    data-cart-quantity="{{ cart | item_count_for_variant: item.variant.id }}"
+                                    {% # theme-check-enable %}
+                                    data-quantity-variant-id="{{ item.variant.id }}"
+                                    value="{{ item.quantity }}"
+                                    data-index="{{ item.index | plus: 1 }}"
+                                    data-key="{{ item.key }}"
+                                  {%- endcapture -%}
+                                  {% render 'quantity-selector',
+                                    product: item.product,
+                                    input_name: input_name,
+                                    input_id: input_id,
+                                    input_attributes: input_attributes,
+                                    classes: 'cart-quantity'
+                                  %}
+                                  <div class="cart-item__totals relative right medium-hide large-up-hide">
+                                    <div class="cart-item__price">
+                                      {%- render 'cart-line-price', item: item -%}
+                                    </div>
+                                  </div>
+                                  <div class="cart-item__remove leading-base right">
+                                    {%- render 'cart-remove-button',
+                                      item: item,
+                                      show_text: true,
+                                      section_id: section.id
+                                    -%}
+                                  </div>
+                                </div>
+                              </td>
+                              <td class="cart-item__totals relative right small-hide">
+                                <div class="cart-item__price">
+                                  {%- render 'cart-line-price', item: item -%}
+                                </div>
+                              </td>
+                            </tr>
+                          {%- endfor -%}
+                        </tbody>
+                      </table>
+                    {%- endif -%}
+                    <p
+                      class="visually-hidden"
+                      id="CartLiveRegionText-{{ section.id }}"
+                      aria-live="polite"
+                      aria-hidden="true"
+                      role="status"
+                    >
+                      {{ 'cart.new_subtotal' | t }}: {{ cart.total_price | money_with_currency }}
+                    </p>
+                    <p
+                      class="visually-hidden"
+                      id="CartLineItemStatus-{{ section.id }}"
+                      aria-live="polite"
+                      aria-hidden="true"
+                      role="status"
+                    >
+                      {{ 'accessibility.loading' | t }}
+                    </p>
+                  </div>
+                </form>
+              </cart-items>
+            </div>
+          </div>
+          <div class="cart__item cart__item-totals">
+            {%- if cart_message -%}
+              {%- if settings.show_free_shipping_notification -%}
+                {%- liquid
+                  assign enable_custom_colors = cart_message.settings.enable_custom_colors
+                  if enable_custom_colors
+                    assign background_color = cart_message.settings.background
+                    assign background_gradient = cart_message.settings.background_gradient | default: background_color
+                    assign text_color = cart_message.settings.text_color
+                  endif
+                -%}
+                <div class="cart__totals-wrapper cart__totals-wrapper--message gradient" id="CartMessage-{{ section.id }}" {{ cart_message.shopify_attributes }}
+                  {%- if enable_custom_colors -%}
+                  style="
+                    --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+                    --gradient-background: {{ background_gradient }};
+                    --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+                  "
+                  {%- endif -%}
+                >
+                  <cart-message
+                    class="cart__shipping-message block"
+                    data-price="{{ settings.minimum_order_price_for_free_shipping }}"
+                    data-total="{{ cart.total_price | divided_by: 100.00 }}"
+                    data-symbol="{{ shop.money_format }}"
+                    data-first-text="{{ 'cart.free_shipping.text_1' | t }}"
+                    data-second-text="{{ 'cart.free_shipping.text_2' | t }}"
+                    data-third-text="{{ 'cart.free_shipping.text_3' | t }}"
+                  >
+                    <div class="content flex align-center justify-between gap-medium">
+                      <div class="message text-body left"></div>
+                      <a href="{{ routes.collections_url }}/knives" data-hunting-href="{{ routes.collections_url }}/hunting-knives" class="text-body text-small text-uppercase link link--text link--hover shrink-none">
+                        <span>{{ 'general.keep_shopping' | t }}</span>
+                      </a>
+                    </div>
+                    <div class="progress">
+                      <div class="progress__bar overflow-hidden" role="progressbar" aria-label="{{ 'cart.free_shipping.text_1' | t: price: settings.minimum_order_price_for_free_shipping }}">
+                        <div class="progress__meter relative h-full center"></div>
+                      </div>
+                    </div>
+                  </cart-message>
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+            {%- liquid
+              assign enable_custom_colors = section.settings.enable_custom_colors
+              if enable_custom_colors
+                assign cart_total_background_color = section.settings.cart_total_background
+                assign cart_total_background_gradient = section.settings.cart_total_background_gradient | default: cart_total_background_color
+                assign cart_total_text_color = section.settings.cart_total_text_color
+              endif
+            -%}
+            <div class="cart__totals-wrapper gradient"
+              {%- if enable_custom_colors -%}
+              style="
+                --color-background: {{ cart_total_background_color.red }},{{ cart_total_background_color.green }},{{ cart_total_background_color.blue }};
+                --gradient-background: {{ cart_total_background_gradient }};
+                --color-foreground: {{ cart_total_text_color.red }},{{ cart_total_text_color.green }},{{ cart_total_text_color.blue }};
+              "
+              {%- endif -%}
+            >
+              <h2 class="cart__totals-title uppercase">{{ 'cart.order_summary' | t }}</h2>
+              <div class="cart__totals">
+                {%- for block in section.blocks -%}
+                  {%- case block.type -%}
+                    {%- when 'subtotal' -%}
+                      <div class="cart__totals-item cart__totals-totals" {{ block.shopify_attributes }}>
+                        <div class="js-contents js-contents-totals" id="CartTotals-{{ section.id }}">
+                          {% render 'cart-subtotal' %}
+                          {% render 'cart-discounts' %}
+                          {% render 'cart-tax-and-shipping', location: 'main_cart' %}
+                        </div>
+                      </div>
+                    {%- when 'buttons' -%}
+                      {%- liquid
+                        assign show_dynamic_checkout = block.settings.show_dynamic_checkout
+                        assign checkout_button_style = block.settings.checkout_button_style
+                        assign checkout_button_shape = block.settings.checkout_button_shape
+                        assign checkout_button_outlined = block.settings.checkout_button_outlined
+                      -%}
+                      <div class="cart__totals-item cart__totals-ctas" {{ block.shopify_attributes }}>
+                        <div class="cart__ctas flex flex-column gap-medium center">
+                          <div class="cart__ctas-top flex flex-column gap-medium">
+                            <button
+                              type="submit"
+                              id="CartCheckout-{{ section.id }}"
+                              class="cart__checkout-button button button--full-width button--{{ checkout_button_style }} button--{{ checkout_button_shape }}{% if checkout_button_outlined %} button--transparent{% endif %}"
+                              name="checkout"
+                              form="CartForm-{{ section.id }}"
+                            >
+                              <span>{{ 'cart.proceed_to_checkout' | t }}</span>
+                            </button>
+                            <noscript>
+                              <button
+                                type="submit"
+                                class="cart__update-button button button--full-width button--{{ checkout_button_style }} button--{{ checkout_button_shape }}{% if checkout_button_outlined %} button--transparent{% endif %}"
+                                form="CartForm-{{ section.id }}"
+                              >
+                                <span>{{ 'cart.update' | t }}</span>
+                              </button>
+                            </noscript>
+                          </div>
+                          {%- if show_dynamic_checkout and additional_checkout_buttons -%}
+                            <div class="cart__dynamic-checkout-buttons additional-checkout-buttons additional-checkout-buttons--vertical">
+                              {{ content_for_additional_checkout_buttons }}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    {%- when 'cart_note' -%}
+                      {%- liquid
+                        assign label_default = 'cart.note.label' | t
+                        assign cart_note_label = block.settings.cart_note_label
+                        assign cart_note_placeholder = block.settings.cart_note_placeholder
+                        assign enable_custom_colors = block.settings.enable_custom_colors
+                        if enable_custom_colors
+                          assign input_background = block.settings.input_background
+                          assign input_color = block.settings.input_color
+                          assign input_placeholder = block.settings.input_placeholder
+                          assign input_border_color = block.settings.input_border_color
+                        endif
+                      -%}
+                      <div class="cart__totals-item cart__totals-note" {{ block.shopify_attributes }}
+                        {% if enable_custom_colors %}
+                          style="
+                            --input-background: rgb({{ input_background.rgba }});
+                            --input-foreground: rgb({{ input_color.rgba }});
+                            --input-placeholder: rgb({{ input_placeholder.rgba }});
+                            --input-border-color: rgb({{ input_border_color.rgba }});
+                          "
+                        {% endif %}
+                      >
+                        <cart-note class="cart__note block">
+                          <label class="field__label" for="Cart-Note-{{ section.id }}">{{ cart_note_label | default: label_default }}</label>
+                          <div class="field">
+                            <textarea
+                              type="text"
+                              class="text-area field__input left"
+                              name="note"
+                              form="CartForm-{{ section.id }}"
+                              id="Cart-Note-{{ section.id }}"
+                              placeholder="{{ cart_note_placeholder }}"
+                            >{{ cart.note }}</textarea>
+                          </div>
+                        </cart-note>
+                      </div>
+                    {%- when 'cart_attribute' -%}
+                      {%- liquid
+                        assign label_default = 'Attribute'
+                        assign cart_attribute_label = block.settings.cart_attribute_label
+                        assign cart_attribute_placeholder = block.settings.cart_attribute_placeholder
+                        assign enable_custom_colors = block.settings.enable_custom_colors
+                        if enable_custom_colors
+                          assign input_background = block.settings.input_background
+                          assign input_color = block.settings.input_color
+                          assign input_placeholder = block.settings.input_placeholder
+                          assign input_border_color = block.settings.input_border_color
+                        endif
+                      -%}
+                      <div class="cart__totals-item cart__totals-attribute" {{ block.shopify_attributes }}
+                        {% if enable_custom_colors %}
+                          style="
+                            --input-background: rgb({{ input_background.rgba }});
+                            --input-foreground: rgb({{ input_color.rgba }});
+                            --input-placeholder: rgb({{ input_placeholder.rgba }});
+                            --input-border-color: rgb({{ input_border_color.rgba }});
+                          "
+                        {% endif %}
+                      >
+                        <cart-attribute class="cart__attribute block" data-attribute="{{ cart_attribute_label | default: label_default }}">
+                          <label class="field__label" for="Cart-Attribute-{{ section.id }}-{{ block.id }}">{{ cart_attribute_label | default: label_default }}</label>
+                          <div class="field relative">
+                            <input class="field__input left" type="text" name="attributes[{{ cart_attribute_label | default: label_default }}]" form="CartForm-{{ section.id }}" id="Cart-Attribute-{{ section.id }}-{{ block.id }}" autocorrect="off" autocapitalize="off" placeholder="{{ cart_attribute_placeholder }}"/>
+                          </div>
+                        </cart-attribute>
+                      </div>
+                    {%- when 'cart_discount' -%}
+                      {%- liquid
+                        assign enable_custom_colors = block.settings.enable_custom_colors
+                        if enable_custom_colors
+                          assign input_background = block.settings.input_background
+                          assign input_color = block.settings.input_color
+                          assign input_placeholder = block.settings.input_placeholder
+                          assign input_border_color = block.settings.input_border_color
+                        endif
+                      -%}
+                      <div class="cart__totals-item cart__totals-discount" {{ block.shopify_attributes }}
+                        {% if enable_custom_colors %}
+                          style="
+                            --input-background: rgb({{ input_background.rgba }});
+                            --input-foreground: rgb({{ input_color.rgba }});
+                            --input-placeholder: rgb({{ input_placeholder.rgba }});
+                            --input-border-color: rgb({{ input_border_color.rgba }});
+                          "
+                        {% endif %}
+                      >
+                        <cart-discount class="cart-discount block" data-section-id="{{ section.id }}" data-apply-mode="redirect">
+                          <div class="cart-discount__content">
+                            <form on:submit="/applyDiscount" onsubmit="return false;" class="cart-discount__form">
+                              <div class="form__field-wrapper form__field-wrapper--inline flex w-full relative">
+                                <div class="form__fields">
+                                  <div class="form__field">
+                                    <div class="field">
+                                      <label for="cart-discount" class="cart-discount__label field__label visually-hidden">
+                                        {{- 'cart.discount.label' | t -}}
+                                      </label>
+                                      <input
+                                        id="cart-discount"
+                                        class="cart-discount__input field__input left"
+                                        type="text"
+                                        name="discount"
+                                        size="8"
+                                        placeholder="{{ 'cart.discount.discount_code' | t }}"
+                                        required
+                                      >
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="form__buttons">
+                                  <div class="form__button">
+                                    <button type="submit" class="button cart-discount__button">
+                                      <span>{{ 'cart.discount.button_label' | t }}</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            </form>
+                          </div>
+                          <div
+                            class="cart-discount__error hidden"
+                            role="alert"
+                            ref="cartDiscountError"
+                          >
+                            <small
+                              class="cart-discount__error-text cart-primary-typography hidden"
+                              ref="cartDiscountErrorDiscountCode"
+                            >
+                              {{ 'cart.discount.discount_code_error' | t: code: 'test' }}
+                            </small>
+                            <small
+                              class="cart-discount__error-text cart-primary-typography hidden"
+                              ref="cartDiscountErrorShipping"
+                            >
+                              {{ 'cart.discount.shipping_discount_error' | t }}
+                            </small>
+                          </div>
+                        </cart-discount>
+                      </div>
+                  {%- endcase -%}
+                {%- endfor -%}
+              </div>
+            </div>
+            {%- if cart_icon_with_text -%}
+              {%- liquid
+                assign has_icon_with_text = false
+                for i in (1..4)
+                  assign index = 'show_icon_' | append: i
+                  assign show_icon = cart_icon_with_text.settings[index]
+                  assign index = 'text_' | append: i
+                  assign text = cart_icon_with_text.settings[index]
+                  if show_icon or text != blank
+                    assign has_icon_with_text = true
+                    break
+                  endif
+                endfor
+              -%}
+              {%- if has_icon_with_text -%}
+                {%- liquid
+                  assign enable_custom_colors = cart_icon_with_text.settings.enable_custom_colors
+                  if enable_custom_colors
+                    assign background_color = cart_icon_with_text.settings.background
+                    assign background_gradient = cart_icon_with_text.settings.background_gradient | default: background_color
+                    assign text_color = cart_icon_with_text.settings.text_color
+                  endif
+                -%}
+                <div class="cart__totals-wrapper gradient" {{ cart_icon_with_text.shopify_attributes }}
+                  {%- if enable_custom_colors -%}
+                  style="
+                    --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+                    --gradient-background: {{ background_gradient }};
+                    --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+                  "
+                  {%- endif -%}
+                >
+                  <div class="cart__services flex flex-column items-start gap-medium">
+                    {%- for i in (1..4) -%}
+                      {%- liquid
+                        assign index = 'show_icon_' | append: i
+                        assign show_icon = cart_icon_with_text.settings[index]
+                        if show_icon
+                          assign index = 'image_' | append: i
+                          assign image = cart_icon_with_text.settings[index]
+                          assign index = 'icon_svg_' | append: i
+                          assign icon_svg = cart_icon_with_text.settings[index]
+                        endif
+                        assign index = 'text_' | append: i
+                        assign text = cart_icon_with_text.settings[index]
+                      -%}
+                      {%- if show_icon or text != blank -%}
+                        <div class="cart__service-item flex flex-column items-center w-full">
+                          {%- if show_icon -%}
+                            {%- if icon_svg != blank -%}
+                              <span class="svg-wrapper inline-flex items-center rounded-full">{{ icon_svg }}</span>
+                            {%- else -%}
+                              <span class="media-wrapper block">
+                                <span class="media media--transparent media--adapt media--circle">
+                                  {%- if image != blank -%}
+                                    {%- liquid
+                                      assign image_width = 80
+                                      assign image_height = image_width | divided_by: image.aspect_ratio | ceil
+                                    -%}
+                                    {% render 'image',
+                                      image: image,
+                                      class: 'motion-reduce',
+                                      loading: 'lazy',
+                                      image_width: image_width,
+                                      image_height: image_height,
+                                      widths: '80, 160',
+                                      sizes: '(min-width: 990px) 80px, 40px',
+                                      default_width: 160
+                                    %}
+                                  {%- else -%}
+                                    {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                                    <span class="visually-hidden">{{ shop.name | escape }}</span>
+                                  {%- endif -%}
+                                </span>
+                              </span>
+                            {%- endif -%}
+                          {%- endif -%}
+                          {%- if text != blank -%}
+                            <div class="content center">
+                              {% render 'text', text: text, text_class: 'text-small text-thickness-semibold' %}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </div>
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{%- if cart_cross_sell -%}
+  {%- liquid
+    assign current_product = cart.items.first.product
+    if cart == empty
+      assign current_product = collections.first.products.first
+    endif
+    assign heading = cart_cross_sell.settings.heading
+    assign type = cart_cross_sell.settings.type
+    assign columns_desktop = cart_cross_sell.settings.columns_desktop | plus: 0
+    assign columns_tablet = cart_cross_sell.settings.columns_tablet | plus: 0
+    assign columns_mobile = cart_cross_sell.settings.columns_mobile | plus: 0
+    assign products_to_display = cart_cross_sell.settings.products_to_show
+    assign spacing_grid_desktop = cart_cross_sell.settings.spacing_grid_desktop
+    assign spacing_grid_mobile = cart_cross_sell.settings.spacing_grid_mobile
+    assign enable_spill = cart_cross_sell.settings.enable_spill
+    assign enable_keyboard_control = cart_cross_sell.settings.enable_keyboard_control
+    assign enable_mousewheel_control = cart_cross_sell.settings.enable_mousewheel_control
+    assign slide_dots = cart_cross_sell.settings.slide_dots
+    assign slide_arrows = cart_cross_sell.settings.slide_arrows
+    assign show_vendor = cart_cross_sell.settings.show_vendor
+    assign show_quick_add = cart_cross_sell.settings.enable_quick_add
+    assign enable_custom_colors = cart_cross_sell.settings.enable_custom_colors
+    if enable_custom_colors
+      assign background_color = cart_cross_sell.settings.background
+      assign background_gradient = cart_cross_sell.settings.background_gradient | default: background_color
+      assign text_color = cart_cross_sell.settings.text_color
+    endif
+  -%}
+  <div id="CartCrossSell-{{ section.id }}" {{ cart_cross_sell.shopify_attributes }}>
+    <product-recommendations
+      class="cart__cross-sell related-products gradient block w-full"
+      data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ current_product.id }}&limit={{ products_to_display }}&intent={{ type | replace: '_products', '' }}"
+      data-hidden="true"
+      {%- if enable_custom_colors -%}
+      style="
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      "
+      {%- endif -%}
+    >
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        <div class="page-width">
+          {%- if heading != blank -%}
+            {%- assign heading_tag = cart_cross_sell.settings.heading_tag -%}
+            {% render 'heading', heading: heading, heading_tag: heading_tag, heading_class: 'cart__cross-sell-title text-thickness-bold text-uppercase relative' %}
+          {%- endif -%}
+          {%- assign slider_id = section.id -%}
+          <div
+            class="cart__cross-sell-content"
+            {% if custom_event_enabled %}
+              data-tracking-list-id="cross_sell_products_{{ section.id }}"
+            {% endif %}
+          >
+            <theme-swiper class="theme-swiper{% if enable_spill %} theme-swiper--spill{% endif %}"
+              data-swiper='{
+                "observer": true,
+                "observeParents": true,
+                "observeSlideChildren": true,
+                "preloadImages": false,
+                "direction": "horizontal",
+                "loop": false,
+                "watchSlidesProgress": true,
+                "speed": 500,
+                "slidesPerView": "auto",
+                "spaceBetween": {{ spacing_grid_mobile }},
+                "freeMode": true,
+                "autoplay": false,
+                "autoHeight": false,
+                {% if enable_mousewheel_control %}
+                  "mousewheel": {
+                    "forceToAxis": true
+                  },
+                {% endif %}
+                {% if enable_keyboard_control %}
+                  "keyboard": {
+                    "enabled": true,
+                    "onlyInViewport": true
+                  },
+                {% endif %}
+                "breakpoints": {
+                  "375": {
+                    "slidesPerView": {{ columns_mobile | at_most: 1.175 }},
+                    "spaceBetween": {{ spacing_grid_mobile }}
+                  },
+                  "551": {
+                    "slidesPerView": {{ columns_mobile }},
+                    "spaceBetween": {{ spacing_grid_mobile }}
+                  },
+                  "750": {
+                    "slidesPerView": {{ columns_tablet }},
+                    "spaceBetween": {{ spacing_grid_desktop }}
+                  },
+                  "1033": {
+                    "slidesPerView": {{ columns_desktop | at_most: 3 }},
+                    "spaceBetween": {{ spacing_grid_desktop }}
+                  },
+                  "1440": {
+                    "slidesPerView": {{ columns_desktop | at_most: 4 }},
+                    "spaceBetween": {{ spacing_grid_desktop }}
+                  },
+                  "1600": {
+                    "slidesPerView": {{ columns_desktop }},
+                    "spaceBetween": {{ spacing_grid_desktop }}
+                  }
+                }
+              }'
+              id="Slider-{{ slider_id }}"
+              data-slider-id="{{ slider_id }}"
+            >
+              <div class="swiper col-{{ columns_desktop }} col-{{ columns_tablet }}-tablet col-{{ columns_mobile }}-mobile{% if columns_mobile == 2 %} col-{{ columns_mobile | at_most: 1.175 }}-mobile{% endif %}">
+                <div class="product-grid contains-card contains-card--product swiper-wrapper">
+                  {%- for recommendation in recommendations.products -%}
+                    <div class="product-grid__item swiper-slide">
+                      {%- liquid
+                        assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                        assign placeholder = 'product-' | append: placeholder_index
+                      -%}
+                      {% render 'card-cross-sell',
+                        card_product: recommendation,
+                        show_vendor: show_vendor,
+                        show_quick_add: show_quick_add,
+                        placeholder: placeholder,
+                        section_id: section.id
+                      %}
+                    </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+              {% render 'slider-controls',
+                slide_arrows: slide_arrows,
+                navigation_class: 'swiper-navigation--sides-offset',
+                slide_dots: slide_dots,
+                pagination_class: '',
+                slider_id: slider_id
+              %}
+            </theme-swiper>
+          </div>
+          {%- if custom_event_enabled -%}
+            <script type="application/json" data-tracking-list-id="cross_sell_products_{{ section.id }}">
+              {
+                "list_name": "{{ heading | default: 'Cross-sell Products' }}",
+                "items": [
+                  {% for card_product in recommendations.products %}
+                    {%- assign current_variant = card_product.selected_or_first_available_variant -%}
+                    {
+                      "id": "{{ card_product.id }}",
+                      "sku": "{{ current_variant.sku | escape }}",
+                      "title": "{{ card_product.title | escape }}",
+                      "brand": "{{ card_product.vendor | escape }}",
+                      "category": "{{ card_product.type | escape }}",
+                      "price": {{ card_product.price | divided_by: 100.0 | round: 2 }},
+                      "variant": "{{ current_variant.title | escape }}"
+                    }{% unless forloop.last %},{% endunless %}
+                  {% endfor %}
+                ]
+              }
+            </script>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </product-recommendations>
+  </div>
+{%- endif -%}
+<script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
+{% schema %}
+{
+  "name": "Cart items",
+  "tag": "section",
+  "class": "section section-main-cart",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Page header"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_alignment",
+      "default": "left",
+      "label": "Alignment on desktop"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_alignment",
+      "default": "left",
+      "label": "Alignment on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "paragraph",
+      "content": "Cart total",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cart_total_background",
+      "label": "Background color",
+      "default": "#F5F5F5",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "cart_total_background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "cart_total_text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "default": true,
+          "label": "Show dynamic checkout buttons",
+          "info": "Using the payment methods available on your store, customers see their preferred option, like PayPal or Apple Pay. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
+        },
+        {
+          "type": "paragraph",
+          "content": "'Checkout' button"
+        },
+        {
+          "type": "select",
+          "id": "checkout_button_style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Primary button"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary button"
+            },
+            {
+              "value": "tertiary",
+              "label": "Tertiary button"
+            }
+          ],
+          "default": "default",
+          "label": "Button style"
+        },
+        {
+          "type": "select",
+          "id": "checkout_button_shape",
+          "options": [
+            {
+              "value": "shape-default",
+              "label": "Default"
+            },
+            {
+              "value": "rectangle",
+              "label": "Rectangle"
+            },
+            {
+              "value": "round",
+              "label": "Round"
+            }
+          ],
+          "default": "shape-default",
+          "label": "Button shape"
+        },
+        {
+          "type": "checkbox",
+          "id": "checkout_button_outlined",
+          "default": false,
+          "label": "Make the button outlined"
+        }
+      ]
+    },
+    {
+      "type": "cart_note",
+      "name": "Cart note",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "cart_note_label",
+          "label": "Label",
+          "default": "Add a note to your order"
+        },
+        {
+          "type": "text",
+          "id": "cart_note_placeholder",
+          "label": "Placeholder",
+          "default": "Add a note to your order"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "default": false,
+          "label": "Enable custom colors",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_placeholder",
+          "label": "Placeholder color",
+          "default": "#9D9D9D",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_border_color",
+          "label": "Border color",
+          "default": "#171717",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "cart_attribute",
+      "name": "Cart attibute",
+      "settings": [
+        {
+          "type": "text",
+          "id": "cart_attribute_label",
+          "label": "Label",
+          "default": "Label"
+        },
+        {
+          "type": "text",
+          "id": "cart_attribute_placeholder",
+          "label": "Placeholder",
+          "default": "Add an attribute to your order"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "default": false,
+          "label": "Enable custom colors",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_placeholder",
+          "label": "Placeholder color",
+          "default": "#9D9D9D",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_border_color",
+          "label": "Border color",
+          "default": "#171717",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "cart_discount",
+      "name": "Cart discount",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "default": false,
+          "label": "Enable custom colors",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_placeholder",
+          "label": "Placeholder color",
+          "default": "#9D9D9D",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "input_border_color",
+          "label": "Border color",
+          "default": "#171717",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "cart_message",
+      "name": "Cart message",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background color",
+          "default": "#F5F5F5",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "subtotal",
+      "name": "Subtotal",
+      "limit": 1
+    },
+    {
+      "type": "icon_with_text",
+      "name": "Icon with text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "paragraph",
+          "content": "First item"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_icon_1",
+          "default": true,
+          "label": "Show icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "Upload an image",
+          "info": "The image will be displayed as an icon",
+          "visible_if": "{{ block.settings.show_icon_1 == true }}"
+        },
+        {
+          "type": "liquid",
+          "id": "icon_svg_1",
+          "label": "SVG icon",
+          "info": "Add SVG code",
+          "visible_if": "{{ block.settings.show_icon_1 == true }}"
+        },
+        {
+          "type": "text",
+          "id": "text_1",
+          "label": "Text",
+          "default": "Secure Payment"
+        },
+        {
+          "type": "paragraph",
+          "content": "Second item"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_icon_2",
+          "default": true,
+          "label": "Show icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Upload an image",
+          "info": "The image will be displayed as an icon",
+          "visible_if": "{{ block.settings.show_icon_2 == true }}"
+        },
+        {
+          "type": "liquid",
+          "id": "icon_svg_2",
+          "label": "SVG icon",
+          "info": "Add SVG code",
+          "visible_if": "{{ block.settings.show_icon_2 == true }}"
+        },
+        {
+          "type": "text",
+          "id": "text_2",
+          "label": "Text",
+          "default": "Delivery & Returns"
+        },
+        {
+          "type": "paragraph",
+          "content": "Third item"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_icon_3",
+          "default": true,
+          "label": "Show icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Upload an image",
+          "info": "The image will be displayed as an icon",
+          "visible_if": "{{ block.settings.show_icon_3 == true }}"
+        },
+        {
+          "type": "liquid",
+          "id": "icon_svg_3",
+          "label": "SVG icon",
+          "info": "Add SVG code",
+          "visible_if": "{{ block.settings.show_icon_3 == true }}"
+        },
+        {
+          "type": "text",
+          "id": "text_3",
+          "label": "Text",
+          "default": "Returns & Exchanges"
+        },
+        {
+          "type": "paragraph",
+          "content": "Fourth item"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_icon_4",
+          "default": true,
+          "label": "Show icon"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_4",
+          "label": "Upload an image",
+          "info": "The image will be displayed as an icon",
+          "visible_if": "{{ block.settings.show_icon_4 == true }}"
+        },
+        {
+          "type": "liquid",
+          "id": "icon_svg_4",
+          "label": "SVG icon",
+          "info": "Add SVG code",
+          "visible_if": "{{ block.settings.show_icon_4 == true }}"
+        },
+        {
+          "type": "text",
+          "id": "text_4",
+          "label": "Text",
+          "default": "Gifting"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background color",
+          "default": "#F5F5F5",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        }
+      ]
+    },
+    {
+      "type": "cross_sell",
+      "name": "Cross sell",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Dynamic recommendations use order and product information to change and improve over time. [Learn more](https://help.shopify.com/themes/development/recommended-products)"
+        },
+        {
+          "type": "select",
+          "id": "type",
+          "options": [
+          {
+            "value": "complementary_products",
+            "label": "Complementary products"
+          },
+          {
+            "value": "related_products",
+            "label": "Related products"
+          }],
+          "label": "Using cross-sell by following",
+          "default": "related_products"
+        },
+        {
+          "type": "range",
+          "id": "products_to_show",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "default": 4,
+          "label": "Maximum products to show"
+        },
+        {
+          "type": "header",
+          "content": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "More Fan Favorites"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading tag",
+          "options": [
+            {
+              "value": "p",
+              "label": "Paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "Heading 1"
+            },
+            {
+              "value": "h2",
+              "label": "Heading 2"
+            },
+            {
+              "value": "h3",
+              "label": "Heading 3"
+            },
+            {
+              "value": "h4",
+              "label": "Heading 4"
+            },
+            {
+              "value": "h5",
+              "label": "Heading 5"
+            },
+            {
+              "value": "h6",
+              "label": "Heading 6"
+            }
+          ],
+          "default": "h3",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "columns_desktop",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 3,
+          "label": "Number of columns on desktop"
+        },
+        {
+          "type": "range",
+          "id": "columns_tablet",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 3,
+          "label": "Number of columns on tablet"
+        },
+        {
+          "type": "select",
+          "id": "columns_mobile",
+          "default": "2",
+          "label": "Number of columns on mobile",
+          "options": [
+          {
+            "value": "1",
+            "label": "1 column"
+          },
+          {
+            "value": "2",
+            "label": "2 columns"
+          }]
+        },
+        {
+          "type": "range",
+          "id": "spacing_grid_desktop",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "default": 16,
+          "unit": "px",
+          "label": "Gap on desktop"
+        },
+        {
+          "type": "range",
+          "id": "spacing_grid_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 8,
+          "unit": "px",
+          "label": "Gap on mobile"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_spill",
+          "label": "Enable partial item visibility in the carousel while scrolling",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_keyboard_control",
+          "label": "Enable keyboard control",
+          "default": false,
+          "info": "Allows users to control navigation using keyboard keys"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_mousewheel_control",
+          "label": "Enable mousewheel control",
+          "default": false,
+          "info": "Allows users to control navigation using the mouse scroll wheel"
+        },
+        {
+          "type": "select",
+          "id": "slide_dots",
+          "options": [
+          {
+            "value": "hide",
+            "label": "Hide"
+          },
+          {
+            "value": "show",
+            "label": "Show"
+          }],
+          "default": "show",
+          "label": "Dots"
+        },
+        {
+          "type": "select",
+          "id": "slide_arrows",
+          "options": [
+          {
+            "value": "hide",
+            "label": "Hide"
+          },
+          {
+            "value": "show",
+            "label": "Show"
+          }],
+          "default": "show",
+          "label": "Arrows"
+        },
+        {
+          "type": "header",
+          "content": "Product card"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_vendor",
+          "default": false,
+          "label": "Show vendor"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_quick_add",
+          "default": false,
+          "label": "Enable quick add button"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

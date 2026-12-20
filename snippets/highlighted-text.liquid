@@ -1,0 +1,21 @@
+{% comment %}
+  Renders highlighted text
+
+  Accepts:
+  - content: {HTML} The textual content to use
+  - style: {String} The style you would like for your highlights
+  - gradient: {Boolean} Will be used for the gradient
+
+  Usage:
+  {% render 'highlighted-text', style: '', gradient: '' %}
+{% endcomment %}
+{%- if style != 'none' -%}
+  {%- capture tag -%}<em class="highlighted-text highlighted-text--{{ style }} inline-block relative">[CONTENT]</em>{%- endcapture -%}
+  {%- liquid
+    assign highlighted_text = content | split: '<em>' | last | split: '</em>' | first
+    assign tag = tag | replace: '[CONTENT]', highlighted_text
+    assign highlighted_text = highlighted_text | prepend: '<em>' | append: '</em>'
+    assign content = content | replace: highlighted_text, tag
+  -%}
+{%- endif -%}
+{{- content -}}

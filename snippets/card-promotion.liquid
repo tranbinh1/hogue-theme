@@ -1,0 +1,208 @@
+{% comment %}
+  Renders a promotion card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-promotion', card_promotion: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign show_image = card_promotion.show_image
+  if show_image
+    assign has_video = false
+    assign element_tag = 'div'
+    assign image = card_promotion.image | default: card_promotion.image.value
+    assign video = card_promotion.video
+    assign video_url = card_promotion.video_url
+    if video != null or video_url != null
+      assign has_video = true
+      assign element_tag = 'video-media'
+      assign video_id = video.id | default: video_url.id
+      assign video_alt = 'video.load_video' | t: description: video.alt | escape
+      assign image = card_promotion.video.preview_image | default: card_promotion.image
+      assign enable_video_autoplay = card_promotion.enable_video_autoplay
+      assign enable_video_looping = card_promotion.enable_video_looping
+      assign show_play_pause_button = card_promotion.show_play_pause_button
+    endif
+    assign image_overlay_opacity = card_promotion.image_overlay_opacity
+  endif
+  assign enable_custom_colors = card_promotion.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = card_promotion.background
+    assign background_gradient = card_promotion.background_gradient | default: background_color
+    assign text_color = card_promotion.text_color
+    if show_image
+      assign image_overlay_color = card_promotion.overlay_color
+      assign image_overlay_gradient = card_promotion.overlay_gradient
+    endif
+  endif
+  assign default_width = default_width | default: 1500
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+-%}
+<div class="card-wrapper promotion-card-wrapper relative">
+  <div class="card card-promotion{% unless show_image %} not-image{% endunless %}"
+    {%- if enable_custom_colors -%}
+      style="
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      "
+    {%- endif -%}
+  >
+    <div class="card__inner relative">
+      {%- if show_image -%}
+        {%- liquid
+          assign media_aspect_ratio = media_aspect_ratio | default: card_promotion.image_ratio
+          if media_aspect_ratio == 'adapt'
+            assign ratio = highest_ratio | default: image.aspect_ratio
+            if ratio == 0 or ratio == null
+              assign ratio = 1
+            endif
+          endif
+        -%}
+        <div class="card__media">
+          <image-animation class="card__media-wrapper media-wrapper media-wrapper--style" data-image-animate="{{ image_loading_effect }}"
+            {%- if image_overlay_opacity != 0 -%}
+              style="
+                --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+                {% if enable_custom_colors %}
+                --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+                --overlay-color: rgb({{ image_overlay_color.rgba }});
+                {%- endif -%}
+              "
+            {% endif %}
+          >
+            <{{ element_tag }}
+              class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+              {%- if media_aspect_ratio == 'adapt' -%}
+                style="
+                  --ratio-mobile: {{ 1 | divided_by: ratio | times: 100 }}%;
+                  padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;
+                "
+              {%- endif -%}
+              {% if has_video %}
+                data-media-id="{{ video_id }}"
+                {% if enable_video_autoplay %}
+                  autoplay
+                {% endif %}
+                {% unless video %}
+                  host="{{ video_url.type }}"
+                {% endunless %}
+              {% endif %}
+            >
+              {%- if has_video -%}
+                <button class="media__poster" type="button" aria-label="{{ video_alt }}" id="Deferred-Poster-{{ video_id }}">
+              {%- endif -%}
+              {%- if image != blank -%}
+                {% render 'image',
+                  image: image,
+                  class: 'motion-reduce',
+                  loading: 'lazy',
+                  sizes: sizes,
+                  widths: '275, 550, 710, 1420',
+                  default_width: default_width
+                %}
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              {%- endif -%}
+              {%- if has_video -%}
+                  {%- unless enable_video_autoplay -%}
+                    {% render 'video-icon' %}
+                  {%- endunless -%}
+                </button>
+                <template>
+                  {% render 'video',
+                    video: video,
+                    video_url: video_url,
+                    video_id: video_id,
+                    video_alt: video_alt,
+                    enable_video_looping: enable_video_looping,
+                    enable_video_autoplay: enable_video_autoplay
+                  %}
+                </template>
+                {%- if show_play_pause_button -%}
+                  {% render 'video-toggle-button',
+                    video_id: video_id,
+                    is_play: enable_video_autoplay
+                  %}
+                {%- endif -%}
+              {%- endif -%}
+            </{{ element_tag }}>
+          </image-animation>
+        </div>
+      {%- endif -%}
+      {%- if card_promotion.caption != blank or card_promotion.heading != blank or card_promotion.description != blank or card_promotion.button_label != blank -%}
+        {%- liquid
+          assign desktop_content_position = card_promotion.desktop_content_position
+          assign mobile_content_position = card_promotion.mobile_content_position
+          assign desktop_content_alignment = card_promotion.desktop_content_alignment
+          assign mobile_content_alignment = card_promotion.mobile_content_alignment
+        -%}
+        <div class="card__content card__content--center items-{{ desktop_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center' }} items-{{ mobile_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center' }}-small {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">
+          <div class="card__information w-full">
+            {%- if card_promotion.caption != blank -%}
+              <p class="card__caption">
+                {% render 'caption', caption: card_promotion.caption, caption_tag: 'span' %}
+              </p>
+            {%- endif -%}
+            {%- if card_promotion.heading != blank -%}
+              {%- liquid
+                assign heading_size_desktop = card_promotion.heading_size_desktop | default: card_promotion.heading_size
+                assign heading_size_mobile = card_promotion.heading_size_mobile | default: card_promotion.heading_size
+                assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+              -%}
+              <h3 class="card__heading break-keep text-thickness-extrabold"
+                style="
+                  --card-heading-font-size-desktop: {{ heading_size_desktop }}px;
+                  --card-heading-font-size-tablet: {{ heading_size_tablet }}px;
+                  --card-heading-font-size-mobile: {{ heading_size_mobile }}px;
+                "
+              >{{ card_promotion.heading | escape }}</h3>
+            {%- endif -%}
+            {%- if card_promotion.description != blank -%}
+              {%- liquid
+                assign text_size_desktop = card_promotion.text_size_desktop | default: card_promotion.text_size
+                assign text_size_mobile = card_promotion.text_size_mobile | default: card_promotion.text_size
+                assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+              -%}
+              <div class="card__text inline-{{ desktop_content_alignment }} inline-{{ mobile_content_alignment }}-small text-thickness-semibold">
+                {%- capture text_style -%}
+                  style="
+                    --text-size-desktop: {{ text_size_desktop }}px;
+                    --text-size-tablet: {{ text_size_tablet }}px;
+                    --text-size-mobile: {{ text_size_mobile }}px;
+                  "
+                {%- endcapture -%}
+                {% render 'text', text: card_promotion.description, text_class: 'text-size text-ellipsis', text_style: text_style %}
+              </div>
+            {%- endif -%}
+            {%- if card_promotion.button_label != blank -%}
+              {%- liquid
+                if card_promotion.button_type == 'link'
+                  assign button_icon = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-link-caret"></use></svg>'
+                endif
+              -%}
+              <div class="card__buttons">
+                <div class="card__button text-thickness-bold">
+                  {% render 'button',
+                    button_label: card_promotion.button_label,
+                    button_link: card_promotion.button_link,
+                    button_type: card_promotion.button_type,
+                    button_icon: button_icon,
+                    button_style: card_promotion.button_style,
+                    button_size: card_promotion.button_size,
+                    button_shape: card_promotion.button_shape,
+                    button_outlined: card_promotion.button_outlined,
+                    button_class: ''
+                  %}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+{%- capture drawer_blocks -%}
+  {%- content_for 'blocks' -%}
+{%- endcapture -%}
+{%- if drawer_blocks != blank -%}
+  {%- liquid
+    assign details_id = section.id | append: '-' | append: block.id
+    assign details_label = block.settings.label
+    capture details_attributes
+      echo 'data-id="' | append: details_id | append: '"'
+    endcapture
+  -%}
+  <div class="toggles absolute" {{ block.shopify_attributes }}>
+    {% render 'details',
+      details_label: details_label,
+      details_content: drawer_blocks,
+      details_id: details_id,
+      details_class: '',
+      details_attributes: details_attributes,
+      details_style: '',
+      enable_structured_data_schema: false
+    %}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lookbook drawers",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_drawer"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "default": "Materials",
+      "label": "Label"
+    }
+  ]
+}
+{% endschema %}

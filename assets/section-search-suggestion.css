@@ -1,0 +1,83 @@
+.section__search-suggestion .keyword-list__text{
+  margin-bottom: 2.4rem;
+}
+
+.section__search-suggestion .keyword-list__text,
+.section__search-suggestion .keyword-list__text * {
+  line-height: var(--line-height-tight, 1.2);
+}
+
+.section__search-suggestion .keyword-list__item a {
+  font-size: 1.2rem;
+  text-transform: capitalize;
+  /* letter-spacing: 1px; */
+  border-width: 0.15rem;
+  min-width: unset;
+}
+
+.section__search-suggestion .suggestion {
+  max-width: 110rem;
+  border: 0.1rem solid rgba(var(--color-foreground), 1);
+}
+
+.section__search-suggestion .suggestion__heading {
+  margin-block: 0;
+  padding: 1.6rem;
+  font-size: 1.8rem;
+  font-weight: bold;
+  line-height: var(--line-height-tight, 1.2);
+  letter-spacing: var(--letter-spacing-base, 0);
+  color: rgba(var(--color-background), 1);
+  background: rgba(var(--color-foreground), 1);
+}
+
+.section__search-suggestion .suggestion__description {
+  padding: 1.6rem;
+}
+
+.section__search-suggestion .suggestion__description ul,
+.section__search-suggestion .suggestion__description ol{
+  list-style-position: initial;
+  padding-inline-start: 2rem;
+}
+
+.section__search-suggestion .suggestion__description ul li,
+.section__search-suggestion .suggestion__description ol li {
+  list-style-type: disc;
+  list-style-position: initial;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__search-suggestion .search-form__form {
+    padding: 0;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__search-suggestion .keyword-list__text{
+    margin-bottom: 2.8rem;
+  }
+
+  .section__search-suggestion .suggestion__description {
+    padding: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__search-suggestion .search-bar,
+  .section__search-suggestion .search-suggestion{
+    max-width: 78rem;
+    margin-inline: auto;
+  }
+
+  .section__search-suggestion .keyword-list__text{
+    margin-bottom: 3.2rem;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__search-suggestion .search-form {
+    margin-bottom: 1.6rem;
+  }
+}

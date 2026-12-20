@@ -1,0 +1,166 @@
+<div class="footer-block footer-block--newsletter w-full" {{ block.shopify_attributes }}>
+  {%- liquid
+    assign heading = block.settings.heading
+    assign description = block.settings.description
+    assign enable_follow_on_shop = block.settings.enable_follow_on_shop
+    assign newsletter_button_label = block.settings.button_label
+    assign newsletter_button_style = block.settings.button_style
+    assign newsletter_button_outlined = block.settings.button_outlined
+    assign enable_custom_colors = block.settings.enable_custom_colors
+    if enable_custom_colors
+      assign input_background = block.settings.input_background
+      assign input_color = block.settings.input_color
+      assign input_placeholder = block.settings.input_placeholder
+      assign input_border_color = block.settings.input_border_color
+    endif
+  -%}
+  {%- if heading != blank -%}
+    <h2 class="footer-block__heading inline-richtext">{{ heading }}</h2>
+  {%- endif -%}
+  <div class="footer-block__details-content"
+    {% if enable_custom_colors %}
+      style="
+        --input-background: rgb({{ input_background.rgba }});
+        --input-foreground: rgb({{ input_color.rgba }});
+        --input-placeholder: rgb({{ input_placeholder.rgba }});
+        --input-border-color: rgb({{ input_border_color.rgba }});
+      "
+    {% endif %}
+  >
+    {%- if description != blank -%}
+      <div class="footer-block__text text-body rte clearfix">{{ description }}</div>
+    {%- endif -%}
+    {% render 'newsletter-form',
+      newsletter_class: 'form__field-wrapper--inline flex align-start',
+      newsletter_form_class: 'w-full',
+      newsletter_button_inside: true,
+      newsletter_button_label: newsletter_button_label,
+      newsletter_button_style: newsletter_button_style,
+      newsletter_button_outlined: newsletter_button_outlined,
+      context: 'footer',
+      section_id: section.id
+    %}
+    {%- if shop.features.follow_on_shop? and enable_follow_on_shop -%}
+      <div class="footer-block__follow-on-shop flex align-center">
+        {{ shop | login_button: action: 'follow' }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Email signup form",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Subscribers added automatically to your “accepted marketing” customer list. [Learn more](https://help.shopify.com/manual/customers/manage-customers)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Subscribe to our emails",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Be the first to know about new collections and exclusive offers.</p>"
+    },
+    {
+      "type": "paragraph",
+      "content": "'Submit' button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "default": "Join",
+      "label": "Button label"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "options": [
+        {
+          "value": "default",
+          "label": "Primary button"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary button"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary button"
+        }
+      ],
+      "default": "default",
+      "label": "Button style"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_outlined",
+      "default": false,
+      "label": "Make the button outlined"
+    },
+    {
+      "type": "header",
+      "content": "Follow on Shop",
+      "info": "To allow customers to follow your store on the Shop app from your storefront, Shop Pay must be enabled. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/follow-on-shop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_follow_on_shop",
+      "default": false,
+      "label": "Enable Follow on Shop"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "default": false,
+      "label": "Enable custom colors",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_placeholder",
+      "label": "Placeholder color",
+      "default": "#9D9D9D",
+      "alpha": true,
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Border color",
+      "default": "#171717",
+      "alpha": true,
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Email signup form"
+    }
+  ]
+}
+{% endschema %}

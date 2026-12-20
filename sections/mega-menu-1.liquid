@@ -1,0 +1,699 @@
+{%- liquid
+  assign menu = settings.menu
+  assign hunting_menu = linklists['hogue-hunting']
+  if template.suffix == 'hogue-hunting' and hunting_menu != blank
+    assign menu = hunting_menu
+  endif
+  assign mega_menu_item = section.settings.mega_menu_item | handleize
+  assign mega_menu_animation_style = settings.mega_menu_animation_style
+  assign root_link = menu.links | where: 'handle', mega_menu_item | first
+  assign category_links = root_link.links
+  assign promotion_banner_blocks = section.blocks | where: 'type', 'promotion_banner'
+  assign image_loading_effect = settings.image_loading_effect
+  assign image_hover_effect = settings.image_hover_effect
+  assign desktop_promotion_count = 0
+  for promotion_banner_block in promotion_banner_blocks
+    unless promotion_banner_block.settings.placement == 'level_2_bottom'
+      assign desktop_promotion_count = desktop_promotion_count | plus: 1
+    endunless
+  endfor
+-%}
+{%- if root_link != blank and category_links != blank -%}
+  <!-- START: MEGAMENU - {{ mega_menu_item }} -->
+  <mega-menu
+    class="mega-menu__content style-1 animation-{{ mega_menu_animation_style }} block gradient motion-reduce"
+    tabindex="-1"
+    hidden
+    data-menu-group-item="{{ mega_menu_item }}"
+    data-mega-menu-style="style-1"
+  >
+    <template class="template-mega-menu">
+      <div class="page-width">
+        <div class="mega-menu__wrapper scroll-visible scrollbar-none">
+          <div class="mega-menu__list">
+            <nav class="mega-menu__navigation" aria-label="{{ section.settings.mega_menu_item | escape }}">
+              {%- liquid
+                assign active_category_assigned = false
+                assign active_category_handle = blank
+              -%}
+              <div class="mega-menu__navigation-group">
+                {%- if section.settings.navigation_heading != blank -%}
+                  <h2 id="MegaMenuHeading-{{ section.id }}" class="mega-menu__heading list-menu__item list-menu__item--lv2">
+                    {{- section.settings.navigation_heading | escape -}}
+                  </h2>
+                {%- endif -%}
+                <ul
+                  class="mega-menu__category-list list-unstyled"
+                  role="list"
+                  {% if section.settings.navigation_heading != blank %}aria-labelledby="MegaMenuHeading-{{ section.id }}"{% endif %}
+                >
+                  {%- for category_link in category_links -%}
+                    {%- liquid
+                      assign category_handle = category_link.handle | remove: '®' | handleize
+                      assign panel_id = 'MegaMenuPanel-' | append: section.id | append: '-' | append: category_handle
+                      assign category_is_active = false
+                      if active_category_assigned == false and category_link.links != blank
+                        assign category_is_active = true
+                        assign active_category_assigned = true
+                        assign active_category_handle = category_handle
+                      endif
+                    -%}
+                    <li class="mega-menu__category-item{% if category_is_active %} is-active{% endif %}" data-mega-menu-category="{{ category_handle }}">
+                      <a
+                        id="HeaderMenu-{{ section.id }}-{{ category_handle }}"
+                        href="{% render 'hunting-url', url: category_link.url %}"
+                        class="mega-menu__category-link list-menu__item list-menu__item--lv3 link link--text link--hover"
+                        {% if category_link.links != blank %}
+                          aria-controls="{{ panel_id }}"
+                          data-mega-menu-trigger="{{ category_handle }}"
+                          aria-expanded="{% if category_is_active %}true{% else %}false{% endif %}"
+                        {% endif %}
+                        {% if category_link.current %}aria-current="page"{% endif %}
+                      >
+                        <span>{{- category_link.title | escape -}}</span>
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            </nav>
+            <div class="mega-menu__featured">
+              {%- if section.settings.featured_heading != blank -%}
+                <h2 class="mega-menu__heading mega-menu__featured-heading list-menu__item list-menu__item--lv2">
+                  {{- section.settings.featured_heading | escape -}}
+                </h2>
+              {%- endif -%}
+              <div class="mega-menu__featured-panels">
+                {%- assign active_panel_assigned = false -%}
+                {%- for category_link in category_links -%}
+                  {%- if category_link.links != blank -%}
+                    {%- liquid
+                      assign category_handle = category_link.handle | remove: '®' | handleize
+                      assign panel_id = 'MegaMenuPanel-' | append: section.id | append: '-' | append: category_handle
+                      assign panel_is_active = false
+                      unless active_panel_assigned
+                        assign panel_is_active = true
+                        assign active_panel_assigned = true
+                      endunless
+                    -%}
+                    <div
+                      id="{{ panel_id }}"
+                      class="mega-menu__featured-panel{% if panel_is_active %} is-active{% endif %}"
+                      data-mega-menu-panel="{{ category_handle }}"
+                      {% unless panel_is_active %}hidden{% endunless %}
+                    >
+                      <ul class="mega-menu__model-list list-unstyled" role="list">
+                        {%- for featured_link in category_link.links -%}
+                          {%- liquid
+                            assign featured_object = featured_link.object
+                            assign featured_handle = featured_link.handle | remove: '®' | handleize
+                            assign featured_link_url = featured_link.url | downcase
+                            if featured_object == blank and featured_link_url contains '/products/'
+                              assign linked_product_handle = featured_link_url | split: '?' | first | split: '#' | first | split: '/products/' | last | split: '/' | first | handleize
+                              assign featured_object = all_products[linked_product_handle]
+                            endif
+                            assign featured_image = featured_object.metafields.custom.menu_thumbnail.value | default: featured_object.featured_image | default: featured_object.image
+                            assign featured_description = featured_object.metafields.custom.sub_name.value
+                            assign featured_variant = blank
+                            if featured_link_url contains 'variant='
+                              assign featured_variant_id = featured_link_url | split: 'variant=' | last | split: '&' | first
+                              for variant in featured_object.variants
+                                assign current_variant_id = variant.id | append: ''
+                                if current_variant_id == featured_variant_id
+                                  assign featured_variant = variant
+                                  break
+                                endif
+                              endfor
+                            endif
+                            if featured_variant != blank
+                              assign featured_variant_image = featured_variant.metafields.custom.menu_thumbnail.value | default: featured_variant.featured_image
+                              assign featured_image = featured_variant_image | default: featured_image
+                            endif
+                            assign featured_type = featured_link.type
+                            if featured_link_url contains 'variant='
+                              assign featured_type = 'variant'
+                            elsif featured_link_url contains '/products/'
+                              assign featured_type = 'product'
+                            elsif featured_link.type == 'product_link'
+                              assign featured_type = 'product'
+                            endif
+                          -%}
+                          <li class="mega-menu__model-item" data-type="{{ featured_type }}" data-text="{{ featured_object.id }}">
+                            <a
+                              id="HeaderMenu-{{ section.id }}-{{ category_handle }}-{{ featured_handle }}"
+                              href="{% render 'hunting-url', url: featured_link.url %}"
+                              class="mega-menu__model-link link link--text"
+                              {% if featured_link.current %}aria-current="page"{% endif %}
+                            >
+                              <div class="mega-menu__model-media{% if featured_image == blank %} mega-menu__model-media--no-image{% endif %}">
+                                {%- if featured_image != blank -%}
+                                  {%- liquid
+                                    assign image_width = 160
+                                    assign image_height = image_width | divided_by: featured_image.aspect_ratio | ceil
+                                  -%}
+                                  {% render 'image',
+                                    image: featured_image,
+                                    class: 'mega-menu__model-image motion-reduce',
+                                    loading: 'lazy',
+                                    image_width: image_width,
+                                    image_height: image_height,
+                                    widths: '80, 120, 160, 240, 320',
+                                    sizes: '160px',
+                                    default_width: 320
+                                  %}
+                                {%- endif -%}
+                              </div>
+                              <div class="mega-menu__model-content">
+                                <span class="mega-menu__model-title">{{ featured_link.title | escape }}</span>
+                                {%- if featured_description != blank -%}
+                                  <span class="mega-menu__model-description">{{ featured_description | strip_html | escape }}</span>
+                                {%- endif -%}
+                              </div>
+                            </a>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+          {%- if desktop_promotion_count > 0 -%}
+            {%- capture sizes -%}
+              {%- assign page_width = settings.page_width -%}
+              (min-width: {{ page_width }}px) {{ page_width | divided_by: 2 }}px,
+              (min-width: 1033px) 50vw,
+              100vw
+            {%- endcapture -%}
+            <div class="mega-menu__promotions">
+              {%- for promotion_banner_block in promotion_banner_blocks -%}
+                {%- if promotion_banner_block.settings.placement == 'level_2_bottom' -%}
+                  {%- continue -%}
+                {%- endif -%}
+                {%- liquid
+                  assign promotion_menu_item = promotion_banner_block.settings.menu_item | handleize
+                  assign promotion_is_active = false
+                  if promotion_menu_item == active_category_handle
+                    assign promotion_is_active = true
+                  endif
+                -%}
+                <div
+                  class="mega-menu__promotion-panel{% if promotion_is_active %} is-active{% endif %}"
+                  data-mega-menu-promotion="{{ promotion_menu_item }}"
+                  {% unless promotion_is_active %}hidden{% endunless %}
+                  {{ promotion_banner_block.shopify_attributes }}
+                >
+                  {% render "card-promotion",
+                    card_promotion: promotion_banner_block.settings,
+                    sizes: sizes,
+                    image_loading_effect: image_loading_effect,
+                    image_hover_effect: image_hover_effect
+                  %}
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </template>
+    <template
+      class="template-menu-drawer-mega-menu"
+      data-menu-drawer-mega-menu="{{ mega_menu_item }}"
+      data-menu-drawer-style="style-1"
+    >
+      {%- for promotion_banner_block in promotion_banner_blocks -%}
+        {%- assign promotion_menu_item = promotion_banner_block.settings.menu_item | handleize -%}
+        <li
+          {% if promotion_banner_block.settings.placement == 'level_2_bottom' %}
+            class="menu-drawer__promotion menu-drawer__promotion--shop-all"
+            data-menu-drawer-promotion-lv2
+          {% else %}
+            class="menu-drawer__promotion"
+            data-menu-drawer-promotion-target="{{ promotion_menu_item }}"
+          {% endif %}
+          {{ promotion_banner_block.shopify_attributes }}
+        >
+          {% render 'card-promotion',
+            card_promotion: promotion_banner_block.settings,
+            sizes: '(max-width: 1032px) calc(100vw - 3.2rem), 400px',
+            image_loading_effect: image_loading_effect,
+            image_hover_effect: image_hover_effect
+          %}
+        </li>
+      {%- endfor -%}
+    </template>
+  </mega-menu>
+  <!-- END: MEGAMENU - {{ mega_menu_item }} -->
+{%- endif -%}
+{% schema %}
+{
+  "name": "Menu menu style 1",
+  "class": "style-1",
+  "tag": "section",
+  "enabled_on": {
+    "groups": ["custom.menu"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "mega_menu_item",
+      "label": "Mega menu item",
+      "info": "Enter the name of the menu item you'd like to apply a mega menu"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "navigation_heading",
+      "default": "By type",
+      "label": "Level 2 group heading"
+    },
+    {
+      "type": "text",
+      "id": "featured_heading",
+      "default": "Featured models",
+      "label": "Level 3 group heading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promotion_banner",
+      "name": "Menu promotion banner",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "Menu item",
+          "info": "Enter the exact level-2 menu item name this banner belongs to"
+        },
+        {
+          "type": "select",
+          "id": "placement",
+          "label": "Mobile placement",
+          "options": [
+            {
+              "value": "level_3",
+              "label": "Inside level-2 menu item"
+            },
+            {
+              "value": "level_2_bottom",
+              "label": "Bottom of level-2 list (Shop all)"
+            }
+          ],
+          "default": "level_3",
+          "info": "\"Bottom of level-2 list\" shows the banner at the end of the mobile menu list only and ignores the menu item above. It is hidden on desktop."
+        },
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "default": true,
+          "label": "Show image instead of background"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Upload an image",
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "select",
+          "id": "image_ratio",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "Adapt to image"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait (2:3)"
+            },
+            {
+              "value": "square",
+              "label": "Square (1:1)"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape (4:3)"
+            },
+            {
+              "value": "wide",
+              "label": "Wide (16:9)"
+            },
+            {
+              "value": "tall",
+              "label": "Tall (9:16)"
+            },
+            {
+              "value": "classic",
+              "label": "Classic (9:11)"
+            }
+          ],
+          "default": "adapt",
+          "label": "Image ratio",
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "range",
+          "id": "image_overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "label": "Image overlay opacity",
+          "default": 0,
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Shopify-hosted video",
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video",
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Or embed video from URL",
+          "info": "Shows when no Shopify-hosted video is selected",
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "accept": ["youtube", "vimeo"],
+          "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+          "label": "Video url",
+          "info": "Use a YouTube or Vimeo url",
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Video behavior",
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_video_autoplay",
+          "label": "Enable video autoplay",
+          "info": "Video are muted automatically to allow autoplay",
+          "default": true,
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_video_looping",
+          "label": "Play video on loop",
+          "default": true,
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_play_pause_button",
+          "label": "Show play / pause button",
+          "default": false,
+          "visible_if": "{{ block.settings.show_image == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "default": "Add a tagline",
+          "label": "Caption"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Heading",
+          "label": "Heading"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_desktop",
+          "default": 40,
+          "min": 14,
+          "max": 60,
+          "step": 1,
+          "label": "Heading size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_mobile",
+          "default": 16,
+          "min": 14,
+          "max": 40,
+          "step": 1,
+          "label": "Heading size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "description",
+          "default": "Add text as a paragraph",
+          "label": "Description"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 14,
+          "min": 14,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.description != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 14,
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.description != blank }}"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "default": "Button label",
+          "label": "Button label",
+          "info": "Leave the label blank to hide the button"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "button_type",
+          "options": [
+            {
+              "value": "link",
+              "label": "Link"
+            },
+            {
+              "value": "button",
+              "label": "Button"
+            }
+          ],
+          "default": "button",
+          "label": "Button type",
+          "visible_if": "{{ block.settings.button_label != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Primary button"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary button"
+            },
+            {
+              "value": "tertiary",
+              "label": "Tertiary button"
+            }
+          ],
+          "default": "default",
+          "label": "Button style",
+          "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+        },
+        {
+          "type": "select",
+          "id": "button_size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "small",
+          "label": "Button size",
+          "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+        },
+        {
+          "type": "select",
+          "id": "button_shape",
+          "options": [
+            {
+              "value": "shape-default",
+              "label": "Default"
+            },
+            {
+              "value": "rectangle",
+              "label": "Rectangle"
+            },
+            {
+              "value": "round",
+              "label": "Round"
+            }
+          ],
+          "default": "shape-default",
+          "label": "Button shape",
+          "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "button_outlined",
+          "default": false,
+          "label": "Make the button outlined",
+          "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+        },
+        {
+          "type": "select",
+          "id": "desktop_content_position",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "middle",
+              "label": "Middle"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "middle",
+          "label": "Desktop content position"
+        },
+        {
+          "type": "select",
+          "id": "mobile_content_position",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "middle",
+              "label": "Middle"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ],
+          "default": "middle",
+          "label": "Mobile content position"
+        },
+        {
+          "type": "text_alignment",
+          "id": "desktop_content_alignment",
+          "default": "center",
+          "label": "Desktop content alignment"
+        },
+        {
+          "type": "text_alignment",
+          "id": "mobile_content_alignment",
+          "default": "center",
+          "label": "Mobile content alignment"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background color",
+          "default": "#CECECE",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "overlay_gradient",
+          "label": "Overlay gradient",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mega menu - style 1",
+      "category": "Mega menu"
+    }
+  ]
+}
+{% endschema %}

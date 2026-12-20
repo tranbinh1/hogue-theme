@@ -1,0 +1,82 @@
+.section__collapsible-content .collapsible-content--textbox{
+  padding: 2.4rem 1.6rem;
+  border-radius: var(--corner-radius);
+  border: var(--border-thickness) var(--border-style) var(--color-border);
+}
+
+.section__collapsible-content .collapsible-content--textbox:after{
+  content: '';
+  position: absolute;
+  inset: calc(var(--border-thickness) * -1);
+  border-radius: var(--corner-radius);
+  box-shadow: var(--shadow-horizontal-offset) var(--shadow-vertical-offset) var(--shadow-blur-radius) var(--color-shadow);
+  z-index: var(--z-index-lowest, -1);
+}
+
+.section__collapsible-content .page-width--full .collapsible-content--textbox{
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+}
+
+.section__collapsible-content .page-width--full .collapsible-content--textbox:after{
+  content: none;
+}
+
+.section__collapsible-content .accordion:not(:last-child) {
+  margin-bottom: 1.6rem;
+}
+
+.section__collapsible-content .accordion__details .accordion__summary {
+  --icon-size: 3.2rem;
+  padding-bottom: 1.6rem;
+}
+
+.section__collapsible-content .accordion__details .accordion__icon {
+  --horizontal-size: 2rem;
+  --vertical-size: 0.2rem;
+}
+
+.section__collapsible-content .accordion__details[open] .accordion__summary {
+  padding-bottom: 1.6rem;
+}
+
+.section__collapsible-content .accordion__details .accordion__content {
+  padding-top: 1.6rem;
+  padding-bottom: 1.6rem;
+}
+
+.section__collapsible-content .accordion__details .accordion__title {
+  font-family: var(--font-heading-family);
+  font-size: 2rem;
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  line-height: var(--heading-line-height, 1.2);
+  letter-spacing: var(--heading-letter-spacing, 0);
+}
+
+@media screen and (min-width: 750px) {
+  .section__collapsible-content .collapsible-content--textbox{
+    padding: clamp(1.6rem, 3.5vw, 2.4rem);
+  }
+
+  .section__collapsible-content .accordion:not(:last-child){
+    margin-bottom: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__collapsible-content .collapsible-content--textbox{
+    padding: clamp(2.4rem, 3.5vw, 5.6rem);
+  }
+
+  .section__collapsible-content .accordion__details .accordion__title {
+    font-size: 2.4rem;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__collapsible-content .collapsible-content--textbox{
+    padding: clamp(4rem, 3.5vw, 8rem);
+  }
+}

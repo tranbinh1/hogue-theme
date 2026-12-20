@@ -1,0 +1,37 @@
+{% comment %}
+  Renders social icons.
+  Accepts:
+  - class: {String} a class to be added to the <ul> element (optional).
+
+  Usage:
+  {% render 'social-icons', class: 'my-class' %}
+{% endcomment %}
+{%- liquid
+  assign social_item_class = ''
+  assign social_style = social_style | default: 'circle'
+  if social_style == 'circle'
+    assign social_item_class = 'rounded-circle'
+  endif
+  assign desktop_content_alignment = desktop_content_alignment | default: 'left'
+  assign mobile_content_alignment = mobile_content_alignment | default: 'left'
+  assign socials = 'Facebook|Instagram|YouTube|Twitter|Pinterest|TikTok|Tumblr|Snapchat|Vimeo|LinkedIn|Spotify|WhatsApp|Threads|KakaoTalk|LINE|Discord|Twitch|Weibo|WeChat|Shopify Inbox' | split: '|'
+-%}
+<div class="{% if class %} {{ class }}{% endif %}">
+  <div class="list-social__label">Follow us</div>
+  <ul class="list-unstyled list-social list-social--{{ social_style }} inline-flex flex-wrap align-center justify-{{ desktop_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} justify-{{ mobile_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }}-small gap-small" role="list">
+    {%- for social_link in socials -%}
+      {%- assign name = social_link | handleize -%}
+      {%- if shop.brand.metafields.social_links[name].value != blank -%}
+        {%- assign link = shop.brand.metafields.social_links[name].value -%}
+        <li class="list-social__item {{ social_item_class }} relative overflow-hidden" role="listitem">
+          <a href="{{ link }}" class="link list-social__link flex items-center border-box focus-inset" rel="nofollow" target="_blank">
+            <span class="svg-wrapper inline-flex items-center">
+              <svg class="icon icon-{{ name }}" aria-hidden="true" focusable="false"><use href="#icon-{{ name }}"></svg>
+            </span>
+            <span class="visually-hidden">{{ social_link }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+</div>

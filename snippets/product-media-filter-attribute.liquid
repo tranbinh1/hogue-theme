@@ -1,0 +1,4 @@
+{%- if media.media_type == 'image' -%}
+  {%- capture filter_sku -%}{% render 'product-media-filter-value', media: media, product: product %}{%- endcapture -%}
+  data-filter="{{ filter_sku | escape }}"
+{%- endif -%}

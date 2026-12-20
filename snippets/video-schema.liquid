@@ -1,0 +1,44 @@
+{%- liquid
+  assign duration = video.duration | default: video_url.duration
+  assign duration = duration | divided_by: 1000.0 | round
+  assign hours = duration | divided_by: 3600
+  assign remainder = duration | modulo: 3600
+  assign minutes = remainder | divided_by: 60
+  assign seconds = remainder | modulo: 60
+  assign iso_duration = 'PT'
+  if hours > 0
+    assign iso_duration = iso_duration | append: hours | append: 'H'
+  endif
+  if minutes > 0
+    assign iso_duration = iso_duration | append: minutes | append: 'M'
+  endif
+  if seconds > 0
+    assign iso_duration = iso_duration | append: seconds | append: 'S'
+  elsif hours == 0 and minutes == 0
+    assign iso_duration = iso_duration | append: '0S'
+  endif
+  if video != blank
+    assign video_object =  video | video_tag
+    assign video_url = video_object | split: '<source src="' | last
+    assign video_url = video_url | split: '" type="video/mp4">' | first
+    assign video_url = video_url | prepend: "https:"
+  endif
+  assign video_heading = video_heading | default: 'Featured video'
+-%}
+{%- capture video_schema -%}
+  "@type": "VideoObject",
+  "name": "{{ video_heading }}",
+  {%- if video_description != blank -%}
+    "description": "{{ video_description }}",
+  {%- endif -%}
+  "duration": {{ iso_duration | json }},
+  {%- if video_preview != blank -%}
+    "thumbnailUrl": [
+      "{{ video_preview | image_url: width: 1500 | prepend: "https:" }}"
+    ],
+  {%- endif -%}
+  "uploadDate": {{ 'now' | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+  "contentUrl": "{{ video_url }}",
+  "embedUrl": "{{ request.origin | append: request.path | append: "#shopify-section-" | append: section_id }}"
+{%- endcapture -%}
+{{ video_schema }}

@@ -1,0 +1,69 @@
+{%- liquid
+  if date_time_unit == 'short'
+    assign day_text = 'countdown_timer.date.d' | t
+    assign hour_text = 'countdown_timer.date.h' | t
+    assign minute_text = 'countdown_timer.date.m' | t
+    assign second_text = 'countdown_timer.date.s' | t
+  else
+    assign day_text = 'countdown_timer.date.day' | t
+    assign hour_text = 'countdown_timer.date.hour' | t
+    assign minute_text = 'countdown_timer.date.minute' | t
+    assign second_text = 'countdown_timer.date.second' | t
+    assign days_text = 'countdown_timer.date.days' | t
+    assign hours_text = 'countdown_timer.date.hours' | t
+    assign minutes_text = 'countdown_timer.date.minutes' | t
+    assign seconds_text = 'countdown_timer.date.seconds' | t
+  endif
+  if show_separator
+    capture separator
+      echo '<div class="countdown-timer__item countdown-timer__item--separator relative center">'
+      echo '<p class="text-body text-thickness-medium">:</p>'
+      echo '</div>'
+    endcapture
+  endif
+  capture countdown_template
+    echo '<div class="countdown-timer__item relative center"><p class="text-body text-thickness-bold">[days]</p><span class="text-body text-xsmall">[days_text]</span></div>'
+    echo separator
+    echo '<div class="countdown-timer__item relative center"><p class="text-body text-thickness-bold">[hours]</p><span class="text-body text-xsmall">[hours_text]</span></div>'
+    echo separator
+    echo '<div class="countdown-timer__item relative center"><p class="text-body text-thickness-bold">[mins]</p><span class="text-body text-xsmall">[mins_text]</span></div>'
+    echo separator
+    echo '<div class="countdown-timer__item relative center"><p class="text-body text-thickness-bold">[secs]</p><span class="text-body text-xsmall">[secs_text]</span></div>'
+  endcapture
+-%}
+<countdown-timer
+  class="countdown-timer flex align-center gap-0-8rem"
+  data-year="{{ countdown_time | date: "%Y" }}"
+  data-month="{{ countdown_time | date: "%m" }}"
+  data-day="{{ countdown_time | date: "%d" }}"
+  data-hour="{{ countdown_time | date: "%H" }}"
+  data-minute="{{ countdown_time | date: "%M" }}"
+  data-date-time-unit="{{ date_time_unit }}"
+  {% if date_time_unit == 'short' %}
+    data-day-text="{{ day_text }}"
+    data-hour-text="{{ hour_text }}"
+    data-minute-text="{{ minute_text }}"
+    data-second-text="{{ second_text }}"
+  {% else %}
+    data-day-text="{{ day_text }}"
+    data-hour-text="{{ hour_text }}"
+    data-minute-text="{{ minute_text }}"
+    data-second-text="{{ second_text }}"
+    data-days-text="{{ days_text }}"
+    data-hours-text="{{ hours_text }}"
+    data-minutes-text="{{ minutes_text }}"
+    data-seconds-text="{{ seconds_text }}"
+  {% endif %}
+  {% if hide_countdown_end %}
+    hide-on-end
+  {% endif %}
+>
+  <template>
+    <div>{{ countdown_template }}</div>
+  </template>
+  {%- liquid
+    assign countdown_template = countdown_template | replace: '[days]', '--' | replace: '[hours]', '--' | replace: '[mins]', '--' | replace: '[secs]', '--'
+    assign countdown_template = countdown_template | replace: '[days_text]', day_text | replace: '[hours_text]', hour_text | replace: '[mins_text]', minute_text | replace: '[secs_text]', second_text
+    echo countdown_template
+  -%}
+</countdown-timer>

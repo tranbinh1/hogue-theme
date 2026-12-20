@@ -1,0 +1,91 @@
+{%- liquid
+  if video_url contains 'youtube'
+    assign video_url_type = 'youtube'
+    assign video_url_id = video_url | split: '?v=' | last
+  elsif video_url contains 'vimeo'
+    assign video_url_type = 'vimeo'
+    assign video_url_id = video_url | split: '/' | last
+  endif
+  assign video_id = video.id | default: video_url_id
+  assign video_alt = 'video.load_video' | t: description: video.alt | escape
+  assign default_width = default_width | default: 1500
+  if video.preview_image != blank
+    assign image = video.preview_image
+  endif
+-%}
+<modal-opener class="video-modal-opener block" data-modal="#ModalVideo-{{ modal_id }}">
+  <button
+    type="button"
+    class="appearance-none cursor-pointer focus-inset"
+    aria-haspopup="dialog"
+    aria-label="{{ modal_label }}"
+  >
+    <span class="video-modal-opener__icon absolute pointer-events-none color-current">
+      <span class="svg-wrapper inline-flex items-center">
+        <svg class="icon icon-play" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg>
+      </span>
+    </span>
+    <span class="visually-hidden">{{ modal_label }}</span>
+  </button>
+</modal-opener>
+<modal-dialog id="ModalVideo-{{ modal_id }}" class="modal modal--video border-box">
+  <div id="Modal-Overlay-Video-{{ modal_id }}" class="modal__overlay fixed inset-0 cursor-pointer"></div>
+  <div class="modal__inner flex flex-column relative overflow-hidden gradient w-full h-full" role="dialog" aria-label="{{ modal_title }}" aria-modal="true" tabindex="-1">
+    <button type="button" class="modal__toggle modal__toggle--circle flex items-center center appearance-none color-current cursor-pointer rounded-full" onclick="this.closest('modal-dialog').hide()" aria-label="{{ 'accessibility.close' | t }}">
+      <svg aria-hidden="true" focusable="false" class="icon icon-close"><use href="#icon-close"/></svg>
+    </button>
+    <div class="modal__content modal__content--full h-full scroll-visible scrollbar-none flex-full">
+      <template class="template-popup">
+        <div class="modal__content-info h-full rte">
+          <image-animation
+            class="media-wrapper media-wrapper--style"
+            data-image-animate="{{ image_loading_effect }}">
+            <video-media class="media media--transparent media--{{ image_hover_effect }}"
+              data-media-id="{{ video_id }}"
+              {% if enable_video_autoplay %}
+                autoplay
+              {% endif %}
+              {% unless video %}
+                host="{{ video_url_type }}"
+              {% endunless %}
+            >
+              <button class="media__poster" type="button" aria-label="{{ video_alt }}" id="Deferred-Poster-{{ video_id }}">
+                {%- if image != blank -%}
+                  {% render 'image',
+                    image: image,
+                    class: 'motion-reduce',
+                    loading: 'lazy',
+                    sizes: sizes,
+                    widths: '275, 550, 710, 1420',
+                    default_width: default_width
+                  %}
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+                {%- unless enable_video_autoplay -%}
+                  {% render 'video-icon' %}
+                {%- endunless -%}
+              </button>
+              <template>
+                {% render 'video',
+                  video: video,
+                  video_url: video_url,
+                  video_id: video_id,
+                  video_alt: video_alt,
+                  enable_video_looping: enable_video_looping,
+                  enable_video_autoplay: enable_video_autoplay
+                %}
+              </template>
+              {%- if show_play_pause_button -%}
+                {% render 'video-toggle-button',
+                  video_id: video_id,
+                  is_play: enable_video_autoplay
+                %}
+              {%- endif -%}
+            </video-media>
+          </image-animation>
+        </div>
+      </template>
+    </div>
+  </div>
+</modal-dialog>

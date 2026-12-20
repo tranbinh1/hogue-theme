@@ -1,0 +1,182 @@
+{%- liquid
+  assign button_alignment = block.settings.button_alignment
+  assign button_label = block.settings.button_label
+  assign button_type = block.settings.button_type
+  assign button_style = block.settings.button_style
+  assign button_size = block.settings.button_size
+  assign button_shape = block.settings.button_shape
+  assign button_outlined = block.settings.button_outlined
+  assign heading = block.settings.heading
+  assign image = block.settings.image
+  assign content = block.settings.content
+  assign drawer_heading = heading | default: button_label
+-%}
+<side-drawer-opener
+  class="product__drawer-opener block {{ button_alignment }}"
+  data-side-drawer="#Drawer-{{ drawer_id }}"
+>
+  <button
+    type="button"
+    aria-haspopup="dialog"
+    aria-label="{{ button_label | escape }}"
+    class="{% if button_type == 'link' %}link link--text link--hover{% else %}button button--{{ button_style }} button--{{ button_size }} button--{{ button_shape }}{% if button_outlined %} button--transparent{% endif %}{% endif %}"
+  >
+    <span>{{ button_label | escape }}</span>
+  </button>
+</side-drawer-opener>
+<side-drawer
+  class="drawer product-drawer  drawer--right"
+  id="Drawer-{{ drawer_id }}"
+>
+  <div class="drawer__container">
+    <div id="Drawer-Overlay-{{ drawer_id }}" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+    <div
+      class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ drawer_heading }}"
+      tabindex="-1"
+    >
+      {%- render 'drawer-header',
+        drawer_heading: drawer_heading,
+        drawer_parent: 'side-drawer'
+      -%}
+      <div class="drawer__wrapper{% if image != blank %} has-image{% endif %} flex flex-column scroll-visible scrollbar-none h-full flex-full">
+        <template class="template-drawer">
+          <div class="flex flex-column">
+            {%- if image != blank -%}
+              {%- liquid
+                assign image_loading_effect = settings.image_loading_effect
+                assign image_hover_effect = settings.image_hover_effect
+                assign ratio = image.aspect_ratio | default: 1
+              -%}
+              <div class="image-wrapper">
+                <image-animation
+                  class="media-wrapper media-wrapper--style"
+                  data-image-animate="{{ image_loading_effect }}"
+                >
+                  <div
+                    class="media media--adapt media--transparent media--{{ image_hover_effect }}"
+                    style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+                  >
+                    {% render 'image',
+                      image: image,
+                      class: 'motion-reduce',
+                      loading: 'lazy',
+                      widths: '275, 550',
+                      sizes: '(min-width: 750px) 550px, calc(100vw - 30px)',
+                      default_width: 550
+                    %}
+                  </div>
+                </image-animation>
+              </div>
+            {%- endif -%}
+            {%- if content != blank -%}
+              <div class="content-wrapper">
+                <div class="text-body rte">{{ content }}</div>
+              </div>
+            {%- endif -%}
+            {%- liquid
+              assign has_icon_with_text = false
+              for i in (1..5)
+                assign index = 'show_icon_' | append: i
+                assign show_icon = block.settings[index]
+                assign index = 'heading_' | append: i
+                assign heading = block.settings[index]
+                assign index = 'text_' | append: i
+                assign text = block.settings[index]
+                if show_icon or heading != blank or text != blank
+                  assign has_icon_with_text = true
+                  break
+                endif
+              endfor
+            -%}
+            {%- if has_icon_with_text -%}
+              <div class="icon-with-text__wrapper gradient">
+                <div class="icon-with-text">
+                  {%- for i in (1..5) -%}
+                    {%- liquid
+                      assign index = 'show_icon_' | append: i
+                      assign show_icon = block.settings[index]
+                      if show_icon
+                        assign index = 'image_' | append: i
+                        assign image = block.settings[index]
+                        assign index = 'icon_svg_' | append: i
+                        assign icon_svg = block.settings[index]
+                      endif
+                      assign index = 'heading_' | append: i
+                      assign heading = block.settings[index]
+                      assign index = 'text_' | append: i
+                      assign text = block.settings[index]
+                      assign index = 'link_text_' | append: i
+                      assign link_text = block.settings[index]
+                      assign index = 'link_url_' | append: i
+                      assign link_url = block.settings[index]
+                    -%}
+                    {%- if show_icon or heading != blank or text != blank -%}
+                      <div class="icon-with-text__item gradient">
+                        {%- if show_icon -%}
+                        <a
+                          {% if link_url == blank %}
+                            role="link" aria-disabled="true"
+                          {% else %}
+                            href="{{ link_url }}"
+                          {% endif %}
+                          class="{% if icon_svg != blank %}svg-wrapper inline-flex items-center{% else %}media-wrapper inline-block{% endif %}"
+                          aria-label="{{ heading | escape }}"
+                        >
+                          {%- if icon_svg != blank -%}
+                            {{ icon_svg }}
+                          {%- else -%}
+                            <span class="media media--transparent media--square">
+                              {%- if image != blank -%}
+                                {% render 'image',
+                                  image: image,
+                                  class: 'motion-reduce',
+                                  loading: 'lazy',
+                                  widths: '80, 160',
+                                  sizes: '(min-width: 990px) 80px, 40px',
+                                  default_width: 160
+                                %}
+                              {%- else -%}
+                                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                                <span class="visually-hidden">{{ shop.name | escape }}</span>
+                              {%- endif -%}
+                            </span>
+                          {%- endif -%}
+                        </a>
+                        {%- endif -%}
+                        {%- if heading != blank or text != blank -%}
+                          <div class="content">
+                            {%- if heading != blank -%}
+                              <h4 class="heading">{{ heading | escape }}</h4>
+                            {%- endif -%}
+                            {%- if text != blank -%}
+                              <div class="text text-body rte">{{ text }}</div>
+                            {%- endif -%}
+                            {%- if link_text != blank -%}
+                              <a
+                                {% if link_url == blank %}
+                                  role="link" aria-disabled="true"
+                                {% else %}
+                                  href="{{ link_url }}"
+                                {% endif %}
+                                class="link link--text link--hover"
+                              >
+                                <span>{{ link_text | escape }}</span>
+                              </a>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</side-drawer>

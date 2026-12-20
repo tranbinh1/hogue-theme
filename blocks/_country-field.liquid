@@ -1,0 +1,54 @@
+{%- if block.settings.label != blank -%}
+  {%- liquid
+    assign label = block.settings.label
+    assign required = block.settings.required
+    assign full_width = block.settings.full_width
+  -%}
+  <div
+    class="select-field__block form__field{% if full_width %} form__field--full{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    <label class="field__label" for="AddressCountry_{{ section.id }}">
+      {{ label }}
+      {%- if required -%}
+        <span aria-hidden="true">(Required)</span>
+      {%- endif -%}
+    </label>
+    <div class="field">
+      <select class="select__select" id="AddressCountry_{{ section.id }}" name="contact[{{ label | capitalize }}]" {% if required %} required{% endif %} data-country-select autocomplete="country">
+        {{ all_country_option_tags }}
+      </select>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Country field",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make field full width",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "required",
+      "label": "Check for required field",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Field label",
+      "default": "Field label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Country field"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,49 @@
+{%- capture icon -%}
+  <span class="accordion__icon absolute right-0 color-current"></span>
+{%- endcapture -%}
+{%- assign details_icon = details_icon | default: icon -%}
+<details
+  class="accordion__details left content-box{% if details_class != blank %} {{ details_class }}{% endif %}"
+  id="Details-{{ details_id }}"
+  {{ details_style }}
+  {{ details_attributes }}
+  {% if enable_structured_data_schema %}
+    itemscope
+    itemprop="mainEntity"
+    itemtype="https://schema.org/Question"
+  {% endif %}
+>
+  <summary class="accordion__summary" id="Summary-{{ details_id }}"
+    {{ summary_attributes }}
+  >
+    <div class="flex align-center relative">
+      <h3 class="accordion__title color-current left"
+        {% if enable_structured_data_schema %}
+          itemprop="name"
+        {% endif %}
+      >
+        {{ details_label }}
+        {{ details_icon }}
+      </h3>
+    </div>
+  </summary>
+  <div
+    class="accordion__content"
+    id="Accordion-{{ details_id }}"
+    aria-labelledby="Summary-{{ details_id }}"
+    {{ content_attributes }}
+    {% if enable_structured_data_schema %}
+      itemscope
+      itemprop="acceptedAnswer"
+      itemtype="https://schema.org/Answer"
+    {% endif %}
+  >
+    <div class="rte clearfix"
+      {% if enable_structured_data_schema %}
+        itemprop="text"
+      {% endif %}
+    >
+      {{ details_content }}
+    </div>
+  </div>
+</details>

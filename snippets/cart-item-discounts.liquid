@@ -1,0 +1,19 @@
+{%- assign discounts = item.discounts | size -%}
+{%- if discounts > 0 -%}
+  <ul
+    class="cart-item__discounts discounts flex flex-wrap gap-small list-unstyled"
+    role="list"
+    aria-label="{{ 'cart.discount.title' | t }}"
+  >
+    {%- for discount in item.discounts -%}
+      <li class="discounts__discount flex items-center center text-body text-small text-thickness-semibold uppercase">
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon icon-tag" aria-hidden="true" focusable="false">
+            <use href="#icon-tag">
+          </svg>
+        </span>
+        <span>{{ discount.title }}</span>
+      </li>
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

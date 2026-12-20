@@ -1,0 +1,18 @@
+<button
+  class="{{ tab_class }}{% if tab_url != blank %} no-js-hidden{% endif %}"
+  type="button"
+  data-tab="#Tab-{{ tab_id }}"
+  onclick="this.closest('{{ parent }}').open(this, 'Tab-{{ tab_id }}')"
+>
+  <span>{{ tab_heading }}</span>
+</button>
+{%- if tab_url != blank -%}
+<noscript>
+  <a
+    href="{{ tab_url }}"
+    class="{{ tab_class }}"
+  >
+    <span>{{ tab_heading }}</span>
+  </a>
+</noscript>
+{%- endif -%}

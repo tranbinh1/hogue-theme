@@ -1,0 +1,699 @@
+{%- liquid
+  assign element_tag = 'div'
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign padding_top_mobile = section.settings.padding_top_mobile
+  assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+  assign desktop_logo_position = section.settings.desktop_logo_position
+  assign mobile_logo_position = section.settings.mobile_logo_position
+  assign sticky_header_type = section.settings.sticky_header_type
+  assign has_sticky_header_logo = false
+  assign is_hogue_hunting_page = false
+  if template.name == 'page' and template.suffix == 'hogue-hunting'
+    assign is_hogue_hunting_page = true
+  endif
+  assign is_hogue_hunting_collection_or_product = false
+  if template.suffix == 'hogue-hunting'
+    if request.page_type == 'collection' or request.page_type == 'product'
+      assign is_hogue_hunting_collection_or_product = true
+    endif
+  endif
+  if sticky_header_type != 'none'
+    assign element_tag = 'sticky-header'
+    assign sticky_padding_top = section.settings.sticky_padding_top
+    assign sticky_padding_bottom = section.settings.sticky_padding_bottom
+    assign sticky_padding_top_mobile = section.settings.sticky_padding_top_mobile
+    assign sticky_padding_bottom_mobile = section.settings.sticky_padding_bottom_mobile
+    assign sticky_header_logo = section.settings.sticky_header_logo
+    assign sticky_header_logo_svg = section.settings.sticky_header_logo_svg
+    if sticky_header_logo != blank or sticky_header_logo_svg != blank
+      assign has_sticky_header_logo = true
+    endif
+  endif
+  assign enable_transparent_header = false
+  if section.settings.enable_transparent_header
+    if request.page_type == 'index'
+      assign enable_transparent_header = true
+    elsif request.page_type == 'page'
+      assign transparent_header_pages = section.settings.transparent_header_pages | newline_to_br | split: '<br />'
+      for transparent_header_page in transparent_header_pages
+        assign transparent_header_page = transparent_header_page | strip
+        if transparent_header_page == page.handle
+          assign enable_transparent_header = true
+          break
+        endif
+      endfor
+    endif
+  endif
+  if enable_transparent_header
+    assign transparent_header_logo = section.settings.transparent_header_logo
+    assign transparent_header_logo_svg = section.settings.transparent_header_logo_svg
+    assign has_transparent_header_logo = false
+    if transparent_header_logo != blank or transparent_header_logo_svg != blank
+      assign has_transparent_header_logo = true
+    endif
+  endif
+  assign enable_custom_colors = section.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = section.settings.background
+    assign background_gradient = section.settings.background_gradient | default: background_color
+    assign text_color = section.settings.text_color
+    if enable_transparent_header
+      assign text_color_default = section.settings.text_color_default
+      assign text_color_transparent = section.settings.text_color_transparent
+    endif
+  endif
+  assign predictive_search_enabled = settings.predictive_search_enabled
+-%}
+{{ 'section-header.css' | asset_url | stylesheet_tag }}
+{%- if enable_transparent_header -%}
+  {%- style -%}
+    {%- liquid
+      assign section_target = '#shopify-section-' | append: section.id
+      assign scroll_class = '.scrolled-past-header'
+    -%}
+    {{ section_target }}:not({{ scroll_class }}){
+      position: absolute !important;
+      width: 100%;
+    }
+    {{ section_target }}:not({{ scroll_class }}) .header__menu-item{
+      color: currentColor!important;
+    }
+    {{ section_target }}:not({{ scroll_class }}) .header-wrapper{
+      color: rgba(var(--color-foreground-transparent), 1);
+      background: transparent!important;
+    }
+    {{ section_target }}:not({{ scroll_class }}) .header-wrapper .header__inline-menu,
+    {{ section_target }}:not({{ scroll_class }}) .header-wrapper .header__heading,
+    {{ section_target }}:not({{ scroll_class }}) .header-wrapper .header__icon-action{
+      --color-foreground: var(--color-foreground-transparent);
+    }
+    {%- if has_transparent_header_logo -%}
+      {{ section_target }}:not({{ scroll_class }}) .header-wrapper .header__heading-logo-wrapper{
+        opacity: 0;
+        transition: opacity var(--duration-short) ease;
+      }
+      {{ section_target }}:not({{ scroll_class }}) .header-wrapper .header__heading-logo-wrapper--transparent{
+        opacity: 1;
+      }
+    {%- endif -%}
+    {{ section_target }} .header-wrapper:before{
+      content: '';
+      position: absolute;
+      z-index: var(--z-index-lowest, -1);
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgb(var(--color-background), 1);
+      background: var(--gradient-background);
+    }
+    {{ section_target }}:not(.scrolled-past-header) .header-wrapper:before{
+      opacity: 0;
+    }
+  {%- endstyle -%}
+{%- endif -%}
+{%- if sticky_header_type != 'none' -%}
+  {%- style -%}
+    {%- assign section_target = '#shopify-section-' | append: section.id -%}
+    {{ section_target }}.shopify-section-header-sticky .header-wrapper {
+      padding-top: {{ sticky_padding_top_mobile }}px;
+      padding-bottom: {{ sticky_padding_bottom_mobile }}px;
+    }
+    @media screen and (min-width: 750px) {
+      {{ section_target }}.shopify-section-header-sticky .header-wrapper {
+        padding-top: max(
+          {{ sticky_padding_top_mobile }}px,
+          {{ sticky_padding_top | times: 0.7 }}px
+        );
+        padding-bottom: max(
+          {{ sticky_padding_bottom_mobile }}px,
+          {{ sticky_padding_bottom | times: 0.7 }}px
+        );
+      }
+    }
+    @media screen and (min-width: 1033px) {
+      {{ section_target }}.shopify-section-header-sticky .header-wrapper {
+        padding-top: {{ sticky_padding_top }}px;
+        padding-bottom: {{ sticky_padding_bottom }}px;
+      }
+    }
+  {%- endstyle -%}
+{%- endif -%}
+{%- if has_sticky_header_logo -%}
+  {%- style -%}
+    {%- assign section_target = '#shopify-section-' | append: section.id -%}
+    {{ section_target }} .header__heading-logo-wrapper--sticky {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: var(--z-index-lowest, -1);
+      opacity: 0;
+    }
+    {{ section_target }}.shopify-section-header-sticky
+      .header__heading-logo-wrapper:not(.header__heading-logo-wrapper--sticky) {
+      display: none;
+    }
+    {{ section_target }}.shopify-section-header-sticky .header__heading-logo-wrapper--sticky {
+      position: static;
+      z-index: auto;
+      opacity: 1 !important;
+    }
+  {%- endstyle -%}
+{%- endif -%}
+{%- if is_hogue_hunting_collection_or_product -%}
+  {%- style -%}
+    {%- assign section_target = '#shopify-section-' | append: section.id -%}
+    {{ section_target }} .header__heading-logo-wrapper img,
+    {{ section_target }} .header__heading-logo-wrapper svg {
+      width: calc(var(--logo-width, 100px) * 0.9);
+      object-fit: contain;
+    }
+    @media screen and (max-width: 749px) {
+      {{ section_target }} .header__heading-logo-wrapper img,
+      {{ section_target }} .header__heading-logo-wrapper svg {
+        width: calc(var(--logo-width, 100px) * 0.7);
+      }
+    }
+  {%- endstyle -%}
+{%- endif -%}
+<{{ element_tag }}
+  class="header-wrapper spacing spacing-mobile block gradient relative"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      {% if enable_transparent_header %}
+        --color-foreground-default: {{ text_color_default.red }},{{ text_color_default.green }},{{ text_color_default.blue }};
+        --color-foreground-transparent: {{ text_color_transparent.red }},{{ text_color_transparent.green }},{{ text_color_transparent.blue }};
+      {% endif %}
+    {% endif %}
+  "
+  {% if sticky_header_type != 'none' %}
+    data-sticky-type="{{ sticky_header_type }}"
+  {% endif %}
+>
+  <div class="page-width">
+    <header class="header header--{{ desktop_logo_position }} header--{{ mobile_logo_position }}-small">
+      {%- if request.page_type == 'index' or is_hogue_hunting_page -%}
+        <h1 class="header__heading">
+      {%- endif -%}
+        {%- liquid
+          assign logo = settings.logo
+          assign logo_svg = settings.logo_svg
+          assign logo_width = settings.logo_width
+          assign logo_url = routes.root_url
+          if template.suffix == 'hogue-hunting'
+            assign logo_url = pages['hogue-hunting'].url | default: routes.root_url
+            if request.page_type == 'page'
+              assign logo_url = page.url
+            endif
+            assign has_hogue_hunting_page_logo = false
+            if settings.hogue_hunting_page_logo != blank or settings.hogue_hunting_page_logo_svg != blank
+              assign has_hogue_hunting_page_logo = true
+            endif
+            if is_hogue_hunting_page and has_hogue_hunting_page_logo
+              assign logo = settings.hogue_hunting_page_logo
+              assign logo_svg = settings.hogue_hunting_page_logo_svg
+              assign logo_width = settings.hogue_hunting_page_logo_width
+            elsif settings.hogue_hunting_logo != blank or settings.hogue_hunting_logo_svg != blank
+              assign logo = settings.hogue_hunting_logo
+              assign logo_svg = settings.hogue_hunting_logo_svg
+              assign logo_width = settings.hogue_hunting_logo_width
+            endif
+          endif
+          if has_sticky_header_logo
+            assign sticky_header_logo_width = section.settings.sticky_header_logo_width | default: logo_width
+          endif
+        -%}
+        <a href="{{ logo_url }}" class="header__heading-link link link--text break focus-inset">
+          {%- if has_sticky_header_logo -%}
+            {%- if sticky_header_logo_svg != blank -%}
+              <div class="header__heading-logo-wrapper header__heading-logo-wrapper--sticky inline-block w-full"
+                style="--logo-width: {{ sticky_header_logo_width }}px;"
+                aria-hidden="true"
+              >
+                {% render 'logo',
+                  logo_type: 'icon',
+                  logo: sticky_header_logo_svg,
+                  logo_width: '',
+                  logo_class: ''
+                %}
+              </div>
+            {%- elsif sticky_header_logo != blank -%}
+              <div class="header__heading-logo-wrapper header__heading-logo-wrapper--sticky inline-block w-full"
+                style="--logo-width: {{ sticky_header_logo_width }}px;"
+                aria-hidden="true"
+              >
+                {% render 'logo',
+                  logo_type: 'image',
+                  logo: sticky_header_logo,
+                  logo_width: sticky_header_logo_width,
+                  logo_class: 'header__heading-logo max-w-full h-auto motion-reduce'
+                %}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+          {%- if enable_transparent_header -%}
+            {%- if transparent_header_logo_svg != blank -%}
+              <div class="header__heading-logo-wrapper header__heading-logo-wrapper--transparent inline-block w-full"
+                style="--logo-width: {{ logo_width }}px;"
+              >
+                {% render 'logo',
+                  logo_type: 'icon',
+                  logo: transparent_header_logo_svg,
+                  logo_width: '',
+                  logo_class: ''
+                %}
+              </div>
+            {%- elsif transparent_header_logo != blank -%}
+              <div class="header__heading-logo-wrapper header__heading-logo-wrapper--transparent inline-block w-full"
+                style="--logo-width: {{ logo_width }}px;"
+              >
+                {% render 'logo',
+                  logo_type: 'image',
+                  logo: transparent_header_logo,
+                  logo_width: logo_width,
+                  logo_class: 'header__heading-logo max-w-full h-auto motion-reduce'
+                %}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+          {%- if logo_svg != blank -%}
+            <div class="header__heading-logo-wrapper inline-block w-full"
+              style="--logo-width: {{ logo_width }}px;"
+            >
+              {% render 'logo',
+                logo_type: 'icon',
+                logo: logo_svg,
+                logo_width: '',
+                logo_class: ''
+              %}
+            </div>
+          {%- elsif logo != blank -%}
+            <div class="header__heading-logo-wrapper inline-block w-full"
+              style="--logo-width: {{ logo_width }}px;"
+            >
+              {% render 'logo',
+                logo_type: 'image',
+                logo: logo,
+                logo_width: logo_width,
+                logo_class: 'header__heading-logo max-w-full h-auto motion-reduce'
+              %}
+            </div>
+          {%- else -%}
+            <span class="header__heading-logo-wrapper inline-block w-full h2 color-current">
+              {% render 'logo',
+                logo_type: '',
+                logo: '',
+                logo_width: '',
+                logo_class: ''
+              %}
+            </span>
+          {%- endif -%}
+        </a>
+      {%- if request.page_type == 'index' or is_hogue_hunting_page -%}
+        </h1>
+      {%- endif -%}
+      <nav class="header__inline-menu small-hide medium-hide"><!-- REGION: NAVIGATION --></nav>
+      <div class="header__icons flex align-center">
+        {%- capture search_template -%}
+          {%- if predictive_search_enabled -%}
+            {% render 'predictive-search-form', section_id: section.id %}
+          {%- else -%}
+            {% render 'search-form', section_id: section.id %}
+          {%- else -%}
+          {%- endif -%}
+        {%- endcapture -%}
+        <details-modal class="header__icon header__icon--search header__search" id="Details-Modal-{{ section.id }}">
+          <details>
+            <summary
+              class="header__icon header__icon-action header__icon--search header__icon--summary focus-inset"
+              aria-haspopup="dialog"
+              aria-label="{{ 'search.search' | t }}"
+              role="button"
+            >
+              <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+                <svg class="icon icon-search" aria-hidden="true" focusable="false"><use href="#icon-search"></svg>
+                <svg class="icon icon-close" aria-hidden="true" focusable="false"><use href="#icon-close"></svg>
+              </span>
+            </summary>
+            <div class="search-modal gradient" role="dialog" aria-modal="true" aria-label="{{ 'search.search' | t }}">
+              <div class="search-modal__overlay" id="Modal-Overlay-{{ section.id }}"></div>
+              <div class="search-modal__content" tabindex="-1">
+                <div class="search-bar">{{ search_template }}</div>
+              </div>
+            </div>
+          </details>
+        </details-modal>
+        {%- if shop.customer_accounts_enabled -%}
+          {%- liquid
+            if customer
+              assign account_text = 'customer.account' | t
+              assign account_url = routes.account_url
+            else
+              assign account_text = 'customer.log_in' | t
+              assign account_url = routes.account_login_url
+            endif
+          -%}
+          <div class="header__icon header__icon--account small-hide medium-hide">
+            <a href="{{ account_url }}" class="header__icon-action link link--text center focus-inset">
+              <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+                {%- if customer and customer.has_avatar? -%}
+                  {{ customer | avatar }}
+                {%- else -%}
+                  <svg class="icon icon-account" aria-hidden="true" focusable="false"><use href="#icon-account"></svg>
+                {%- endif -%}
+              </span>
+              <span class="visually-hidden">{{ account_text }}</span>
+            </a>
+          </div>
+        {%- endif -%}
+        {%- if settings.enable_cart_drawer and request.page_type != 'cart' -%}
+          <side-drawer-opener class="header__icon header__icon--cart" data-side-drawer="#Cart-Drawer">
+            <button class="header__icon-action link link--text center focus-inset no-js-hidden" type="button" aria-haspopup="dialog" aria-label="{{ 'cart.title' | t }}">
+              <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+                <svg class="icon icon-cart" aria-hidden="true" focusable="false"><use href="#icon-cart"></svg>
+              </span>
+              {%- if cart.item_count < 100 -%}
+                {% render 'cart-count-bubble' %}
+              {%- endif -%}
+            </button>
+            <noscript>
+              <a href="{{ routes.cart_url }}" class="header__icon-action link link--text center focus-inset">
+                <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+                  <svg class="icon icon-cart" aria-hidden="true" focusable="false"><use href="#icon-cart"></svg>
+                </span>
+                <span class="visually-hidden">{{ 'cart.title' | t }}</span>
+                {%- if cart.item_count < 100 -%}
+                  {% render 'cart-count-bubble' %}
+                {%- endif -%}
+              </a>
+            </noscript>
+          </side-drawer-opener>
+        {%- else -%}
+          <div class="header__icon header__icon--cart">
+            <a href="{{ routes.cart_url }}" class="header__icon-action link link--text center focus-inset">
+              <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+                <svg class="icon icon-cart" aria-hidden="true" focusable="false"><use href="#icon-cart"></svg>
+              </span>
+              <span class="visually-hidden">{{ 'cart.title' | t }}</span>
+              {%- if cart.item_count < 100 -%}
+                {% render 'cart-count-bubble' %}
+              {%- endif -%}
+            </a>
+          </div>
+        {%- endif -%}
+        <side-drawer-opener class="header__icon header__icon--hamburger large-up-hide" data-side-drawer="#Menu-Drawer">
+          <button class="header__icon-action link link--text center focus-inset no-js-hidden" type="button" aria-haspopup="dialog" aria-label="{{ 'header.menu' | t }}">
+            <span class="text">
+              <span>{{ 'header.menu_close' | t }}</span>
+              <span>{{ 'header.menu_open' | t }}</span>
+            </span>
+            <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+              <svg class="icon icon-hamburger-close" aria-hidden="true" focusable="false"><use href="#icon-hamburger-close"></svg>
+              <svg class="icon icon-hamburger-open" aria-hidden="true" focusable="false"><use href="#icon-hamburger-open"></svg>
+            </span>
+            <span class="visually-hidden">{{ 'header.menu' | t }}</span>
+          </button>
+          <noscript>
+            <a href="{{ routes.collections_url }}" class="header__icon-action link link--text center focus-inset">
+              <span class="text">{{ 'header.menu_close' | t }}</span>
+              <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+                <svg class="icon icon-hamburger-close" aria-hidden="true" focusable="false"><use href="#icon-hamburger-close"></svg>
+              </span>
+              <span class="visually-hidden">{{ 'header.menu' | t }}</span>
+            </a>
+          </noscript>
+        </side-drawer-opener>
+      </div>
+    </header>
+  </div>
+</{{ element_tag }}>
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "select",
+      "id": "desktop_logo_position",
+      "options": [
+      {
+        "value": "middle-left",
+        "label": "Middle left"
+      },
+      {
+        "value": "middle-center",
+        "label": "Middle center"
+      }],
+      "default": "middle-left",
+      "label": "Desktop logo position"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_position",
+      "options": [
+      {
+        "value": "left",
+        "label": "Left"
+      },
+      {
+        "value": "center",
+        "label": "Center"
+      }],
+      "default": "left",
+      "label": "Mobile logo position"
+    },
+    {
+      "type": "header",
+      "content": "Sticky header"
+    },
+    {
+      "type": "select",
+      "id": "sticky_header_type",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "on-scroll-up",
+        "label": "On scroll up"
+      },
+      {
+        "value": "on-scroll-down",
+        "label": "On scroll down"
+      }],
+      "default": "on-scroll-up",
+      "label": "Sticky header"
+    },
+    {
+      "type": "image_picker",
+      "id": "sticky_header_logo",
+      "label": "Upload an image for the sticky header",
+      "info": "Displayed when sticky header is enabled",
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "liquid",
+      "id": "sticky_header_logo_svg",
+      "label": "Add SVG code for the sticky header",
+      "info": "SVG will be displayed instead of basic image if provided. Displayed when sticky header is enabled",
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_header_logo_width",
+      "min": 50,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "unit": "px",
+      "label": "Sticky header logo width",
+      "info": "Logo width is automatically optimized for mobile",
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "header",
+      "content": "Transparent header"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header",
+      "label": "Enable transparent header",
+      "info": "Displayed on the homepage and the additional pages listed below",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "transparent_header_pages",
+      "label": "Additional transparent header pages",
+      "info": "Enter one page handle per line. Leave blank to use only the homepage."
+    },
+    {
+      "type": "image_picker",
+      "id": "transparent_header_logo",
+      "label": "Upload an image for the transparent header",
+      "info": "Displayed when transparent header is enabled",
+      "visible_if": "{{ section.settings.enable_transparent_header == true }}"
+    },
+    {
+      "type": "liquid",
+      "id": "transparent_header_logo_svg",
+      "label": "Add SVG code for the transparent header",
+      "info": "SVG will be displayed instead of basic image if provided. Displayed when transparent header is enabled",
+      "visible_if": "{{ section.settings.enable_transparent_header == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Transparent header",
+      "visible_if": "{{ section.settings.enable_custom_colors == true and section.settings.enable_transparent_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color_default",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true and section.settings.enable_transparent_header == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color_transparent",
+      "label": "Text color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true and section.settings.enable_transparent_header == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 24,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 24,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "Sticky header spacing",
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Sticky top padding",
+      "default": 20,
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Sticky bottom padding",
+      "default": 20,
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_padding_top_mobile",
+      "min": 0,
+      "max": 24,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Sticky top padding on mobile",
+      "default": 22,
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_padding_bottom_mobile",
+      "min": 0,
+      "max": 24,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Sticky bottom padding on mobile",
+      "default": 22,
+      "visible_if": "{{ section.settings.sticky_header_type != 'none' }}"
+    }
+  ]
+}
+{% endschema %}

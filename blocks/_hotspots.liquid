@@ -1,0 +1,50 @@
+{%- capture hotspot_blocks -%}
+  {%- content_for 'blocks' -%}
+{%- endcapture -%}
+{%- assign hotspot_items = hotspot_blocks | split: '<!-- HOTSPOT ITEM -->' -%}
+{%- if hotspot_items.size > 1 -%}
+  <div {{ block.shopify_attributes }}>
+    <!-- START: POINTS -->
+{%- for hotspot_item in hotspot_items offset: 1 -%}
+      {{- hotspot_item | split: '<!-- HOTSPOT POPUP -->' | first -}}
+    {%- endfor -%}
+    <!-- END: POINTS -->
+    <!-- REGION -->
+    <!-- START: MODAL -->
+    {%- for hotspot_item in hotspot_items offset: 1 -%}
+      {{- hotspot_item | split: '<!-- HOTSPOT POPUP -->' | last -}}
+    {%- endfor -%}
+    <!-- END: MODAL -->
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Hotspots",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "Hotspots",
+      "blocks": [
+        {
+          "type": "_hotspot",
+          "settings": {
+            "product": "",
+            "horizontal": 32,
+            "vertical": 26,
+            "horizontal_mobile": 32,
+            "vertical_mobile": 26,
+            "show_vendor": false,
+            "enable_quick_add": false
+          }
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_hotspot"
+    }
+  ]
+}
+{% endschema %}

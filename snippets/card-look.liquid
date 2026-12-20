@@ -1,0 +1,209 @@
+{% comment %}
+  Renders a lookbook card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-look', card_look: card_look %}
+{% endcomment %}
+{%- liquid
+  assign ratio = highest_ratio | default: 1
+  assign default_width = default_width | default: 1500
+  assign image_overlay_opacity = card_look.image_overlay_opacity
+  assign enable_custom_colors = card_look.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = card_look.background
+    assign background_gradient = card_look.background_gradient | default: background_color
+    assign text_color = card_look.text_color
+    assign image_overlay_color = card_look.overlay_color
+    assign image_overlay_gradient = card_look.overlay_gradient
+  endif
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+  assign max_points = 5
+  assign drawer_id = section_id
+  assign current_products = ''
+  assign current_indexes = ''
+-%}
+{%- capture points -%}
+  {%- for i in (1..max_points) -%}
+    {%- liquid
+      assign product_index = 'product_' | append: i
+      assign card_product = card_look[product_index]
+      assign horizontal_index = 'horizontal_' | append: i
+      assign horizontal = card_look[horizontal_index]
+      assign vertical_index = 'vertical_' | append: i
+      assign vertical = card_look[vertical_index]
+      assign hotspot_id = section_id | append: '-' | append: card_product.id
+      if card_product != nil
+        unless current_products contains card_product.handle
+          render 'hotspot-opener', product: card_product, horizontal: horizontal, vertical: vertical, horizontal_mobile: horizontal, vertical_mobile: vertical, index: forloop.index0, hotspot_id: hotspot_id, hotspot_attributes: '', drawer_id: drawer_id
+          assign current_products = current_products | append: card_product.handle | append: ','
+          assign current_indexes = current_indexes | append: i | append: ','
+        endunless
+      endif
+    -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- capture drawer -%}
+  {%- liquid
+    assign current_products = current_products | split: ','
+    if current_products.size > 0
+      assign current_indexes = current_indexes | split: ','
+      render 'hotspot-component-drawer', current_products: current_products, current_indexes: current_indexes, current_block: card_look, image_loading_effect: 'none', image_hover_effect: 'none', drawer_id: drawer_id
+    endif
+  -%}
+{%- endcapture -%}
+{%- capture banner -%}
+  <image-animation
+    class="card__media-wrapper media-wrapper media-wrapper--style"
+    data-image-animate="{{ image_loading_effect }}"
+    {%- if image_overlay_opacity != 0 -%}
+      style="
+        --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+        {% if enable_custom_colors %}
+        --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+        --overlay-color: rgb({{ image_overlay_color.rgba }});
+        {% endif %}
+      "
+    {%- endif -%}
+  >
+    <div
+      class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+      {%- if media_aspect_ratio == 'adapt' -%}
+        style="
+          padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;
+        "
+      {%- endif -%}
+    >
+      {%- if card_look.image != blank -%}
+        {% render 'image',
+          image: card_look.image,
+          class: 'motion-reduce',
+          loading: 'lazy',
+          sizes: sizes,
+          widths: '275, 550, 710, 1420',
+          default_width: default_width
+        %}
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </div>
+  </image-animation>
+  <a
+    class="card__media-link"
+    {% if card_look.button_link != blank %}
+      href="{{ card_look.button_link }}"
+    {% else %}
+      role="link"
+      aria-disabled="true"
+    {% endif %}
+  >
+    <span class="visually-hidden">{{ card_look.button_label | escape }}</span>
+  </a>
+{%- endcapture -%}
+<div class="card-wrapper relative">
+  <div
+    class="card card-look border-box"
+    {%- if enable_custom_colors -%}
+      style="
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      "
+    {%- endif -%}
+  >
+    <div class="card__inner relative">
+      <div class="card__media">
+        {%- if points != blank -%}
+          {%- capture hotspot_component -%}
+            <hotspot-component
+              class="card__media-hotspot hotspot-component block relative"
+              data-hotspot-container
+            >
+              {{ banner }}
+              {{ points }}
+              {{ drawer }}
+            </hotspot-component>
+          {%- endcapture -%}
+          {{ hotspot_component }}
+          {%- liquid
+            assign files = 'hotspot-component.js' | split: ','
+            render 'theme-loader', files: files
+          -%}
+        {%- else -%}
+          {{ banner }}
+        {%- endif -%}
+      </div>
+      {%- if card_look.heading != blank or card_look.description != blank or card_look.button_label != blank -%}
+        {%- liquid
+          assign desktop_content_position = card_look.desktop_content_position
+          assign mobile_content_position = card_look.mobile_content_position
+          assign desktop_content_alignment = card_look.desktop_content_alignment
+          assign mobile_content_alignment = card_look.mobile_content_alignment
+        -%}
+        <div class="card__content card__content--center flex align-{{ desktop_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center' }} align-{{ mobile_content_position | replace: 'top', 'start' | replace: 'bottom', 'end' | replace: 'middle', 'center' }}-small {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">
+          <div class="card__information inline-block inline-{{ desktop_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} inline-{{ mobile_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }}-small">
+            {%- if card_look.heading != blank -%}
+              {%- liquid
+                assign heading_size_desktop = card_look.heading_size_desktop
+                assign heading_size_mobile = card_look.heading_size_mobile
+                assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+              -%}
+              <h3
+                class="card__heading"
+                style="
+                  --card-heading-font-size-desktop: {{ heading_size_desktop }}px;
+                  --card-heading-font-size-tablet: {{ heading_size_tablet }}px;
+                  --card-heading-font-size-mobile: {{ heading_size_mobile }}px;
+                "
+              >
+                {{- card_look.heading | escape -}}
+              </h3>
+            {%- endif -%}
+            {%- if card_look.description != blank -%}
+              {%- liquid
+                assign text_size_desktop = card_look.text_size_desktop
+                assign text_size_mobile = card_look.text_size_mobile
+                assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+              -%}
+              <div class="card__text small-hide medium-hide">
+                {%- capture text_style -%}
+                  style="
+                    --text-size-desktop: {{ text_size_desktop }}px;
+                    --text-size-tablet: {{ text_size_tablet }}px;
+                    --text-size-mobile: {{ text_size_mobile }}px;
+                  "
+                {%- endcapture -%}
+                {% render 'text', text: card_look.description, text_class: 'text-size', text_style: text_style %}
+              </div>
+            {%- endif -%}
+            {%- if card_look.button_label != blank -%}
+              {%- liquid
+                if card_look.button_type == 'link'
+                  assign button_icon = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-link-caret"></svg>'
+                endif
+              -%}
+              <div class="card__buttons pointer-events-all">
+                <div class="card__button">
+                  {% render 'button',
+                    button_label: card_look.button_label,
+                    button_link: card_look.button_link,
+                    button_type: card_look.button_type,
+                    button_icon: button_icon,
+                    button_style: card_look.button_style,
+                    button_size: card_look.button_size,
+                    button_shape: card_look.button_shape,
+                    button_outlined: card_look.button_outlined,
+                    button_class: 'uppercase'
+                  %}
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>

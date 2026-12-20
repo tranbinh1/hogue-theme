@@ -1,0 +1,23 @@
+<theme-swiper-controls class="theme-swiper-controls w-full block relative {{ class }} no-js-hidden" data-id="{{ slider_id }}">
+  {%- if slide_arrows != 'hide' -%}
+    <div class="theme-swiper-controls__navigation flex justify-between align-center">
+      <button
+        class="theme-swiper-controls__button theme-swiper-controls__button--prev"
+        name="previous"
+        aria-label="{{ 'accessibility.previous_slide' | t }}"
+      >
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-left-arrow"></svg>
+      </button>
+      <button
+        class="theme-swiper-controls__button theme-swiper-controls__button--next"
+        name="next"
+        aria-label="{{ 'accessibility.next_slide' | t }}"
+      >
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-right-arrow"></svg>
+      </button>
+    </div>
+  {%- endif -%}
+  {%- if slide_dots != 'hide' -%}
+    <div class="theme-swiper-controls__pagination"></div>
+  {%- endif -%}
+</theme-swiper-controls>

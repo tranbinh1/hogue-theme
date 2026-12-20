@@ -1,0 +1,144 @@
+{%- liquid
+  assign block_index = section.blocks | find_index: 'id', block.id
+  assign section_index = section.index
+  assign spacing_grid_desktop = section.settings.spacing_grid_desktop
+  assign media_aspect_ratio = section.settings.image_ratio
+  assign show_date = section.settings.show_date
+  assign show_author = section.settings.show_author
+  assign show_excerpt = section.settings.show_excerpt
+  assign show_tag = section.settings.show_tag
+  assign show_button = section.settings.show_button
+  if show_button
+    assign read_more_button_type = section.settings.read_more_button_type
+    assign read_more_button_style = section.settings.read_more_button_style
+    assign read_more_button_size = section.settings.read_more_button_size
+    assign read_more_button_shape = section.settings.read_more_button_shape
+    assign read_more_button_outlined = section.settings.read_more_button_outlined
+  endif
+  assign image_loading_effect = settings.image_loading_effect
+  assign image_hover_effect = settings.image_hover_effect
+  assign page_width = settings.page_width
+  assign article = block.settings.article
+  assign placeholder_index = block_index | modulo: 2 | plus: 1
+  assign placeholder = 'lifestyle-' | append: placeholder_index
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = block.settings.background
+    assign background_gradient = block.settings.background_gradient | default: background_color
+    assign text_color = block.settings.text_color
+  endif
+  assign loading = 'lazy'
+  assign fetch_priority = nil
+  if block_index == 0 and section_index == 1
+    assign loading = 'eager'
+    if section_index <= 2
+      assign fetch_priority = 'high'
+    endif
+  endif
+-%}
+{%- if block_index == 0 and section_index == 1 -%}
+  {%- capture sizes -%}(max-width: 1032px) 100vw, calc(min(100vw, {{ page_width }}px) * 0.65){%- endcapture -%}
+{%- else -%}
+  {%- capture sizes -%}(max-width: 749px) 100vw, (max-width: 1032px) calc(100vw / 2 - {{ spacing_grid_desktop }}px), (max-width: 1599px) calc(min(100vw, {{ page_width }}px) / 3 - {{ spacing_grid_desktop }}px) , calc(min(100vw, {{ page_width }}px) / 3 - {{ spacing_grid_desktop | times: 2 }}px) {%- endcapture -%}
+{%- endif -%}
+<div
+  class="article gradient"
+  {%- if enable_custom_colors -%}
+    style="
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    "
+  {%- endif -%}
+  {{ block.shopify_attributes }}
+>
+  {%- if article != blank -%}
+    {%- render 'article-card',
+      card_article: article,
+      sizes: sizes,
+      media_aspect_ratio: media_aspect_ratio,
+      show_tag: show_tag,
+      show_date: show_date,
+      show_author: show_author,
+      show_excerpt: show_excerpt,
+      show_button: show_button,
+      button_type: read_more_button_type,
+      button_style: read_more_button_style,
+      button_size: read_more_button_size,
+      button_shape: read_more_button_shape,
+      button_outlined: read_more_button_outlined,
+      placeholder: placeholder,
+      section_id: section.id,
+      image_loading_effect: image_loading_effect,
+      image_hover_effect: image_hover_effect,
+      loading: loading,
+      fetch_priority: fetch_priority
+    -%}
+  {%- else -%}
+    {% render 'article-card',
+      media_aspect_ratio: media_aspect_ratio,
+      show_date: show_date,
+      show_author: show_author,
+      show_excerpt: show_excerpt,
+      sizes: sizes,
+      placeholder: placeholder
+    %}
+  {%- endif -%}
+</div>
+{% schema %}
+{
+  "name": "Article",
+  "tag": null,
+  "blocks": [],
+  "settings": [
+    {
+      "type": "article",
+      "id": "article",
+      "label": "Choose an article"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Article",
+      "settings": {
+        "article": "",
+        "enable_custom_colors": false,
+        "background": "#FFFFFF",
+        "background_gradient": "",
+        "text_color": "#171717"
+      }
+    }
+  ]
+}
+{% endschema %}

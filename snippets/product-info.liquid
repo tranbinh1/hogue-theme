@@ -1,0 +1,813 @@
+{%- liquid
+  assign current_variant = variant | default: product.selected_or_first_available_variant
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    unless variant_resolved == true and variant != blank
+      capture hunting_variant_id
+        render 'hunting-variant-id', product: product
+      endcapture
+      assign hunting_variant_id = hunting_variant_id | strip | plus: 0
+      assign current_variant = product.variants | where: 'id', hunting_variant_id | first
+    endunless
+    assign variant_resolved = true
+  endif
+-%}
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {%- when '@app' -%}
+      {% render block %}
+    {%- when 'buy_buttons' -%}
+      {%- liquid
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+        assign enable_custom_colors = block.settings.enable_custom_colors
+        if enable_custom_colors
+          assign add_to_cart_text = block.settings.add_to_cart_text
+          assign add_to_cart_background = block.settings.add_to_cart_background
+          assign add_to_cart_background_gradient = block.settings.add_to_cart_background_gradient | default: add_to_cart_background
+          assign add_to_cart_border = block.settings.add_to_cart_border
+          assign add_to_cart_text_hover = block.settings.add_to_cart_text_hover
+          assign add_to_cart_background_hover = block.settings.add_to_cart_background_hover
+          assign add_to_cart_background_gradient_hover = block.settings.add_to_cart_background_gradient_hover | default: add_to_cart_background_hover
+          assign add_to_cart_border_hover = block.settings.add_to_cart_border_hover
+        endif
+      -%}
+      {%- if enable_custom_colors -%}
+        {%- capture buy_button_attributes -%}
+          --color-button-text: rgb({{ add_to_cart_text.rgba }});
+          --color-button: rgb({{ add_to_cart_background.rgba }});
+          --gradient-button: {{ add_to_cart_background_gradient }};
+          --color-button-border: rgb({{ add_to_cart_border.rgba }});
+          --color-button-text-hover: rgb({{ add_to_cart_text_hover.rgba }});
+          --color-button-hover: rgb({{ add_to_cart_background_hover.rgba }});
+          --gradient-button-hover: {{ add_to_cart_background_gradient_hover }};
+          --color-button-border-hover: rgb({{ add_to_cart_border_hover.rgba }});
+        {%- endcapture -%}
+      {%- endif -%}
+      <div
+        class="product__block product__action element-spacing"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        {%- render 'buy-buttons',
+          block: block,
+          product: product,
+          variant: current_variant,
+          variant_resolved: variant_resolved,
+          product_form_id: product_form_id,
+          section_id: section.id,
+          buy_button_attributes: buy_button_attributes
+        -%}
+      </div>
+    {%- when 'complementary_products' -%}
+      {%- liquid
+        assign heading = block.settings.heading
+        assign heading_tag = block.settings.heading_tag
+        assign heading_alignment = block.settings.heading_alignment
+        assign product_list_limit = block.settings.product_list_limit
+        assign type = block.settings.type
+        assign slide_dots = block.settings.slide_dots
+        assign slide_arrows = block.settings.slide_arrows
+        assign media_aspect_ratio = block.settings.image_ratio
+        assign show_vendor = block.settings.show_vendor
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+        assign show_content_in_box = block.settings.show_content_in_box
+        if show_content_in_box
+          assign corner_radius = block.settings.corner_radius
+          assign border_style = block.settings.border_style
+          assign border_thickness = block.settings.border_thickness
+          assign shadow_horizontal_offset = block.settings.shadow_horizontal_offset
+          assign shadow_vertical_offset = block.settings.shadow_vertical_offset
+          assign shadow_blur = block.settings.shadow_blur
+          assign enable_custom_colors = block.settings.enable_custom_colors
+          if enable_custom_colors
+            assign shadow_color = block.settings.shadow_color
+            assign border_color = block.settings.border_color
+            assign background_color = block.settings.background
+            assign background_gradient = block.settings.background_gradient | default: background_color
+            assign text_color = block.settings.text_color
+          endif
+        endif
+        assign section_id = section.id | append: '-' | append: block.id
+        assign variant_add_on_products = current_variant.metafields.custom.add_ons.value
+        assign product_add_on_products = product.metafields.custom.add_ons.value
+        assign add_on_products = variant_add_on_products
+        assign complementary_source = 'variant'
+        if add_on_products == blank
+          assign add_on_products = product_add_on_products
+          assign complementary_source = 'product'
+        endif
+        if add_on_products == blank
+          assign complementary_source = 'recommendation'
+        endif
+        assign products = add_on_products
+        assign complementary_wrapper_tag = 'div'
+        assign has_complementary_products = false
+        if add_on_products != blank
+          assign has_complementary_products = true
+        else
+          assign complementary_wrapper_tag = 'product-recommendations'
+          if recommendations.performed and recommendations.products_count > 0
+            assign products = recommendations.products
+            assign has_complementary_products = true
+          endif
+        endif
+      -%}
+      <{{ complementary_wrapper_tag }}
+        id="ComplementaryProducts-{{ section.id }}"
+        data-complementary-source="{{ complementary_source }}"
+        class="product__block product__complementary block element-spacing"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+        {% if add_on_products == blank %}
+          data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ product_list_limit }}&intent={{ type }}"
+          data-hidden="true"
+        {% endif %}
+      >
+        {%- if has_complementary_products -%}
+          {%- if show_content_in_box -%}
+            <div
+              class="product__complementary-wrapper relative gradient"
+              style="
+                --corner-radius: {{ corner_radius }}px;
+                --border-thickness: {{ border_thickness }}px;
+                --border-style: {{ border_style }};
+                --shadow-horizontal-offset: {{ shadow_horizontal_offset }}px;
+                --shadow-vertical-offset: {{ shadow_vertical_offset }}px;
+                --shadow-blur-radius: {{ shadow_blur }}px;
+                {% if enable_custom_colors %}
+                  --color-border: rgb({{ border_color.rgba }});
+                  --color-shadow: rgb({{ shadow_color.rgba }});
+                  --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+                  --gradient-background: {{ background_gradient }};
+                  --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+                {% endif %}
+              "
+            >
+          {%- endif -%}
+          {% render 'complementary-products',
+            products: products,
+            product_list_limit: product_list_limit,
+            heading: heading,
+            heading_tag: heading_tag,
+            heading_alignment: heading_alignment,
+            media_aspect_ratio: media_aspect_ratio,
+            show_vendor: show_vendor,
+            image_loading_effect: image_loading_effect,
+            image_hover_effect: image_hover_effect,
+            slide_arrows: slide_arrows,
+            slide_dots: slide_dots,
+            section_id: section_id
+          %}
+          {%- if show_content_in_box -%}
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </{{ complementary_wrapper_tag }}>
+    {%- when 'collapsible_tab' -%}
+      {%- liquid
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      <div
+        class="product__block product__accordion element-spacing"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        {% render 'product-accordion', section: section, block: block %}
+      </div>
+    {%- when 'property' -%}
+      {%- if block.settings.metafields != blank -%}
+        {%- liquid
+          assign padding_top = block.settings.padding_top
+          assign padding_bottom = block.settings.padding_bottom
+          assign padding_top_mobile = block.settings.padding_top_mobile
+          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+          assign metafields = block.settings.metafields | newline_to_br | split: '<br />'
+          assign property_group_option = current_variant.metafields.custom.group_option.value | downcase
+          if property_group_option contains 'size options'
+            assign property_is_accessories = false
+            assign property_collection_values = product.metafields.custom.collection.value
+            if property_collection_values != blank
+              for collection_tag in property_collection_values
+                assign collection_tag_handle = collection_tag | handle
+                if collection_tag_handle == 'gear-accessories'
+                  assign property_is_accessories = true
+                  break
+                endif
+              endfor
+            else
+              for product_collection in product.collections
+                if product_collection.handle == 'gear-accessories'
+                  assign property_is_accessories = true
+                  break
+                endif
+              endfor
+            endif
+            if property_is_accessories
+              assign property_metafields = ''
+              for line in metafields
+                assign property_metafield_key = line | strip | split: '.' | last
+                unless property_metafield_key == 'color'
+                  assign property_metafields = property_metafields | append: line | append: '<br />'
+                endunless
+              endfor
+              assign metafields = property_metafields | split: '<br />'
+            endif
+          endif
+          assign metafield_target = product
+          assign metafield_fallback = blank
+          unless block.settings.metafield_source == 'product'
+            assign metafield_target = current_variant
+            assign metafield_fallback = product
+          endunless
+          assign has_metafield_value = false
+          for line in metafields
+            assign metafield_parts = line | strip | split: '.'
+            assign metafield_namespace = metafield_parts | first
+            assign metafield_key = metafield_parts | last
+            if metafield_namespace contains ':'
+              assign metafield_namespace = metafield_namespace | split: ':' | last
+            endif
+            assign metafield = metafield_target.metafields[metafield_namespace][metafield_key]
+            if metafield.value == blank and metafield_fallback != blank
+              assign metafield = metafield_fallback.metafields[metafield_namespace][metafield_key]
+            endif
+            if metafield.value != blank
+              assign has_metafield_value = true
+              break
+            endif
+          endfor
+        -%}
+        {%- if has_metafield_value -%}
+          <div
+            class="product__block product__property element-spacing"
+            id="Property-{{ section.id }}-{{ block.id }}"
+            {{ block.shopify_attributes }}
+            style="
+              --padding-top: {{ padding_top }}px;
+              --padding-bottom: {{ padding_bottom }}px;
+              --padding-top-mobile: {{ padding_top_mobile }}px;
+              --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+            "
+          >
+            {% render 'metafields-list',
+              metafields: metafields,
+              target: metafield_target,
+              fallback_target: metafield_fallback
+            %}
+            <hr class="product-block-divider" aria-hidden="true">
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- when 'custom_liquid' -%}
+      {%- if block.settings.custom_liquid != blank -%}
+        {%- liquid
+          assign custom_liquid = block.settings.custom_liquid
+          assign padding_top = block.settings.padding_top
+          assign padding_bottom = block.settings.padding_bottom
+          assign padding_top_mobile = block.settings.padding_top_mobile
+          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+        -%}
+        <div
+          class="product__block product__custom-liquid element-spacing"
+          {{ block.shopify_attributes }}
+          style="
+            --padding-top: {{ padding_top }}px;
+            --padding-bottom: {{ padding_bottom }}px;
+            --padding-top-mobile: {{ padding_top_mobile }}px;
+            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+          "
+        >
+          {{ custom_liquid }}
+        </div>
+      {%- endif -%}
+    {%- when 'description' -%}
+      {%- if product.description != blank -%}
+        {%- liquid
+          assign text_size_desktop = block.settings.text_size_desktop
+          assign text_size_mobile = block.settings.text_size_mobile
+          assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+          assign enable_read_more_button = block.settings.enable_read_more_button
+          if enable_read_more_button
+            assign max_lines_desktop = block.settings.max_lines_desktop
+            assign max_lines_mobile = block.settings.max_lines_mobile
+          endif
+          assign enable_custom_colors = block.settings.enable_custom_colors
+          if enable_custom_colors
+            assign text_color = block.settings.text_color
+          endif
+          assign padding_top = block.settings.padding_top
+          assign padding_bottom = block.settings.padding_bottom
+          assign padding_top_mobile = block.settings.padding_top_mobile
+          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+        -%}
+        <div
+          class="product__block product__description element-spacing"
+          {{ block.shopify_attributes }}
+          style="
+            --padding-top: {{ padding_top }}px;
+            --padding-bottom: {{ padding_bottom }}px;
+            --padding-top-mobile: {{ padding_top_mobile }}px;
+            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+          "
+        >
+          {%- capture text_style -%}
+            style="
+              --text-size-desktop: {{ text_size_desktop }}px;
+              --text-size-tablet: {{ text_size_tablet }}px;
+              --text-size-mobile: {{ text_size_mobile }}px;
+              {% if enable_custom_colors %}
+                --text-color: rgb({{ text_color.rgba }});
+              {% endif %}
+            "
+          {%- endcapture -%}
+          {%- if enable_read_more_button -%}
+            {%- capture content -%}
+              {% render 'text', text: product.description, text_class: 'more-less-layout__content overflow-hidden text-size', text_style: text_style %}
+            {%- endcapture -%}
+            {% render 'more-less-layout', content: content, max_lines_desktop: max_lines_desktop, max_lines_mobile: max_lines_mobile %}
+          {%- else -%}
+            {% render 'text', text: product.description, text_class: 'text-size', text_style: text_style %}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- when 'divider' -%}
+      {%- liquid
+        assign border_thickness = block.settings.border_thickness | divided_by: 10.0
+        assign border_style = block.settings.border_style
+        assign corner_radius = block.settings.corner_radius | divided_by: 10.0
+        assign enable_custom_colors = block.settings.enable_custom_colors
+        if enable_custom_colors
+          assign border_color = block.settings.border_color
+        endif
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      <div
+        class="product__block product__divider element-spacing"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        <div class="divider center">
+          <span
+            class="divider-line block"
+            style="
+              {% if enable_custom_colors %}
+                --color-border: rgb({{ border_color.rgba }});
+              {% endif %}
+              --border-radius: {{ corner_radius }}rem;
+              --border-thickness: {{ border_thickness }}rem;
+              --border-style: {{ border_style }};
+            "
+          ></span>
+        </div>
+      </div>
+    {%- when 'drawer' -%}
+      {%- if block.settings.button_label != blank -%}
+        {%- liquid
+          assign padding_top = block.settings.padding_top
+          assign padding_bottom = block.settings.padding_bottom
+          assign padding_top_mobile = block.settings.padding_top_mobile
+          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+          assign drawer_id = section.id | append: '-' | append: block.id
+        -%}
+        <div
+          class="product__block product__drawer element-spacing"
+          {{ block.shopify_attributes }}
+          style="
+            --padding-top: {{ padding_top }}px;
+            --padding-bottom: {{ padding_bottom }}px;
+            --padding-top-mobile: {{ padding_top_mobile }}px;
+            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+          "
+        >
+          {% render 'product-drawer', block: block, drawer_id: drawer_id %}
+        </div>
+      {%- endif -%}
+    {%- when 'icon_with_text' -%}
+      {%- liquid
+        assign items_size = 0
+        for i in (1..3)
+          assign index = 'show_icon_' | append: i
+          assign show_icon = block.settings[index]
+          assign index = 'heading_' | append: i
+          assign heading = block.settings[index]
+          assign index = 'heading_' | append: i
+          assign text = block.settings[index]
+          if show_icon or heading != blank or text != blank
+            assign items_size = items_size | plus: 1
+          endif
+        endfor
+      -%}
+      {%- if items_size > 0 -%}
+        {%- liquid
+          assign layout = block.settings.layout
+          assign heading = block.settings.heading
+          assign heading_tag = block.settings.heading_tag
+          assign heading_alignment = block.settings.heading_alignment
+          assign padding_top = block.settings.padding_top
+          assign padding_bottom = block.settings.padding_bottom
+          assign padding_top_mobile = block.settings.padding_top_mobile
+          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+        -%}
+        <div
+          class="product__block product__icon-with-text element-spacing"
+          {{ block.shopify_attributes }}
+          style="
+            --padding-top: {{ padding_top }}px;
+            --padding-bottom: {{ padding_bottom }}px;
+            --padding-top-mobile: {{ padding_top_mobile }}px;
+            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+          "
+        >
+          {%- if heading != blank -%}
+            <div class="product__block-header {{ heading_alignment }}">
+              {% render 'heading',
+                heading: heading,
+                heading_tag: heading_tag,
+                heading_class: 'heading text-body text-large text-thickness-bold text-capitalize'
+              %}
+            </div>
+          {%- endif -%}
+          <div class="product__block-content">
+            {% render 'product-icon-with-text', block: block, items_size: items_size, layout: layout %}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- when 'inventory' -%}
+      {%- liquid
+        assign instock_background_color = block.settings.instock_background_color
+        assign instock_text_color = block.settings.instock_text_color
+        assign lowstock_background_color = block.settings.lowstock_background_color
+        assign lowstock_text_color = block.settings.lowstock_text_color
+        assign outofstock_background_color = block.settings.outofstock_background_color
+        assign outofstock_text_color = block.settings.outofstock_text_color
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      <div
+        class="product__block product__inventory element-spacing"
+        {{ block.shopify_attributes }}
+        id="Inventory-{{ section.id }}"
+        role="status"
+        style="
+          --instock-background-color: {{ instock_background_color }};
+          --instock-text-color: {{ instock_text_color }};
+          --lowstock-background-color: {{ lowstock_background_color }};
+          --lowstock-text-color: {{ lowstock_text_color }};
+          --outofstock-background-color: {{ outofstock_background_color }};
+          --outofstock-text-color: {{ outofstock_text_color }};
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        {% render 'product-inventory',
+          product: product,
+          variant: current_variant,
+          variant_resolved: variant_resolved
+        %}
+      </div>
+    {%- when 'price' -%}
+      {%- liquid
+        assign show_rating = block.settings.show_rating
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      <div
+        class="product__block product__price element-spacing"
+        id="Price-{{ section.id }}"
+        role="status"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        {%- capture product_price -%}
+          {%- render 'price',
+            product: product,
+            variant: current_variant,
+            variant_resolved: variant_resolved,
+            use_variant: true,
+            price_class: 'price--large',
+            price_alignment: 'left'
+          -%}
+        {%- endcapture -%}
+        {%- if show_rating -%}
+          <div class="flex align-center justify-between gap-small">
+            {{ product_price }}
+            {%- render 'rating',
+              target: product,
+              rating_class: 'spr-badge spr-badge--color flex align-center left product-rating-spr',
+              scroll_to_reviews: true,
+              show_rating_count: true
+            -%}
+          </div>
+        {%- else -%}
+          {{ product_price }}
+        {%- endif -%}
+        {%- if product.quantity_price_breaks_configured? -%}
+          {%- render 'volume-pricing', section_id: section.id -%}
+        {%- endif -%}
+        {%- render 'tax' -%}
+        <hr class="product-block-divider" aria-hidden="true">
+        {% comment %} {%- assign product_form_installment_id = 'product-form-installment-' | append: section.id -%}
+        {%- form 'product', product, id: product_form_installment_id, class: 'installment installment-form' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+          {{ form | payment_terms }}
+        {%- endform -%} {% endcomment %}
+      </div>
+    {%- when 'rating' -%}
+      {%- liquid
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      <div
+        class="product__block product__rating element-spacing"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        {%- render 'rating',
+          target: product,
+          rating_class: 'spr-badge spr-badge--color flex align-center left product-rating-spr',
+          scroll_to_reviews: true,
+          show_rating_count: true
+        -%}
+      </div>
+    {%- when 'sku' -%}
+      {%- liquid
+        assign show_rating = block.settings.show_rating
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      <div
+        class="product__block product__sku element-spacing{% if current_variant.sku == blank %} hidden{% endif %}"
+        id="Sku-{{ section.id }}"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        {%- capture product_sku -%}
+          <div class="text-body text-small text-thickness-semibold text-uppercase rte">
+            <p role="status">{{ 'products.product.sku' | t }}: {{ current_variant.sku }}</p>
+          </div>
+        {%- endcapture -%}
+        {%- if show_rating -%}
+          <div class="flex align-center justify-between gap-small">
+            {{ product_sku }}
+            {%- render 'rating',
+              target: product,
+              rating_class: 'spr-badge spr-badge--color flex align-center left product-rating-spr',
+              scroll_to_reviews: true,
+              show_rating_count: true
+            -%}
+            {% comment %} <!-- Start of Judge.me code -->
+            <div
+              style="{{ jm_style }}"
+              class="jdgm-widget jdgm-preview-badge"
+              data-id="{{ product.id }}"
+              data-auto-install="false"
+            >
+              {{ product.metafields.judgeme.badge }}
+            </div>
+            <!-- End of Judge.me code --> {% endcomment %}
+          </div>
+        {%- else -%}
+          {{ product_sku }}
+        {%- endif -%}
+      </div>
+    {%- when 'text' -%}
+      {%- if block.settings.text != blank -%}
+        {%- liquid
+          assign text = block.settings.text
+          assign text_size_desktop = block.settings.text_size_desktop
+          assign text_size_mobile = block.settings.text_size_mobile
+          assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+          assign text_thickness = block.settings.text_thickness
+          assign enable_read_more_button = block.settings.enable_read_more_button
+          if enable_read_more_button
+            assign max_lines_desktop = block.settings.max_lines_desktop
+            assign max_lines_mobile = block.settings.max_lines_mobile
+          endif
+          assign enable_custom_colors = block.settings.enable_custom_colors
+          if enable_custom_colors
+            assign text_color = block.settings.text_color
+          endif
+          assign padding_top = block.settings.padding_top
+          assign padding_bottom = block.settings.padding_bottom
+          assign padding_top_mobile = block.settings.padding_top_mobile
+          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+        -%}
+        <div
+          class="product__block product__text element-spacing"
+          {{ block.shopify_attributes }}
+          style="
+            --padding-top: {{ padding_top }}px;
+            --padding-bottom: {{ padding_bottom }}px;
+            --padding-top-mobile: {{ padding_top_mobile }}px;
+            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+          "
+        >
+          {%- capture text_style -%}
+            style="
+              --text-size-desktop: {{ text_size_desktop }}px;
+              --text-size-tablet: {{ text_size_tablet }}px;
+              --text-size-mobile: {{ text_size_mobile }}px;
+              {% if enable_custom_colors %}
+                --text-color: rgb({{ text_color.rgba }});
+              {% endif %}
+            "
+          {%- endcapture -%}
+          {%- assign text_thickness = ' text-thickness-' | append: text_thickness -%}
+          {%- if enable_read_more_button -%}
+            {%- capture content -%}
+              {%- assign text_class = 'more-less-layout__content overflow-hidden text-size ' | append: text_thickness -%}
+              {% render 'text', text: text, text_class: text_class, text_style: text_style %}
+            {%- endcapture -%}
+            {% render 'more-less-layout', content: content, max_lines_desktop: max_lines_desktop, max_lines_mobile: max_lines_mobile %}
+          {%- else -%}
+            {%- assign text_class = 'text-size ' | append: text_thickness -%}
+            {% render 'text', text: text, text_class: text_class, text_style: text_style %}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- when 'title' -%}
+      {%- liquid
+        assign text_font = block.settings.text_font
+        assign text_size_desktop = block.settings.text_size_desktop
+        assign text_size_mobile = block.settings.text_size_mobile
+        assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+        assign text_style = block.settings.text_style
+        assign text_thickness = block.settings.text_thickness
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      {%- liquid
+        assign display_title = product.metafields.custom.title
+        if display_title == blank
+          assign display_title = product.title
+        endif
+      -%}
+      <div
+        class="product__block product__title element-spacing"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        {%- unless is_quick_add == true -%}
+          <h1
+            id="ProductTitle-{{ section.id }}" class="title text-font-{{ text_font }} text-size text-thickness-{{ text_thickness }} text-{{ text_style }}"
+            style="
+              --text-size-desktop: {{ text_size_desktop }}px;
+              --text-size-tablet: {{ text_size_tablet }}px;
+              --text-size-mobile: {{ text_size_mobile }}px;
+            "
+          >
+            {{ display_title | escape }}
+          </h1>
+        {%- else -%}
+          <h2
+            id="ProductTitle-{{ section.id }}" class="title text-font-{{ text_font }} text-size text-thickness-{{ text_thickness }} text-{{ text_style }}"
+            style="
+              --text-size-desktop: {{ text_size_desktop }}px;
+              --text-size-tablet: {{ text_size_tablet }}px;
+              --text-size-mobile: {{ text_size_mobile }}px;
+            "
+          >
+            <a href="{{ product.url }}" class="no-underline color-current focus-inset"> {{ display_title | escape }}</a>
+          </h2>
+        {%- endunless -%}
+        {%- liquid
+          assign sub_name = product.metafields.custom.sub_name
+        -%}
+        <div id="SubName-{{ section.id }}" class="product__sub-name{% if sub_name == blank %} hidden{% endif %}">{{ sub_name.value | escape }}</div>
+      </div>
+    {%- when 'variant_picker' -%}
+      {%- unless product.has_only_default_variant -%}
+        {%- liquid
+          assign size_chart_trigger = false
+          assign size_chart_content = ''
+          if product.metafields.custom.size_chart.value != blank
+            assign size_chart_page = product.metafields.custom.size_chart.value
+            assign size_chart_content = size_chart_page.content
+          elsif pages['size-chart']
+            assign size_chart_page = pages['size-chart']
+            assign size_chart_content = pages['size-chart'].content
+          endif
+          if size_chart_content != blank
+            assign size_chart_trigger = true
+          endif
+          assign padding_top = block.settings.padding_top
+          assign padding_bottom = block.settings.padding_bottom
+          assign padding_top_mobile = block.settings.padding_top_mobile
+          assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+          assign update_url = false
+          unless is_quick_add == true
+            assign update_url = true
+          else
+            assign size_chart_trigger = false
+          endunless
+        -%}
+        <div
+          class="product__block product__variant element-spacing"
+          {{ block.shopify_attributes }}
+          style="
+            --padding-top: {{ padding_top }}px;
+            --padding-bottom: {{ padding_bottom }}px;
+            --padding-top-mobile: {{ padding_top_mobile }}px;
+            --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+          "
+        >
+          {% render 'product-variant-picker',
+            product: product,
+            variant: current_variant,
+            variant_resolved: variant_resolved,
+            product_form_id: product_form_id,
+            size_chart_trigger: size_chart_trigger,
+            size_chart_content: size_chart_content,
+            section_id: section.id,
+            update_url: update_url,
+            is_quick_add: is_quick_add
+          %}
+          <hr class="product-block-divider" aria-hidden="true">
+        </div>
+      {%- endunless -%}
+    {%- when 'vendor' -%}
+      {%- liquid
+        assign padding_top = block.settings.padding_top
+        assign padding_bottom = block.settings.padding_bottom
+        assign padding_top_mobile = block.settings.padding_top_mobile
+        assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+      -%}
+      <div
+        class="product__block product__vendor element-spacing"
+        {{ block.shopify_attributes }}
+        style="
+          --padding-top: {{ padding_top }}px;
+          --padding-bottom: {{ padding_bottom }}px;
+          --padding-top-mobile: {{ padding_top_mobile }}px;
+          --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+        "
+      >
+        <a class="text-body link link--text link--hover" href="{{ product.vendor | url_for_vendor }}">
+          <span>{{ product.vendor }}</span>
+        </a>
+      </div>
+  {%- endcase -%}
+{%- endfor -%}

@@ -1,0 +1,242 @@
+{%- liquid
+  assign image = block.settings.image
+  assign heading = block.settings.heading
+  assign description = block.settings.description
+  assign button_label = block.settings.button_label
+  assign drawer_id = 'Drawer-' | append: section.id | append: '-' | append: block.id
+-%}
+<side-drawer-opener
+  class="side-drawer-opener block"
+  data-side-drawer="#{{ drawer_id }}"
+  {{ block.shopify_attributes }}
+>
+  <button class="link link--text link--hover" type="button" aria-haspopup="dialog" aria-label="{{ heading | escape }}">
+    <span>{{ heading }}</span>
+  </button>
+</side-drawer-opener>
+<side-drawer class="drawer drawer__lookbook-details drawer--small drawer--right" id="{{ drawer_id }}">
+  <div class="drawer__container">
+    <div id="Drawer-Overlay-{{ section.id }}-{{ block.id }}" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+    <div
+      class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ heading | escape }}"
+      tabindex="-1"
+    >
+      {%- render 'drawer-header', drawer_heading: heading, drawer_parent: 'side-drawer' -%}
+      <div class="drawer__wrapper{% if image != blank %} has-image{% endif %} flex flex-column h-full scroll-visible scrollbar-none flex-full">
+        <template class="template-drawer">
+          <div class="drawer__drawer-container">
+            {%- if image != blank -%}
+              <div class="image-wrapper">
+                {%- liquid
+                  assign image_loading_effect = settings.image_loading_effect
+                  assign image_hover_effect = settings.image_hover_effect
+                  assign ratio = image.aspect_ratio | default: 1
+                -%}
+                <image-animation
+                  class="media-wrapper media-wrapper--style"
+                  data-image-animate="{{ image_loading_effect }}"
+                >
+                  <div
+                    class="media media--adapt media--transparent media--{{ image_hover_effect }}"
+                    style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+                  >
+                    {% render 'image',
+                      image: image,
+                      class: 'motion-reduce',
+                      loading: 'lazy',
+                      sizes: '(min-width: 750px) 750px, calc(100vw - 30px)',
+                      widths: '275, 550, 750',
+                      default_width: 750
+                    %}
+                  </div>
+                </image-animation>
+              </div>
+            {%- endif -%}
+            {%- if description != blank -%}
+              <div class="content__description rte">
+                {{ description }}
+              </div>
+            {%- endif -%}
+            {%- if button_label != blank -%}
+              {%- liquid
+                assign button_link = block.settings.button_link
+                assign button_type = block.settings.button_type
+                if button_type == 'button'
+                  assign button_style = block.settings.button_style
+                  assign button_size = block.settings.button_size
+                  assign button_shape = block.settings.button_shape
+                  assign button_outlined = block.settings.button_outlined
+                endif
+              -%}
+              <div class="content__button center">
+                {% render 'button',
+                  button_label: button_label,
+                  button_link: button_link,
+                  button_type: button_type,
+                  button_style: button_style,
+                  button_size: button_size,
+                  button_shape: button_shape,
+                  button_class: '',
+                  button_outlined: button_outlined
+                %}
+              </div>
+            {%- endif -%}
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</side-drawer>
+
+{% schema %}
+{
+  "name": "Drawer",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Material",
+      "label": "Heading"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Upload an image"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "default": "Button label",
+      "label": "Button label",
+      "info": "Leave the label blank to hide the button"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link",
+      "visible_if": "{{ block.settings.button_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "button_type",
+      "options": [
+        {
+          "value": "link",
+          "label": "Link"
+        },
+        {
+          "value": "button",
+          "label": "Button"
+        }
+      ],
+      "default": "button",
+      "label": "Button type",
+      "visible_if": "{{ block.settings.button_label != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "options": [
+        {
+          "value": "default",
+          "label": "Primary button"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary button"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary button"
+        }
+      ],
+      "default": "default",
+      "label": "Button style",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "medium",
+      "label": "Button size",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "button_shape",
+      "options": [
+        {
+          "value": "shape-default",
+          "label": "Default"
+        },
+        {
+          "value": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "value": "round",
+          "label": "Round"
+        }
+      ],
+      "default": "shape-default",
+      "label": "Button shape",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_outlined",
+      "default": false,
+      "label": "Make the button outlined",
+      "visible_if": "{{ block.settings.button_label != blank and block.settings.button_type == 'button' }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Drawer",
+      "settings": {
+        "heading": "Material",
+        "image": "",
+        "description": "<p>Use this text to share information about your brand with your customers.</p>",
+        "button_label": "Button label",
+        "button_link": "shopify://collections/all",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false
+      }
+    }
+  ]
+}
+{% endschema %}

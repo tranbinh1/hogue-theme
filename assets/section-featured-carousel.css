@@ -1,0 +1,149 @@
+.section__featured-carousel .card .card__content{
+  padding: 1.6rem 0 0 0;
+}
+
+.section__featured-carousel .card .card__information > *{
+  margin-bottom: 0.8rem;
+}
+
+.section__featured-carousel .card .card__information > *:last-child{
+  margin-bottom: 0!important;
+}
+
+.section__featured-carousel .card .card__heading{
+  --ellipsis: 2;
+  --font-family: var(--font-body-family);
+  --font-size: var(--card-heading-font-size-mobile);
+  --font-weight: 600;
+  --text-transform: normal;
+  --letter-spacing: var(--body-letter-spacing, 0);
+  --line-height: var(--body-line-height, 1.5);
+}
+
+@media screen and (max-width: 1365px) {
+  .section__featured-carousel .section__header .theme-swiper-controls{
+    display: none;
+  }
+
+  .section__featured-carousel .theme-swiper.has-navigation,
+  .section__featured-carousel .theme-swiper.has-pagigation{
+    padding-bottom: 6.4rem;
+  }
+
+  .section__featured-carousel .swiper-navigation{
+    --swiper-navigation-top-offset: auto;
+    --swiper-navigation-bottom-offset: 0rem;
+    --swiper-navigation-sides-offset: 0rem;
+  }
+
+  .section__featured-carousel .swiper-navigation .swiper-button{
+    margin-top: 0;
+    bottom: var(--swiper-navigation-bottom-offset);
+  }
+
+  .section__featured-carousel .swiper-pagination{
+    --swiper-pagination-bottom: 1.2rem;
+  }
+}
+
+@media screen and (max-width: 1032px) {
+  .section__featured-carousel .theme-swiper.has-navigation,
+  .section__featured-carousel .theme-swiper.has-pagigation{
+    padding-bottom: 4.8rem;
+  }
+
+  .section__featured-carousel .theme-swiper .swiper{
+    --scroll-padding: max(var(--page-padding-inline), calc((100vw - var(--page-width))/2) + var(--page-padding-inline)/2);
+    margin: 0 calc(var(--scroll-padding) * -1);
+    padding: 0 var(--scroll-padding);
+  }
+  
+  .section__featured-carousel .theme-swiper .swiper::after,
+  .section__featured-carousel .theme-swiper .swiper .swiper-wrapper::after{
+    content: '';
+    display: block;
+    height: auto;
+    padding-right: var(--scroll-padding);
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .section__featured-carousel .swiper-pagination{
+    --swiper-pagination-bottom: 0.8rem;
+  }
+}
+
+@media screen and (max-width: 550px) {
+  .section__featured-carousel .swiper.col-2-mobile:not(.swiper-initialized) .swiper-slide{
+    width: calc((100% - var(--grid-item-offset)) / 1.25);
+    max-width: calc((100% - var(--grid-item-offset)) / 1.25);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__featured-carousel .card .card__heading{
+    --font-size: var(--card-heading-font-size-tablet);
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__featured-carousel .card .card__heading{
+    --font-size: var(--card-heading-font-size-desktop);
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__featured-carousel .page-width{
+    display: flex;
+    align-items: center;
+  }
+
+  .section__featured-carousel .section__header{
+    display: block;
+    position: relative;
+    z-index: 2;
+    width: 31.4rem;
+    flex-shrink: 0;
+    margin-bottom: 0;
+    padding-right: 1.6rem;
+  }
+
+  .section__featured-carousel .section__header-button{
+    position: relative!important;
+    inset: unset!important;
+    margin-top: 3.2rem;
+  }
+
+  .section__featured-carousel .section__header + .section__main{
+    width: calc(100% - 31.4rem);
+  }
+
+  .section__featured-carousel .section__header + .section__main .swiper-navigation,
+  .section__featured-carousel .section__header + .section__main .swiper-pagination{
+    display: none;
+  }
+
+  .section__featured-carousel .theme-swiper-controls {
+    display: inline-block;
+    margin-top: 3.2rem;
+    max-width: 25.6rem;
+  }
+
+  .section__featured-carousel .theme-swiper-controls__pagination {
+    --swiper-pagination-bottom: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__featured-carousel .page-width{
+    gap: 5.6rem;
+  }
+
+  .section__featured-carousel .section__header{
+    width: 41.4rem;
+  }
+
+  .section__featured-carousel .section__header + .section__main{
+    width: calc(100% - 47rem);
+  }
+}

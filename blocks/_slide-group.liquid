@@ -1,0 +1,45 @@
+{%- liquid
+  capture children
+    content_for 'blocks'
+  endcapture
+  for child_block in block.blocks
+    assign child_block_id = child_block.id | split: '-' | first
+    assign loading_prefix = '[loading-' | append: child_block_id | append: ']'
+    assign fetch_priority_prefix = '[fetch_priority-' | append: child_block_id | append: ']'
+    assign loading = 'lazy'
+    assign fetch_priority = 'auto'
+    if forloop.first
+      assign loading = 'eager'
+      if section.index <= 2
+        assign fetch_priority = 'high'
+      endif
+    endif
+    assign children = children | replace: loading_prefix, loading | replace: fetch_priority_prefix, fetch_priority
+  endfor
+-%}
+{{ children }}
+{% schema %}
+{
+  "name": "Slide group",
+  "tag": null,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "_slide-item"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slide group",
+      "blocks": [
+        {
+          "type": "_slide-item"
+        },
+        {
+          "type": "_slide-item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

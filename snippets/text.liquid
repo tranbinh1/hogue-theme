@@ -1,0 +1,12 @@
+{% comment %}
+  Renders a paragraph or content
+
+  Usage:
+  {% render 'text' %}
+{% endcomment %}
+<div class="{{ text_class }} text-body rte clearfix"
+  {{ text_style }}
+  {{ text_attributes }}
+>
+  {{ text }}
+</div>

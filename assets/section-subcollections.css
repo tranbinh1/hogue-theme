@@ -1,0 +1,212 @@
+.section__subcollections:has(:is(.subcollections-grid:empty)) {
+  display: none;
+}
+
+.section-subcollections .subcollections.subcollections--navigation{
+  --color-foreground: var(--global-color-foreground);
+  --color-background: var(--global-color-background);
+  --gradient-background: var(--global-gradient-background);
+  transition: all var(--duration-default) ease;
+  z-index: calc(var(--z-index-temporary, 5) - 2);
+  box-shadow: 0 0.1rem 0.1rem var(--color-shadow-5);
+}
+
+.section-subcollections .subcollections.subcollections--navigation-hidden{
+  position: fixed;
+  left: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.section-subcollections.animate .subcollections.subcollections--navigation{
+  transition-duration: var(--duration-short);
+  transition-property: top;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper{
+  flex-grow: 1;
+  overflow: hidden;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper::before,
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 10rem;
+  height: 100%;
+  z-index: var(--z-index-flat, 1);
+  pointer-events: none;
+  transition: opacity var(--duration-default) ease;
+  opacity: 0;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper::before{
+  z-index: calc(var(--z-index-flat, 1) + 1);
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper:has(.show-left)::before,
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper:has(.show-right)::after {
+  opacity: 1;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper::before {
+  left: calc(var(--page-padding-line, 1.6rem) * -1);
+  background: linear-gradient(to right, rgba(var(--color-background), 1), transparent);
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .theme-swiper::after {
+  right: calc(var(--page-padding-line, 1.6rem) * -1);
+  background: linear-gradient(to left, rgba(var(--color-background), 1), transparent);
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper .swiper-navigation{
+  --swiper-navigation-sides-offset: 0;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper > .facet-filters-toolbar{
+  display: none;
+  flex-shrink: 0;
+  margin-bottom: 0;
+  background: transparent;
+  line-height: var(--line-height-base, 0);
+}
+
+.section-subcollections.subcollections-sticky .subcollections--navigation .subcollections__wrapper > .facet-filters-toolbar{
+  display: block;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__nav-item{
+  padding: 1.6rem 0;
+}
+
+.section__subcollections .subcollections--navigation .link {
+  white-space: nowrap;
+  position: static;
+}
+
+.section__subcollections .subcollections--navigation .link:hover{
+  color: var(--color-link-active);
+}
+
+.section__subcollections .subcollections--navigation .link::before,
+.section__subcollections .subcollections--navigation .link::after  {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.section__subcollections .subcollections--navigation .link::after{
+  width: 0;
+  height: 0.3rem;
+  inset-block-start: auto;
+  background: currentColor;
+  transition: width var(--duration-default) ease-out;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__nav-item.current .link{
+  color: var(--color-link-active);
+  font-weight: bold;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__nav-item.current .link::after{
+  width: 100%;
+}
+
+.section__subcollections .subcollections--navigation .subcollections__wrapper .swiper-button:disabled,
+.section__subcollections .subcollections--navigation .subcollections__wrapper .swiper-button-disabled{
+  display: none;
+}
+
+.section-subcollections.subcollections-sticky .subcollections.subcollections--navigation{
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 1;
+  visibility: visible;
+}
+
+.section-subcollections.subcollections-hidden .subcollections.subcollections--navigation{
+  top: calc(-1 * var(--subcollections-height));
+}
+
+.section-header.shopify-section-header-sticky:not(.shopify-section-header-hidden) ~ main.content-for-layout .section-subcollections.subcollections-sticky .subcollections.subcollections--navigation{
+  top: var(--header-height, 0);
+}
+
+.section-subcollections:has(.subcollections--navigation) ~ .section-main-collection .sticky-toolbar{
+  display: none!important;
+}
+
+@media screen and (max-width: 749px) {
+  .section__subcollections .subcollections--navigation .link {
+    font-size: 1.4rem;
+  }
+
+  .section__subcollections .subcollections--navigation .subcollections__wrapper > .facet-filters-toolbar .button{
+    background: transparent;
+    color: rgba(var(--color-foreground), 1);
+    padding: 0rem;
+    border: none;
+    min-width: unset;
+    min-height: unset;
+    line-height: var(--line-height-lowest, 1);
+    font-size: 0;
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .section__subcollections .subcollections--navigation .subcollections__wrapper > .facet-filters-toolbar .button::before{
+    content: '';
+    position: absolute;
+    inset: -1rem;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__subcollections .subcollections--navigation .subcollections__nav-item{
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__subcollections .subcollections.has-3-items .subcollections-grid{
+    justify-content: center;
+  }
+
+  .section__subcollections .subcollections--navigation .subcollections__nav-item{
+    padding-top: 2.4rem;
+    padding-bottom: 2.4rem;
+  }
+
+  .section__subcollections .subcollections--navigation .subcollections__wrapper .swiper-navigation{
+    --swiper-navigation-size: 2.4rem;
+  }
+
+  .section__subcollections .subcollections--navigation .subcollections__wrapper .swiper-button{
+    /* border: none; */
+    opacity: 0;
+    padding: 0.3rem;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .section__subcollections .subcollections--navigation .subcollections__wrapper .swiper-button::before{
+    inset: -1rem;
+  }
+
+  .section__subcollections .subcollections--navigation .subcollections__wrapper:hover .swiper-button,
+  .section__subcollections .subcollections--navigation .subcollections__wrapper:focus-within .swiper-button{
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__subcollections .subcollections--navigation .subcollections__nav-item{
+    padding-top: 2.8rem;
+    padding-bottom: 2.8rem;
+  }
+}

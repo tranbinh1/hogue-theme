@@ -1,0 +1,472 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {
+        "hide_on_mobile": false,
+        "hide_on_tablet": false,
+        "hide_on_desktop": false,
+        "section_width": "default",
+        "customize_width": 800,
+        "desktop_content_alignment": "left",
+        "mobile_content_alignment": "left",
+        "enable_custom_colors": true,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color_default": "#000000",
+        "text_color_active": "#6e6e6e",
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "padding_top_mobile": 10,
+        "padding_bottom_mobile": 10
+      }
+    },
+    "image_banner": {
+      "type": "image-banner",
+      "blocks": {
+        "banner-media": {
+          "type": "_banner-media",
+          "static": true,
+          "settings": {
+            "image": "shopify://shop_images/contact_header_image_desktop.jpg",
+            "mobile_image": "shopify://shop_images/contact_header_image_mobile.jpg",
+            "image_height": "adapt",
+            "image_min_height": 200,
+            "image_max_height": 250,
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "show_muted_unmuted_button": false,
+            "video_heading": "",
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": true,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          },
+          "blocks": {}
+        },
+        "banner-content": {
+          "type": "_banner-content",
+          "static": true,
+          "settings": {
+            "desktop_content_width": "default",
+            "desktop_customize_width": 750,
+            "desktop_content_position": "middle-center",
+            "mobile_content_position": "middle",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "show_content_below_image": false
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "heading": "{{ page.title }}",
+                "heading_tag": "h1",
+                "heading_font": "heading",
+                "heading_size_desktop": 56,
+                "heading_size_mobile": 40,
+                "heading_thickness": "extrabold",
+                "text_transform": "uppercase",
+                "highlighted_text": "none",
+                "enable_custom_colors": true,
+                "heading_color": "#ffffff",
+                "color_highlight": "",
+                "background_highlight": "",
+                "padding_top": 0,
+                "padding_bottom": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "hotspots": {
+          "type": "_hotspots",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "settings": {
+        "full_width": true,
+        "show_banner_in_box": true,
+        "banner_border_thickness": 0,
+        "banner_border_opacity": 100,
+        "banner_corner_radius": 0,
+        "banner_shadow_horizontal_offset": 0,
+        "banner_shadow_vertical_offset": 0,
+        "banner_shadow_blur": 0,
+        "hide_on_handles": "",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "contact_form": {
+      "type": "contact-form",
+      "blocks": {
+        "heading": {
+          "type": "_heading",
+          "settings": {
+            "heading": "Get In Touch With Us",
+            "heading_tag": "h3",
+            "heading_font": "body",
+            "heading_size_desktop": 32,
+            "heading_size_mobile": 28,
+            "heading_thickness": "semibold",
+            "text_transform": "normal",
+            "highlighted_text": "none",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "color_highlight": "",
+            "background_highlight": "",
+            "padding_top": 0,
+            "padding_bottom": 8,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 6
+          },
+          "blocks": {}
+        },
+        "text": {
+          "type": "_text",
+          "settings": {
+            "text": "<p>We are experiencing a high volume of calls, email inquiries and orders at this time. If your concern is urgent, please call between the hours of 7:00 a.m. and 5:00 p.m. Pacific Time, Monday through Friday.</p>",
+            "text_font": "body",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "text_thickness": "semibold",
+            "enable_read_more_button": false,
+            "max_lines_desktop": 5,
+            "max_lines_mobile": 5,
+            "enable_custom_colors": false,
+            "text_color": "#171717",
+            "padding_top": 0,
+            "padding_bottom": 28,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 20
+          },
+          "blocks": {}
+        },
+        "contact-form": {
+          "type": "_contact-form",
+          "name": "Contact form",
+          "static": true,
+          "settings": {
+            "button_full_width": true,
+            "button_label": "Send Message",
+            "button_style": "default",
+            "button_size": "medium",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "note": "",
+            "padding_top": 0,
+            "padding_bottom": 0,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 0
+          },
+          "blocks": {
+            "text_field_LmBKGz": {
+              "type": "_text-field",
+              "settings": {
+                "full_width": true,
+                "required": true,
+                "label": "Name",
+                "placeholder": "Enter Name"
+              },
+              "blocks": {}
+            },
+            "text_field_e7WXEK": {
+              "type": "_text-field",
+              "settings": {
+                "full_width": true,
+                "required": false,
+                "label": "Company",
+                "placeholder": "Enter Company"
+              },
+              "blocks": {}
+            },
+            "email_field": {
+              "type": "_email-field",
+              "name": "Email field",
+              "settings": {
+                "full_width": true,
+                "required": true,
+                "label": "Email",
+                "placeholder": "Enter Email"
+              },
+              "blocks": {}
+            },
+            "country_field_TyMAb6": {
+              "type": "_country-field",
+              "disabled": true,
+              "settings": {
+                "full_width": false,
+                "required": true,
+                "label": "Country"
+              },
+              "blocks": {}
+            },
+            "state_field_KTEWXF": {
+              "type": "_state-field",
+              "disabled": true,
+              "settings": {
+                "full_width": false,
+                "label": "State"
+              },
+              "blocks": {}
+            },
+            "phone_field_jytKfh": {
+              "type": "_phone-field",
+              "settings": {
+                "full_width": true,
+                "required": false,
+                "label": "Telephone",
+                "placeholder": "Enter Telephone"
+              },
+              "blocks": {}
+            },
+            "textarea_field": {
+              "type": "_textarea-field",
+              "name": "Textarea field",
+              "settings": {
+                "full_width": true,
+                "required": true,
+                "label": "Comment",
+                "placeholder": "Enter Comment",
+                "max_length": 200
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "text_field_LmBKGz",
+            "text_field_e7WXEK",
+            "email_field",
+            "country_field_TyMAb6",
+            "state_field_KTEWXF",
+            "phone_field_jytKfh",
+            "textarea_field"
+          ]
+        }
+      },
+      "block_order": [
+        "heading",
+        "text"
+      ],
+      "settings": {
+        "section_width": "custom",
+        "customize_width": 800,
+        "show_text_box": true,
+        "box_padding_desktop": 48,
+        "box_padding_mobile": 20,
+        "desktop_content_alignment": "left",
+        "mobile_content_alignment": "left",
+        "enable_custom_colors": true,
+        "background": "#f2f2f2",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "content_background": "#ffffff",
+        "content_background_gradient": "",
+        "content_text_color": "#171717",
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "icon_with_text_4": {
+      "type": "icon-with-text-4",
+      "blocks": {
+        "item_RX86rz5": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/email.png",
+            "icon_svg": "",
+            "heading": "Email",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 24,
+            "description": "<p>Contact us by email&nbsp;<br/>or our simple form.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "office@hogueinc.com",
+            "button_link": "mailto:office@hogueinc.com",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_P6PXWa3": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/phone.png",
+            "icon_svg": "",
+            "heading": "Phone",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 24,
+            "description": "<p>Speak directly with one of our customer service representatives.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "1-800-438-4747",
+            "button_link": "tel:1-800-438-4747",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz4": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/address.png",
+            "icon_svg": "",
+            "heading": "Address",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 24,
+            "description": "<p>PO Box 91360, Henderson,<br/>NV 89009</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "View On Map",
+            "button_link": "https://maps.app.goo.gl/DjonrwyzFsqehaTU7",
+            "button_target": "_blank",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz6": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/return.png",
+            "icon_svg": "",
+            "heading": "Returns & Refunds",
+            "heading_size_desktop": 28,
+            "heading_size_mobile": 24,
+            "description": "<p>Refunds are available for website purchases requested within 30 days of purchase.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "office@hogueinc.com",
+            "button_link": "mailto:office@hogueinc.com",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        }
+      },
+      "block_order": [
+        "item_RX86rz5",
+        "item_P6PXWa3",
+        "item_RX86rz4",
+        "item_RX86rz6"
+      ],
+      "name": "Services",
+      "settings": {
+        "caption": "",
+        "heading": "Need Assistance?",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "<p>We're here to help you with any questions or concerns.</p>",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "columns_desktop": 4,
+        "columns_tablet": 2,
+        "columns_mobile": "1",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 8,
+        "swipe_on_mobile": false,
+        "background_image_mobile": "shopify://shop_images/bg-need-contact-page-mb.jpg",
+        "background_size": "cover",
+        "background_position": "center",
+        "background_attachment": "scroll",
+        "background_repeat": "no-repeat",
+        "background_opacity": 100,
+        "background_mix_blend_mode": "normal",
+        "enable_custom_colors": true,
+        "background": "#171717",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "disable_image_loading_effect": true,
+        "disable_image_hover_effect": true,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "image_banner",
+    "contact_form",
+    "icon_with_text_4"
+  ]
+}

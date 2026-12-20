@@ -1,0 +1,51 @@
+<div class="price price--small{% if item.variant.compare_at_price > item.variant.price %} price--on-sale{% elsif item.original_price > item.final_price %} price--on-sale{% endif %} left">
+  <div class="price__container inline-flex flex-wrap align-center">
+    {%- if item.variant.compare_at_price > item.variant.price -%}
+      <span class="price-item price-item--sale">
+        <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+        {%- if settings.currency_code_enabled -%}
+          {{ item.variant.price | money_with_currency }}
+        {%- else -%}
+          {{ item.variant.price | money }}
+        {%- endif -%}
+      </span>
+      <span class="price-item price-item--compare price-item--last line-through">
+        <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+        {%- if settings.currency_code_enabled -%}
+          {{ item.variant.compare_at_price | money_with_currency }}
+        {%- else -%}
+          {{ item.variant.compare_at_price | money }}
+        {%- endif -%}
+      </span>
+    {%- else -%}
+      {%- if item.original_price > item.final_price -%}
+        <span class="price-item price-item--sale">
+          <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+          {%- if settings.currency_code_enabled -%}
+            {{ item.final_price | money_with_currency }}
+          {%- else -%}
+            {{ item.final_price | money }}
+          {%- endif -%}
+        </span>
+        <span class="price-item price-item--compare price-item--last line-through">
+          <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+          {%- if settings.currency_code_enabled -%}
+            {{ item.original_price | money_with_currency }}
+          {%- else -%}
+            {{ item.original_price | money }}
+          {%- endif -%}
+        </span>
+      {%- else -%}
+        <span class="price-item price-item--regular price-item--last">
+          <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+          {%- if settings.currency_code_enabled -%}
+            {{ item.variant.price | money_with_currency }}
+          {%- else -%}
+            {{ item.variant.price | money }}
+          {%- endif -%}
+        </span>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+  {%- render 'unit-price', target: item -%}
+</div>

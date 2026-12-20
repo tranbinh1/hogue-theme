@@ -1,0 +1,752 @@
+{%- if section.blocks.size > 0 -%}
+  {{ 'section-product-tabs.css' | asset_url | stylesheet_tag }}
+  {%- liquid
+    assign products_to_display = section.settings.products_to_show
+    assign padding_top = section.settings.padding_top
+    assign padding_bottom = section.settings.padding_bottom
+    assign padding_top_mobile = section.settings.padding_top_mobile
+    assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+    assign columns_desktop = section.settings.columns_desktop | plus: 0
+    assign columns_tablet = section.settings.columns_tablet | plus: 0
+    assign columns_mobile = section.settings.columns_mobile | plus: 0
+    assign spacing_grid_desktop = section.settings.spacing_grid_desktop
+    assign spacing_grid_mobile = section.settings.spacing_grid_mobile
+    assign products_to_display = section.settings.products_to_show
+    assign section_layout = section.settings.section_layout
+    if section_layout == 'grid'
+      assign swipe_on_mobile = section.settings.swipe_on_mobile
+    else
+      assign enable_spill = section.settings.enable_spill
+      assign enable_keyboard_control = section.settings.enable_keyboard_control
+      assign enable_mousewheel_control = section.settings.enable_mousewheel_control
+      assign slide_dots = section.settings.slide_dots
+      assign slide_arrows = section.settings.slide_arrows
+      assign grid_on_mobile = section.settings.grid_on_mobile
+    endif
+    assign media_aspect_ratio = section.settings.image_ratio
+    assign enable_secondary_images = section.settings.enable_secondary_images
+    assign show_badge = section.settings.show_badge
+    assign badge_position = section.settings.badge_position
+    assign show_vendor = section.settings.show_vendor
+    assign show_quick_add = section.settings.enable_quick_add
+    assign show_view_details = section.settings.enable_view_details
+    assign enable_custom_colors = section.settings.enable_custom_colors
+    if enable_custom_colors
+      assign background_color = section.settings.background
+      assign background_gradient = section.settings.background_gradient | default: background_color
+      assign text_color = section.settings.text_color
+    endif
+    assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+    assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+    if disable_image_loading_effect
+      assign image_loading_effect = 'none'
+    else
+      assign image_loading_effect = settings.image_loading_effect
+    endif
+    if disable_image_hover_effect
+      assign image_hover_effect = 'none'
+    else
+      assign image_hover_effect = settings.image_hover_effect
+    endif
+  -%}
+  {%- capture sizes -%}
+    {%- assign page_width = settings.page_width -%}
+    (min-width: {{ page_width }}px) {{ page_width | minus: spacing_grid_desktop | divided_by: columns_desktop }}px,
+    (min-width: 1033px) calc((100vw - {{ spacing_grid_desktop }}px) / {{ columns_desktop }}),
+    (min-width: 750px) calc((100vw - {{ spacing_grid_mobile }}px) / {{ columns_tablet }}),
+    calc((100vw - {{ spacing_grid_mobile }}px) / {{ columns_mobile }})
+  {%- endcapture -%}
+  <div class="section__product-tabs spacing spacing-mobile gradient"
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+      {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      {% endif %}
+    "
+  >
+    {%- capture element -%}
+      {%- if section_layout == 'slider' %}
+        <theme-swiper
+          class="theme-swiper{% if enable_spill %} theme-swiper--spill{% endif %}"
+          data-swiper='
+            {
+              "observer": true,
+              "observeParents": true,
+              "observeSlideChildren": true,
+              "preloadImages": false,
+              "direction": "horizontal",
+              "allowTouchMove": false,
+              "loop": false,
+              "watchSlidesProgress": true,
+              "speed": 500,
+              "slidesPerView": "auto",
+              "spaceBetween": {{ spacing_grid_mobile }},
+              "autoplay": false,
+              "autoHeight": false,
+              {% if enable_mousewheel_control %}
+                "mousewheel": {
+                  "forceToAxis": true
+                },
+              {% endif %}
+              {% if enable_keyboard_control %}
+                "keyboard": {
+                  "enabled": true,
+                  "onlyInViewport": true
+                },
+              {% endif %}
+              "breakpoints": {
+                "375": {
+                  "slidesPerView": {{ columns_mobile }},
+                  "spaceBetween": {{ spacing_grid_mobile }}
+                },
+                "750": {
+                  "slidesPerView": {{ columns_tablet }},
+                  "spaceBetween": {{ spacing_grid_desktop }}
+                },
+                "1033": {
+                  "allowTouchMove": true,
+                  "slidesPerView": {{ columns_desktop | at_most: 4 }},
+                  "spaceBetween": {{ spacing_grid_desktop }}
+                },
+                "1440": {
+                  "slidesPerView": {{ columns_desktop | at_most: 5 }},
+                  "spaceBetween": {{ spacing_grid_desktop }}
+                },
+                "1600": {
+                  "slidesPerView": {{ columns_desktop }},
+                  "spaceBetween": {{ spacing_grid_desktop }}
+                }
+              }
+            }
+          '
+          id="Slider-[slider_id]"
+          data-slider-id="[slider_id]"
+        >
+          <div class="swiper{% if grid_on_mobile %} swiper--grid-mobile{% endif %} col-{{ columns_desktop }} col-{{ columns_tablet }}-tablet col-{{ columns_mobile }}-mobile">
+      {%- endif -%}
+      <div
+        class="product-grid contains-card contains-card--product{% if section_layout == 'slider' %} swiper-wrapper{% else %} grid grid--gap grid--{{ columns_desktop }}-col{% if swipe_on_mobile %} grid--inline{% else %} grid--{{ columns_mobile }}-col-mobile grid--{{ columns_tablet }}-col-tablet{% endif %}{% endif %}"
+        style="
+          --gap-desktop: {{ spacing_grid_desktop }}px;
+          --gap-mobile: {{ spacing_grid_mobile }}px;
+        "
+      >
+        [CONTENT]
+      </div>
+      {%- if section_layout == 'slider' %}
+          {%- assign slider_id = '[slider_id]' -%}
+          </div>
+          {% render 'slider-controls',
+            slide_arrows: slide_arrows,
+            navigation_class: 'swiper-navigation--sides-offset',
+            slide_dots: slide_dots,
+            pagination_class: '',
+            slider_id: slider_id
+          %}
+        </theme-swiper>
+      {%- endif -%}
+    {%- endcapture -%}
+    <div class="page-width">
+      <tab-component class="tab-component block clearfix">
+        <div class="section__main max-w-full">
+          <scroll-shadow class="scroll-shadow block">
+            <div class="tab__list-wrapper scroll-visible scroll-visible--horizontal scrollbar-none whitespace-nowrap left">
+              <ul class="tab__list inline-flex flex-wrap items-start scrollbar-none list-unstyled" role="list">
+                {%- for block in section.blocks -%}
+                  {%- assign tab_heading = block.settings.tab_heading -%}
+                  {%- unless tab_heading == blank -%}
+                    <li
+                      class="tab__list-item shrink-none block{% if forloop.first == true %} active{% endif %}"
+                      role="listitem"
+                      {{ block.shopify_attributes }}
+                    >
+                      {%- render 'tab-opener', parent: 'tab-component', tab_id: block.id, tab_heading: tab_heading, tab_url: '', tab_class: 'tab__list-item-opener link link--text link--hover text-body text-small' -%}
+                    </li>
+                  {%- endunless -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+          </scroll-shadow>
+          <div class="tab__content relative">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign products = ''
+                assign tab_heading = block.settings.tab_heading
+                if tab_heading == blank
+                  continue
+                endif
+                assign product_type = block.settings.product_type
+                assign slider_id = section.id | append: '-' | append: block.id
+              -%}
+              {%- if product_type == 'recently_viewed' -%}
+                {%- capture products -%}
+                  {%- liquid
+                    assign request_url = routes.search_url | append: '?type=product&section_id=' | append: section.id
+                    if request.page_type == 'product'
+                      assign request_url = request_url | append: '&product_id=' | append: product.id
+                    endif
+                    assign request_url = request_url | append: '&q='
+                  -%}
+                  <recently-viewed-products
+                    class="block"
+                    data-url="{{ request_url }}"
+                    {% if request.page_type == 'product' %}
+                      data-product-id="{{ product.id }}"
+                    {% endif %}
+                  >
+                    {%- if request.page_type == 'search' and search.performed and search.results_count > 0 -%}
+                      {%- liquid
+                        assign parsed_terms = search.terms | split: ' OR '
+                        assign skip_card_styles = false
+                      -%}
+                      {%- capture content -%}
+                        {%- for parsed_term in parsed_terms limit: products_to_display -%}
+                          {%- assign id = parsed_term | split: 'id:' | last | times: 1 -%}
+                          {%- assign product = search.results | find: 'id', id -%}
+                          {%- if product != blank -%}
+                            {%- assign recently_viewed_variant = nil -%}
+                            {%- assign recently_viewed_variant_resolved = false -%}
+                            {%- if template.suffix == 'hogue-hunting' -%}
+                              {%- capture hunting_recently_viewed_variant_id -%}{% render 'hunting-variant-id', product: product %}{%- endcapture -%}
+                              {%- if hunting_recently_viewed_variant_id == blank -%}{%- continue -%}{%- endif -%}
+                              {%- liquid
+                                assign hunting_recently_viewed_variant_id = hunting_recently_viewed_variant_id | strip | plus: 0
+                                assign recently_viewed_variant = product.variants | where: 'id', hunting_recently_viewed_variant_id | first
+                                assign recently_viewed_variant_resolved = true
+                              -%}
+                            {%- endif -%}
+                            <div class="product-grid__item{% if section_layout == 'slider' %} swiper-slide{% else %} grid__item{% endif %}" data-product-item data-product-id="{{ product.id }}">
+                              {%- liquid
+                                assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                                assign placeholder = 'product-' | append: placeholder_index
+                              -%}
+                              {% render 'card-product',
+                                card_product: product,
+                                variant: recently_viewed_variant,
+                                variant_resolved: recently_viewed_variant_resolved,
+                                use_variant: recently_viewed_variant_resolved,
+                                split_variants: recently_viewed_variant_resolved,
+                                media_aspect_ratio: media_aspect_ratio,
+                                enable_secondary_images: enable_secondary_images,
+                                show_badge: show_badge,
+                                badge_position: badge_position,
+                                show_vendor: show_vendor,
+                                show_quick_add: show_quick_add,
+                                show_view_details: show_view_details,
+                                placeholder: placeholder,
+                                skip_card_styles: skip_card_styles,
+                                sizes: sizes,
+                                section_id: section.id,
+                                image_loading_effect: image_loading_effect,
+                                image_hover_effect: image_hover_effect,
+                                marked: true
+                              %}
+                            </div>
+                            {%- assign skip_card_styles = true -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                      {%- endcapture -%}
+                      {{ element | replace: '[CONTENT]', content | replace: '[slider_id]', slider_id }}
+                    {%- endif -%}
+                  </recently-viewed-products>
+                  {%- endcapture -%}
+              {%- elsif product_type -%}
+                {%- capture products -%}
+                  <product-recommendations
+                    class="block"
+                    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ products_to_display }}&intent={{ product_type }}"
+                    data-hidden="false"  
+                  >
+                    {%- if recommendations.performed and recommendations.products_count > 0 -%}
+                      {%- assign skip_card_styles = false -%}
+                      {%- capture content -%}
+                        {%- for recommendation in recommendations.products -%}
+                          <div class="product-grid__item{% if section_layout == 'slider' %} swiper-slide{% else %} grid__item{% endif %}">
+                            {%- liquid
+                              assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                              assign placeholder = 'product-' | append: placeholder_index
+                            -%}
+                            {% render 'card-product',
+                              card_product: recommendation,
+                              media_aspect_ratio: media_aspect_ratio,
+                              enable_secondary_images: enable_secondary_images,
+                              show_badge: show_badge,
+                              badge_position: badge_position,
+                              show_vendor: show_vendor,
+                              show_quick_add: show_quick_add,
+                              show_view_details: show_view_details,
+                              placeholder: placeholder,
+                              skip_card_styles: skip_card_styles,
+                              sizes: sizes,
+                              section_id: section.id,
+                              image_loading_effect: image_loading_effect,
+                              image_hover_effect: image_hover_effect,
+                              marked: true
+                            %}
+                          </div>
+                          {%- assign skip_card_styles = true -%}
+                        {%- endfor -%}
+                      {%- endcapture -%}
+                      {{ element | replace: '[CONTENT]', content | replace: '[slider_id]', slider_id }}
+                    {%- endif -%}
+                  </product-recommendations>
+                {%- endcapture -%}
+              {%- endif -%}
+              <div
+                class="tab__content-item relative{% if forloop.first == true %} active{% endif %}"
+                id="Tab-{{ block.id }}"
+                data-tab-id="Tab-{{ block.id }}"
+                {% if forloop.first == true %}
+                  loaded="loaded"
+                {% endif %}
+                role="tabpanel"
+              >{{ products }}</div>
+            {%- endfor -%}
+          </div>
+        </div>
+      </tab-component>
+    </div>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Product tabs",
+  "tag": "section",
+  "class": "section section-product-tabs",
+  "max_blocks": 2,
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 25,
+      "step": 1,
+      "default": 4,
+      "label": "Maximum products to show for each tab"
+    },
+    {
+      "type": "header",
+      "content": "Main section"
+    },
+    {
+      "type": "select",
+      "id": "section_layout",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "slider",
+          "label": "Carousel"
+        }
+      ],
+      "default": "grid",
+      "label": "Section layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "Number of columns on desktop"
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "Number of columns on tablet"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "Number of columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 16,
+      "unit": "px",
+      "label": "Gap on desktop"
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 8,
+      "unit": "px",
+      "label": "Gap on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Grid",
+      "visible_if": "{{ section.settings.section_layout == 'grid' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "label": "Enable swipe on mobile and tablet",
+      "default": true,
+      "visible_if": "{{ section.settings.section_layout == 'grid' }}"
+    },
+    {
+      "type": "header",
+      "content": "Carousel",
+      "visible_if": "{{ section.settings.section_layout == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_spill",
+      "label": "Enable partial item visibility in the carousel while scrolling",
+      "default": false,
+      "visible_if": "{{ section.settings.section_layout == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_keyboard_control",
+      "label": "Enable keyboard control",
+      "default": false,
+      "info": "Allows users to control navigation using keyboard keys",
+      "visible_if": "{{ section.settings.section_layout == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mousewheel_control",
+      "label": "Enable mousewheel control",
+      "default": true,
+      "info": "Allows users to control navigation using the mouse scroll wheel",
+      "visible_if": "{{ section.settings.section_layout == 'slider' }}"
+    },
+    {
+      "type": "select",
+      "id": "slide_dots",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide_mobile",
+          "label": "Hide on mobile & tablet"
+        },
+        {
+          "value": "hide_desktop",
+          "label": "Hide on desktop"
+        }
+      ],
+      "default": "show",
+      "label": "Dots",
+      "visible_if": "{{ section.settings.section_layout == 'slider' }}"
+    },
+    {
+      "type": "select",
+      "id": "slide_arrows",
+      "options": [
+        {
+          "value": "hide",
+          "label": "Hide"
+        },
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "hide_mobile",
+          "label": "Hide on mobile & tablet"
+        },
+        {
+          "value": "hide_desktop",
+          "label": "Hide on desktop"
+        }
+      ],
+      "default": "show",
+      "label": "Arrows",
+      "visible_if": "{{ section.settings.section_layout == 'slider' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "grid_on_mobile",
+      "label": "Disable carousel on mobile",
+      "default": true,
+      "visible_if": "{{ section.settings.section_layout == 'slider' }}"
+    },
+    {
+      "type": "header",
+      "content": "Product card"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (2:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (16:9)"
+        },
+        {
+          "value": "tall",
+          "label": "Tall (9:16)"
+        },
+        {
+          "value": "classic",
+          "label": "Classic (9:11)"
+        }
+      ],
+      "default": "adapt",
+      "label": "Image ratio"
+    },
+    {
+      "type": "select",
+      "id": "enable_secondary_images",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "second",
+          "label": "Show second image on hover"
+        },
+        {
+          "value": "carousel",
+          "label": "Show images in carousel"
+        }
+      ],
+      "default": "none",
+      "label": "Enable secondary images"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "default": true,
+      "label": "Show product badge"
+    },
+    {
+      "type": "select",
+      "id": "badge_position",
+      "options": [
+        {
+          "value": "top left",
+          "label": "Top left"
+        },
+        {
+          "value": "top right",
+          "label": "Top right"
+        }
+      ],
+      "default": "top left",
+      "label": "Badge position",
+      "visible_if": "{{ section.settings.show_badge == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "default": false,
+      "label": "Show vendor"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_quick_add",
+      "default": false,
+      "label": "Enable quick add button"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_view_details",
+      "default": false,
+      "label": "Enable quick view button"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Animations"
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_loading_effect",
+      "label": "Disable the image loading effect",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_hover_effect",
+      "label": "Disable the image hover effect",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 10
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_heading",
+          "default": "Tab heading",
+          "label": "Tab heading"
+        },
+        {
+          "type": "header",
+          "content": "Products"
+        },
+        {
+          "type": "select",
+          "id": "product_type",
+          "default": "recently_viewed",
+          "label": "Type",
+          "options": [
+            {
+              "value": "complementary",
+              "label": "Complementary products"
+            },
+            {
+              "value": "related",
+              "label": "Related products"
+            },
+            {
+              "value": "recently_viewed",
+              "label": "Recently viewed products"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product tabs",
+      "category": "Product listing",
+      "blocks": [
+        {
+          "type": "tab"
+        },
+        {
+          "type": "tab"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

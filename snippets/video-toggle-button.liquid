@@ -1,0 +1,13 @@
+<button
+  class="media__control-button appearance-none cursor-pointer no-js-hidden{% if is_play %} is-play{% else %} is-pause{% endif %}"
+  type="button"
+  id="Deferred-PlayPause-{{ video_id }}"
+  aria-label="{{ 'video.play_pause' | t }}"
+>
+  <span class="media__icon-play">
+    <svg class="icon icon-play-video" aria-hidden="true" focusable="false"><use href="#icon-play-video"></svg>
+  </span>
+  <span class="media__icon-pause">
+    <svg class="icon icon-pause-video" aria-hidden="true" focusable="false"><use href="#icon-pause-video"></svg>
+  </span>
+</button>

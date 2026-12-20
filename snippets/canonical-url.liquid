@@ -1,0 +1,23 @@
+{%- if canonical_url contains 'page=' -%}
+  {%- liquid
+    assign base_url = canonical_url | split: '?' | first
+    assign query_params = canonical_url | split: '?' | last
+    assign pairs = query_params | split: '&'
+    assign new_params = ''
+    for pair in pairs
+      assign key = pair | split: '=' | first
+      unless key == 'page'
+        if new_params != ''
+          assign new_params = new_params | append: '&'
+        endif
+        assign new_params = new_params | append: pair
+      endunless
+    endfor
+    if new_params != ''
+      assign canonical_url = base_url | append: '?' | append: new_params
+    else
+      assign canonical_url = base_url
+    endif
+  -%}
+{%- endif -%}
+<link rel="canonical" href="{{ canonical_url }}">

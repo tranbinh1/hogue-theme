@@ -1,0 +1,366 @@
+{%- liquid
+  assign columns_desktop = columns_desktop | plus: 0
+  assign columns_tablet = columns_tablet | plus: 0
+  assign columns_mobile = columns_mobile | plus: 0
+  assign product_list = ''
+  assign content_class = ''
+  assign has_modal = false
+  assign product_totals = 0
+  assign current_products = ''
+  assign simple_products = ''
+  if main_product != nil
+    assign product_totals = 1
+    assign current_products = current_products | append: main_product.handle | append: ','
+    unless main_product.has_only_default_variant
+      assign has_modal = true
+    else
+      unless simple_products contains main_product.id
+        assign simple_products = simple_products | append: main_product.id | append: ','
+      endunless
+    endunless
+  endif
+  for card_product in bundle_products
+    if card_product != nil
+      unless product_list contains card_product.id
+        if product_list != ''
+          assign product_list = product_list | append: ','
+        endif
+        assign product_list = product_list | append: card_product.id
+        assign product_totals = product_totals | plus: 1
+      endunless
+      unless current_products contains card_product.handle
+        assign current_products = current_products | append: card_product.handle | append: ','
+      endunless
+      unless card_product.has_only_default_variant
+        assign has_modal = true
+      else
+        unless simple_products contains card_product.id
+          assign simple_products = simple_products | append: card_product.id | append: ','
+        endunless
+      endunless
+    endif
+  endfor
+  if product_totals < columns_desktop
+    assign columns_desktop = product_totals
+    assign content_class = 'bundle-products__content--auto'
+  endif
+  if product_totals < columns_tablet
+    assign columns_tablet = product_totals
+  endif
+  if product_totals < columns_mobile
+    assign columns_mobile = product_totals
+  endif
+  assign bundle_total_price = 0
+  assign bundle_total_item = 0
+  assign product_list = ''
+  capture icon_check
+    echo '<svg class="icon icon-check" aria-hidden="true" focusable="false"><use href="#icon-check"></svg>'
+  endcapture
+  assign modal_heading_default = 'products.modal.bundle_products' | t
+  assign modal_heading = heading | default: modal_heading_default
+  assign modal_id ='BUNDLEPRODUCTS-' | append: section_id
+  assign current_products = current_products | split: ','
+  assign simple_products = simple_products | split: ','
+-%}
+<bundle-products
+  class="bundle-products block clearfix"
+  id="Bundle-{{ section_id }}"
+  data-id="Bundle-{{ section_id }}"
+  data-symbol="{{ shop.money_format }}"
+  {% if has_modal %}
+    data-modal="#Modal-{{ modal_id }}"
+    data-simple-products='{{ simple_products | json }}'
+  {% endif %}
+>
+  <div class="bundle-products__product-wrapper">
+    <div class="bundle-products__content {{ content_class }}">
+      <div class="bundle-products__list grid grid--gap grid--{{ columns_mobile }}-col-mobile grid--{{ columns_tablet }}-col-tablet grid--{{ columns_desktop }}-col">
+        {%- if main_product != nil -%}
+					{%- comment -%} START: MAIN PRODUCT {%- endcomment -%}
+					{%- liquid
+						assign is_active = false
+						assign current_variant = main_product.selected_or_first_available_variant
+						if current_variant.available
+							assign is_active = true
+						endif
+						assign featured_media = current_variant.featured_media
+						if featured_media == nil or featured_media.media_type != 'image'
+							assign featured_media = main_product.media | where: 'media_type', 'image' | first
+						endif
+					-%}
+					<bundle-product class="bundle-item bundle-item--main grid__item block{% if is_active %} active{% endif %}"
+						data-bundle-id="Bundle-{{ section_id }}"
+						id="{{ section_id }}-{{ main_product.id }}-0"
+            data-id="{{ section_id }}-{{ main_product.id }}"
+            {% if has_modal %}
+              data-modal="#Modal-{{ modal_id }}"
+              {% if main_product.has_only_default_variant %}
+                data-simple-product="{{ main_product.id }}"
+              {% endif %}
+            {% endif %}
+					>
+						<div class="card-wrapper product-card-wrapper relative">
+							<div class="card card-product card--horizontal border-box">
+								<div class="card__inner relative flex align-center w-full">
+									<div class="card__media">
+										<image-animation class="card__media-wrapper media-wrapper media-wrapper--style" data-image-animate="{{ image_loading_effect }}">
+											<div class="media media--transparent media--square media--{{ image_hover_effect }}">
+												{%- if featured_media -%}
+													{%- liquid
+                            assign image_width = 100
+                            assign image_height = image_width | divided_by: featured_media.aspect_ratio | ceil
+                          -%}
+                          {% render 'image',
+                            image: featured_media,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            image_width: image_width,
+                            image_height: image_height,
+                            default_width: 200
+                          %}
+												{%- else -%}
+                          {%- liquid
+                            assign placeholder_image = settings.product_placeholder_image
+                            if placeholder_image != blank
+                              assign image_width = 100
+                              assign image_height = image_width | divided_by: placeholder_image.aspect_ratio | ceil
+                            endif
+                          -%}
+                          {%- render 'placeholder-image',
+                            placeholder_image: placeholder_image,
+                            placeholder_default: 'product-1',
+                            placeholder_alt: main_product.title,
+                            class: 'motion-reduce',
+                            loading: 'lazy',
+                            image_width: image_width,
+                            image_height: image_height,
+                            default_width: 200
+                          -%}
+												{%- endif -%}
+											</div>
+										</image-animation>
+									</div>
+									<div class="card__content card__content--left left">
+										<div class="card__information">
+											<h3 class="card__heading">
+												<span>{{ main_product.title | escape }}</span>
+											</h3>
+											{% render 'price',
+                        product: main_product,
+                        use_variant: true,
+                        price_class: 'card__price',
+                        price_alignment: 'left'
+                      %}
+										</div>
+                    <label for="Bundle-{{ section_id }}-{{ main_product.id }}" class="bundle-item__label flex items-center break hidden" title="{{ main_product.title }}">
+											<input
+												type="checkbox"
+												name="id"
+												id="Bundle-{{ section_id }}-{{ main_product.id }}"
+                        {% if is_active %}
+                          checked
+                          value="{{ current_variant.id }}"
+                          data-price="{{ current_variant.price | divided_by: 100.00 }}"
+                        {% else %}
+                          disabled
+                        {% endif %}
+											>
+											{{ icon_check }}
+											<span class="visually-hidden">{{ 'products.product.bundle.add_to_bundle' | t: product: main_product.title }}</span>
+										</label>
+									</div>
+								</div>
+							</div>
+						</div>
+					</bundle-product>
+					{%- liquid
+						assign product_list = product_list | append: main_product.id
+            if is_active
+              assign bundle_total_price = bundle_total_price | plus: current_variant.price
+              assign bundle_total_item = bundle_total_item | plus: 1
+            endif
+					-%}
+					{%- comment -%} END: MAIN PRODUCT {%- endcomment -%}
+				{%- endif -%}
+        {%- comment -%} START: PRODUCTS {%- endcomment -%}
+        {%- for card_product in bundle_products -%}
+          {%- if card_product != null -%}
+            {%- unless product_list contains card_product.id -%}
+              {%- liquid
+                assign is_active = false
+                assign current_variant = card_product.selected_or_first_available_variant
+                if current_variant.available
+                  assign is_active = true
+                endif
+                assign featured_media = current_variant.featured_media
+                if featured_media == null or featured_media.media_type != 'image'
+                  assign featured_media = card_product.media | where: 'media_type', 'image' | first
+                endif
+              -%}
+              <bundle-product
+                class="bundle-item grid__item block{% if is_active %} active{% endif %}{% if current_variant.available %} available{% endif %}"
+                data-bundle-id="Bundle-{{ section_id }}"
+                id="{{ section_id }}-{{ card_product.id }}-{{ forloop.index }}"
+                data-id="{{ section_id }}-{{ card_product.id }}"
+                {% if has_modal %}
+                  data-modal="#Modal-{{ modal_id }}"
+                  {% if card_product.has_only_default_variant %}
+                    data-simple-product="{{ card_product.id }}"
+                  {% endif %}
+                {% endif %}
+              >
+                <div class="card-wrapper product-card-wrapper relative">
+                  <div class="card card-product card--horizontal border-box">
+                    <div class="card__inner relative flex align-center w-full">
+                      <a class="card__media" href="{{ card_product.url }}">
+                        <image-animation
+                          class="card__media-wrapper media-wrapper media-wrapper--style"
+                          data-image-animate="{{ image_loading_effect }}"
+                        >
+                          <div class="media media--transparent media--square media--{{ image_hover_effect }}">
+                            {%- if featured_media -%}
+                              {%- liquid
+                                assign image_width = 100
+                                assign image_height = image_width | divided_by: featured_media.aspect_ratio | ceil
+                              -%}
+                              {% render 'image',
+                                image: featured_media,
+                                class: 'motion-reduce',
+                                loading: 'lazy',
+                                image_width: image_width,
+                                image_height: image_height,
+                                default_width: 200
+                              %}
+                            {%- else -%}
+                              {%- liquid
+                                assign placeholder_image = settings.product_placeholder_image
+                                if placeholder_image != blank
+                                  assign image_width = 100
+                                  assign image_height = image_width | divided_by: placeholder_image.aspect_ratio | ceil
+                                endif
+                                assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                                assign placeholder_default = 'product-' | append: placeholder_index
+                              -%}
+                              {%- render 'placeholder-image',
+                                placeholder_image: placeholder_image,
+                                placeholder_default: placeholder_default,
+                                placeholder_alt: main_product.title,
+                                class: 'motion-reduce',
+                                loading: 'lazy',
+                                image_width: image_width,
+                                image_height: image_height,
+                                default_width: 200
+                              -%}
+                            {%- endif -%}
+                          </div>
+                          <div class="badges card__badges top left">
+                            <span class="badge sold-out-badge center shrink-none break">{{- 'products.product.sold_out' | t -}}</span>
+                          </div>
+                        </image-animation>
+                      </a>
+                      <div class="card__content card__content--left left">
+                        <div class="card__information">
+                          <h3 class="card__heading">
+                            <a href="{{ card_product.url }}" class="link link--text focus-inset">
+                              <span>{{ card_product.title | escape }}</span>
+                            </a>
+                          </h3>
+                          {% render 'price',
+                            product: card_product,
+                            use_variant: true,
+                            price_class: 'card__price',
+                            price_alignment: 'left'
+                          %}
+                        </div>
+                        <label
+                          for="Bundle-{{ section_id }}-{{ card_product.id }}"
+                          class="bundle-item__label flex items-center break"
+                          title="{{ card_product.title }}"
+                        >
+                          <input
+                            type="checkbox"
+                            name="id"
+                            id="Bundle-{{ section_id }}-{{ card_product.id }}"
+                            {% if is_active %}
+                              checked
+                              value="{{ current_variant.id }}"
+                              data-price="{{ current_variant.price | divided_by: 100.00 }}"
+                            {% else %}
+                              disabled
+                            {% endif %}
+                          >
+                          {{ icon_check }}
+                          <span class="visually-hidden">{{- 'products.product.bundle.add_to_bundle' | t: product: card_product.title -}}</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </bundle-product>
+              {%- liquid
+                if product_list != ''
+                  assign product_list = product_list | append: ','
+                endif
+                assign product_list = product_list | append: card_product.id
+                if is_active
+                  assign bundle_total_price = bundle_total_price | plus: current_variant.price
+                  assign bundle_total_item = bundle_total_item | plus: 1
+                endif
+              -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- comment -%} END: PRODUCTS {%- endcomment -%}
+      </div>
+    </div>
+    <div class="bundle-products__totals gradient">
+      <ul class="list-unstyled" role="list" aria-label="{{ 'products.product.bundle.subtotal' | t }}">
+        <li class="bundle-products__totals-item block clearfix">
+          <div class="name text-body text-thickness-bold color-current left float-start">
+            {{ 'products.product.bundle.total_price' | t }}
+          </div>
+          <div
+            class="value text-body text-thickness-bold color-current right float-end"
+            id="BundleSubTotal-{{ section_id }}"
+          >
+            {{ bundle_total_price | money }}
+          </div>
+        </li>
+        <li class="bundle-products__totals-item block">
+          <button
+            type="button"
+            id="BundleSubmitButton-{{ section_id }}"
+            class="bundle-products__button button button--medium button--default button--full-width"
+            name="bundle_submit"
+            data-add-to-cart-text="{{ 'products.product.bundle.add_to_cart' | t: count: '[count]' }}"
+            data-adding-to-cart-text="{{ 'products.product.bundle.adding_to_cart' | t: count: '[count]' }}"
+            data-added-to-cart-text="{{ 'products.product.bundle.added_to_cart' | t: count: '[count]' }}"
+            data-sold-out-text="{{ 'products.product.bundle.sold_out' | t }}"
+            {% if bundle_total_item == 0 %}
+              disabled
+            {% endif %}
+            {%- if bundle_button_attributes != blank -%}
+              style="{{ bundle_button_attributes }}"
+            {%- endif -%}
+          >
+            <span>{{ 'products.product.bundle.add_to_cart' | t: count: bundle_total_item }}</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</bundle-products>
+{%- if has_modal -%}
+	{% render 'view-entire-look',
+		hide_image: true,
+		modal_heading: modal_heading,
+		modal_id: modal_id,
+		current_products: current_products,
+    check_by_default: true,
+		image_loading_effect: image_loading_effect,
+		image_hover_effect: 'none',
+    bundle_button_attributes: bundle_button_attributes,
+		section_id: section_id,
+    id_append: '-duplicate'
+	%}
+{%- endif -%}

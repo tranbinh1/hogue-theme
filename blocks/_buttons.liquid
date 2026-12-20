@@ -1,0 +1,141 @@
+{%- liquid
+  assign direction = block.settings.direction
+  assign spacing_grid_desktop = block.settings.spacing_grid_desktop
+  assign spacing_grid_mobile = block.settings.spacing_grid_mobile
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+-%}
+<div
+  class="buttons__block element-spacing"
+  style="
+    --gap-desktop: {{ spacing_grid_desktop }}px;
+    --gap-mobile: {{ spacing_grid_mobile }}px;
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="buttons inline-flex flex-{{ direction }} flex-wrap items-center gap"
+    style="
+      --gap-desktop: {{ spacing_grid_desktop }}px;
+      --gap-mobile: {{ spacing_grid_mobile }}px;
+    "
+  >
+    {% content_for 'blocks' %}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Buttons",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "options": [
+      {
+        "value": "column",
+        "label": "Verical"
+      },
+      {
+        "value": "row",
+        "label": "Horizontal"
+      }],
+      "default": "row",
+      "label": "Direction"
+    },
+    {
+      "type": "paragraph",
+      "content": "The button will wrap when there is insufficient space",
+      "visible_if": "{{ block.settings.direction == 'horizontal' }}"
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 24,
+      "unit": "px",
+      "label": "Gap on desktop"
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 24,
+      "unit": "px",
+      "label": "Gap on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_button"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buttons",
+      "blocks": [
+        {
+          "type": "_button"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

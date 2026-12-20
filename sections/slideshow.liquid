@@ -1,0 +1,451 @@
+{%- liquid
+  capture slide_group
+    content_for "block", type: "_slide-group", id: "slide-group"
+  endcapture
+  capture slide_controls
+    content_for "block", type: "_slide-controls", id: "slide-controls"
+  endcapture
+-%}
+{{ 'section-slideshow.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign full_width = section.settings.full_width
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign padding_top_mobile = section.settings.padding_top_mobile
+  assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+  assign slide_height = section.settings.slide_height
+  assign slide_min_height = section.settings.slide_min_height
+  assign slide_max_height = section.settings.slide_max_height
+  if slide_height == 'custom'
+    assign slide_ratio = section.settings.slide_ratio
+    assign desktop_ratio = slide_ratio
+    assign mobile_ratio = slide_ratio
+  elsif slide_height == 'small'
+    assign desktop_ratio = 1.5
+    assign mobile_ratio = 1.5
+  elsif slide_height == 'medium'
+    assign desktop_ratio = 1.25
+    assign mobile_ratio = 1.25
+  elsif slide_height == 'large'
+    assign desktop_ratio = 1
+    assign mobile_ratio = 1
+  endif
+  assign ratio_desktop = 1 | divided_by: desktop_ratio | times: 100
+  assign ratio_mobile = 1 | divided_by: mobile_ratio | times: 100
+  assign slide_effect = section.settings.slide_effect
+  assign auto_rotate = section.settings.auto_rotate
+  if auto_rotate
+    assign change_slides_speed = section.settings.change_slides_speed
+  endif
+-%}
+<div
+  class="section__slideshow spacing spacing-mobile"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+  "
+>
+  <div class="page-width{% if full_width %} page-width--full{% endif %}">
+    {%- assign slider_id = section.id -%}
+    <theme-swiper class="theme-swiper slideshow"
+      role="region"
+      aria-roledescription="{{ 'accessibility.carousel' | t }}"
+      aria-label="{{ 'accessibility.carousel_description' | t }}"
+      data-effect="{{ slide_effect }}"
+      data-swiper='{
+        "observer": true,
+        "observeParents": false,
+        "observeSlideChildren": true,
+        "preloadImages": false,
+        "direction": "horizontal",
+        "loop": false,
+        "watchSlidesProgress": true,
+        "speed": "500",
+        "slidesPerView": 1,
+        {% if slide_effect == 'fade' %}
+          "effect": "fade",
+          "fadeEffect": {
+            "crossFade": true
+          },
+        {% endif %}
+        {% if auto_rotate %}
+        "autoplay": {
+          "delay": {{ change_slides_speed | times: 1000 }},
+          "disableOnInteraction": false,
+          "pauseOnMouseEnter": true
+        },
+        {% endif %}
+        "autoHeight": true
+      }'
+      {% if auto_rotate %}
+        data-autoplay-delay="{{ change_slides_speed | times: 1000 }}"
+      {% endif %}
+      id="Slider-{{ slider_id }}"
+      data-slider-id="{{ slider_id }}"
+      style="
+        --slide-max-height: {{ slide_max_height }}px;
+        --slide-min-height: {{ slide_min_height }}px;
+        --ratio-desktop: {{ ratio_desktop }}%;
+        --ratio-mobile: {{ ratio_mobile }}%;
+        {% if auto_rotate %}
+          --progress-duration: {{ change_slides_speed | times: 1000 }}ms;
+        {% endif %}
+      "
+    >
+      <div class="swiper col-1">
+        <div class="swiper-wrapper">{{ slide_group }}</div>
+      </div>
+      {{ slide_controls }}
+    </theme-swiper>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Slideshow",
+  "tag": "section",
+  "class": "section section-slideshow",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup",  "custom.menu"]
+  },
+  "settings": [
+  {
+    "type": "checkbox",
+    "id": "full_width",
+    "label": "Make section full width",
+    "default": true
+  },
+  {
+    "type": "header",
+    "content": "Carousel"
+  },
+  {
+    "type": "select",
+    "id": "slide_height",
+    "options": [
+    {
+      "value": "custom",
+      "label": "Custom"
+    },
+    {
+      "value": "small",
+      "label": "Small"
+    },
+    {
+      "value": "medium",
+      "label": "Medium"
+    },
+    {
+      "value": "large",
+      "label": "Large"
+    }],
+    "default": "custom",
+    "label": "Slide height"
+  },
+  {
+    "type": "range",
+    "id": "slide_ratio",
+    "min": 0.5,
+    "max": 1.5,
+    "step": 0.1,
+    "default": 1.2,
+    "label": "Slide ratio",
+    "visible_if": "{{ section.settings.slide_height == 'custom' }}"
+  },
+  {
+    "type": "range",
+    "id": "slide_min_height",
+    "min": 200,
+    "max": 500,
+    "step": 10,
+    "unit": "px",
+    "label": "Minimum height of the slide",
+    "default": 300
+  },
+  {
+    "type": "range",
+    "id": "slide_max_height",
+    "min": 450,
+    "max": 1000,
+    "step": 10,
+    "unit": "px",
+    "label": "Maximum height of the slide",
+    "default": 800
+  },
+  {
+    "type": "select",
+    "id": "slide_effect",
+    "options": [
+    {
+      "value": "fade",
+      "label": "Fade"
+    },
+    {
+      "value": "slide",
+      "label": "Slide"
+    }],
+    "default": "fade",
+    "label": "Slide effect"
+  },
+  {
+    "type": "checkbox",
+    "id": "auto_rotate",
+    "label": "Auto-rotate slides",
+    "default": false
+  },
+  {
+    "type": "range",
+    "id": "change_slides_speed",
+    "min": 3,
+    "max": 9,
+    "step": 2,
+    "unit": "s",
+    "label": "Change slides every",
+    "default": 5,
+    "visible_if": "{{ section.settings.auto_rotate == true }}"
+  },
+  {
+    "type": "header",
+    "content": "Spacing"
+  },
+  {
+    "type": "range",
+    "id": "padding_top",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "px",
+    "label": "Top padding",
+    "default": 0
+  },
+  {
+    "type": "range",
+    "id": "padding_bottom",
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "unit": "px",
+    "label": "Bottom padding",
+    "default": 0
+  },
+  {
+    "type": "range",
+    "id": "padding_top_mobile",
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "unit": "px",
+    "label": "Top padding on mobile",
+    "default": 0
+  },
+  {
+    "type": "range",
+    "id": "padding_bottom_mobile",
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "unit": "px",
+    "label": "Bottom padding on mobile",
+    "default": 0
+  }],
+  "presets": [
+  {
+    "name": "Slideshow",
+    "category": "Media",
+    "blocks": [
+      {
+        "type": "_slide-group",
+        "static": true,
+        "id": "slide-group",
+        "blocks": [
+          {
+            "type": "_slide-item",
+            "settings": {},
+            "blocks": [
+              {
+                "type": "_banner-media",
+                "static": true,
+                "id": "banner-media",
+                "settings": {
+                  "image": "",
+                  "mobile_image": "",
+                  "image_height": "adapt",
+                  "image_min_height": 300,
+                  "image_max_height": 800,
+                  "image_behavior": "none",
+                  "image_overlay_opacity": 40,
+                  "video": "",
+                  "video_url": "",
+                  "enable_video_autoplay": true,
+                  "enable_video_looping": true,
+                  "show_play_pause_button": false,
+                  "video_description": "",
+                  "enable_structured_data_schema": false,
+                  "enable_custom_colors": true,
+                  "overlay_color": "#000000",
+                  "overlay_gradient": ""
+                }
+              },
+              {
+                "type": "_banner-content",
+                "static": true,
+                "id": "banner-content",
+                "settings": {
+                  "desktop_content_width": "default",
+                  "desktop_content_position": "middle-center",
+                  "mobile_content_position": "middle",
+                  "desktop_content_alignment": "center",
+                  "mobile_content_alignment": "center"
+                },
+                "blocks": [
+                  {
+                    "type": "_heading",
+                    "settings": {
+                      "heading": "Add text as a heading",
+                      "heading_size_desktop": 80,
+                      "heading_size_mobile": 32,
+                      "heading_tag": "h2",
+                      "highlighted_text": "none",
+                      "enable_custom_colors": true,
+                      "heading_color": "#ffffff",
+                      "color_highlight": "",
+                      "background_highlight": "",
+                      "padding_top": 0,
+                      "padding_bottom": 40,
+                      "padding_top_mobile": 0,
+                      "padding_bottom_mobile": 16
+                    }
+                  },
+                  {
+                    "type": "_buttons",
+                    "settings": {
+                      "direction": "horizontal",
+                      "spacing_grid_desktop": 0,
+                      "spacing_grid_mobile": 0,
+                      "padding_top": 8,
+                      "padding_bottom": 0,
+                      "padding_top_mobile": 0,
+                      "padding_bottom_mobile": 0
+                    },
+                    "blocks": [
+                      {
+                        "type": "_button",
+                        "settings": {
+                          "button_label": "Shop Now",
+                          "button_link": "shopify://collections/all",
+                          "button_type": "button",
+                          "button_style": "default",
+                          "button_size": "large",
+                          "button_shape": "shape-default",
+                          "button_outlined": false,
+                          "button_full_width": false
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "_slide-item",
+            "settings": {},
+            "blocks": [
+              {
+                "type": "_banner-media",
+                "static": true,
+                "id": "banner-media",
+                "settings": {
+                  "image": "",
+                  "mobile_image": "",
+                  "image_height": "adapt",
+                  "image_min_height": 300,
+                  "image_max_height": 800,
+                  "image_behavior": "none",
+                  "image_overlay_opacity": 40,
+                  "video": "",
+                  "video_url": "",
+                  "enable_video_autoplay": true,
+                  "enable_video_looping": true,
+                  "show_play_pause_button": false,
+                  "video_description": "",
+                  "enable_structured_data_schema": false,
+                  "enable_custom_colors": true,
+                  "overlay_color": "#000000",
+                  "overlay_gradient": ""
+                }
+              },
+              {
+                "type": "_banner-content",
+                "static": true,
+                "id": "banner-content",
+                "settings": {
+                  "desktop_content_width": "default",
+                  "desktop_content_position": "middle-center",
+                  "mobile_content_position": "middle",
+                  "desktop_content_alignment": "center",
+                  "mobile_content_alignment": "center"
+                },
+                "blocks": [
+                  {
+                    "type": "_heading",
+                    "settings": {
+                      "heading": "Add text as a heading",
+                      "heading_size_desktop": 80,
+                      "heading_size_mobile": 32,
+                      "heading_tag": "h2",
+                      "highlighted_text": "none",
+                      "enable_custom_colors": true,
+                      "heading_color": "#ffffff",
+                      "color_highlight": "",
+                      "background_highlight": "",
+                      "padding_top": 0,
+                      "padding_bottom": 40,
+                      "padding_top_mobile": 0,
+                      "padding_bottom_mobile": 16
+                    }
+                  },
+                  {
+                    "type": "_buttons",
+                    "settings": {
+                      "direction": "horizontal",
+                      "spacing_grid_desktop": 0,
+                      "spacing_grid_mobile": 0,
+                      "padding_top": 8,
+                      "padding_bottom": 0,
+                      "padding_top_mobile": 0,
+                      "padding_bottom_mobile": 0
+                    },
+                    "blocks": [
+                      {
+                        "type": "_button",
+                        "settings": {
+                          "button_label": "Shop Now",
+                          "button_link": "shopify://collections/all",
+                          "button_type": "button",
+                          "button_style": "default",
+                          "button_size": "large",
+                          "button_shape": "shape-default",
+                          "button_outlined": false,
+                          "button_full_width": false
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "_slide-controls",
+        "static": true,
+        "id": "slide-controls"
+      }
+    ]
+  }
+]
+}
+{% endschema %}

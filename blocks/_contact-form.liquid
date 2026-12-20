@@ -1,0 +1,338 @@
+{%- liquid
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+-%}
+<div
+  class="contact-form__block element-spacing"
+  {{ block.shopify_attributes }}
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+  "
+>
+  {%- assign contact_form_id = 'contact-form-' | append: block.id -%}
+  <form-element class="form-element block">
+    {%- form 'contact', id: contact_form_id, class: 'contact-form', novalidate: 'novalidate' -%}
+      {%- liquid
+        assign has_message = false
+        if form.errors != null
+          assign has_message = true
+          assign message = 'contact.form.post_error' | t
+          assign message_type = 'error'
+        elsif form.posted_successfully?
+          assign has_message = true
+          assign message = 'contact.form.post_success' | t
+          assign message_type = 'success'
+        endif
+        case message_type
+          when "success"
+            assign message_prefix = "Successful"
+          when "info"
+            assign message_prefix = "Info Message"
+          when "error"
+            assign message_prefix = "Error"
+        endcase
+      -%}
+      {%- if has_message -%}
+        <div
+          id="Contact-{{ message_type }}-{{ block.id }}"
+          class="form__message form__message--{{ message_type }} form__message--inline"
+          role="alert"
+        >
+          <div class="form__message-box inline-flex align-center w-full">
+            <span class="svg-wrapper inline-flex items-center">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-{{ message_type }}"></use></svg>
+            </span>
+            <span class="form__message-text text-body text-small"><span class="text-thickness-semibold">{{ message_prefix }}:</span>&nbsp;{{ message }}</span>
+          </div>
+        </div>
+      {%- endif -%}
+      <div class="contact-form__field-wrapper form__field-wrapper">
+        <div class="contact-form__fields form__fields">
+          {% content_for 'blocks' %}
+        </div>
+        {%- liquid
+          assign button_full_width = block.settings.button_full_width
+          assign submit_label = 'contact.form.send' | t
+          assign button_label = block.settings.button_label | default: submit_label
+          assign button_style = block.settings.button_style
+          assign button_size = block.settings.button_size
+          assign button_shape = block.settings.button_shape
+          assign button_outlined = block.settings.button_outlined
+        -%}
+        <div class="contact-form__buttons form__buttons">
+          <div class="contact-form__button form__button">
+            <button type="submit" class="button{% if button_full_width %} button--full-width{% endif %} button--{{ button_style }} button--{{ button_size }} button--{{ button_shape }}{% if button_outlined %} button--transparent{% endif %}">
+              <span>{{ button_label }}</span>
+            </button>
+          </div>
+        </div>
+        {%- if block.settings.note != blank -%}
+          <div class="contact-form__notes form__notes">
+            {% render 'text', text: block.settings.note, text_class: 'text-body text-small color-foreground', text_style: '' %}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endform -%}
+  </form-element>
+</div>
+<script>
+  (function () {
+    const sectionId = '{{ section.id }}';
+    const contactFormId = '{{ contact_form_id }}';
+    const countrySelectId = `AddressCountry_${sectionId}`;
+    const provinceSelectId = `AddressProvince_${sectionId}`;
+    const provinceContainerId = `AddressProvinceContainer_${sectionId}`;
+
+    const scrollToFormMessage = () => {
+      const formEl = document.getElementById(contactFormId);
+      const messageEl = formEl ? formEl.querySelector('.form__message') : null;
+      if (!messageEl) return;
+      // Scroll to the top of the section so the heading stays visible above the message.
+      const targetEl = formEl.closest('.shopify-section') || messageEl;
+
+      // --header-height is set by <sticky-header> in a later frame, so measure the header directly.
+      const stickyHeader = document.querySelector('sticky-header');
+      const headerHeightVar =
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0;
+      const headerHeight = stickyHeader ? Math.max(headerHeightVar, stickyHeader.offsetHeight) : 0;
+      const spacing = targetEl === messageEl ? 16 : 0;
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const targetTop = targetEl.getBoundingClientRect().top + window.scrollY;
+
+      window.scrollTo({ top: Math.max(0, targetTop - headerHeight - spacing), behavior });
+    };
+
+    const getAddressElements = () => ({
+      countryEl: document.getElementById(countrySelectId),
+      provinceEl: document.getElementById(provinceSelectId),
+      provinceContainerEl: document.getElementById(provinceContainerId),
+    });
+
+    const initCountryProvinceSelector = () => {
+      if (typeof Shopify === 'undefined' || !Shopify.CountryProvinceSelector) return;
+      const { countryEl, provinceEl, provinceContainerEl } = getAddressElements();
+      if (!countryEl || !provinceEl || !provinceContainerEl) return;
+      if (countryEl.dataset.countryProvinceInitialized === 'true') return;
+
+      // eslint-disable-next-line no-new
+      new Shopify.CountryProvinceSelector(countrySelectId, provinceSelectId, {
+        hideElement: provinceContainerId,
+      });
+      countryEl.dataset.countryProvinceInitialized = 'true';
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initCountryProvinceSelector, { once: true });
+    } else {
+      initCountryProvinceSelector();
+    }
+
+    // After submit Shopify redirects to "...#<form id>", and the browser's own anchor scroll
+    // puts the form at the very top (under the sticky header). Scroll after load so ours wins.
+    const scheduleScrollToFormMessage = () => {
+      requestAnimationFrame(() => requestAnimationFrame(scrollToFormMessage));
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleScrollToFormMessage();
+    } else {
+      window.addEventListener('load', scheduleScrollToFormMessage, { once: true });
+    }
+
+    document.addEventListener('shopify:section:load', (event) => {
+      if (event.detail && event.detail.sectionId === sectionId) initCountryProvinceSelector();
+    });
+  })();
+</script>
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": null,
+  "blocks": [
+    {
+      "type": "_email-field"
+    },
+    {
+      "type": "_text-field"
+    },
+    {
+      "type": "_phone-field"
+    },
+    {
+      "type": "_textarea-field"
+    },
+    {
+      "type": "_radio-field"
+    },
+    {
+      "type": "_checkbox-field"
+    },
+    {
+      "type": "_file-field"
+    },
+    {
+      "type": "_select-field"
+    },
+    {
+      "type": "_number-field"
+    },
+    {
+      "type": "_hidden-field"
+    },
+    {
+      "type": "_country-field"
+    },
+    {
+      "type": "_state-field"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_full_width",
+      "label": "Make the button full width",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "default": "Button label",
+      "label": "Button label"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "options": [
+        {
+          "value": "default",
+          "label": "Primary button"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary button"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary button"
+        }
+      ],
+      "default": "default",
+      "label": "Button style"
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "medium",
+      "label": "Button size"
+    },
+    {
+      "type": "select",
+      "id": "button_shape",
+      "options": [
+        {
+          "value": "shape-default",
+          "label": "Default"
+        },
+        {
+          "value": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "value": "round",
+          "label": "Round"
+        }
+      ],
+      "default": "shape-default",
+      "label": "Button shape"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_outlined",
+      "default": false,
+      "label": "Make the button outlined"
+    },
+    {
+      "type": "header",
+      "content": "Note"
+    },
+    {
+      "type": "richtext",
+      "id": "note",
+      "default": "<p>This site is protected by reCAPTCHA and the Google.</p>",
+      "label": "Note"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form"
+    }
+  ]
+}
+{% endschema %}

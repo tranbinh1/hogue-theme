@@ -1,0 +1,292 @@
+{{ 'section-lookbook-details.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  capture banner_media
+    content_for 'block', type: '_banner-media', id: 'banner-media'
+  endcapture
+  capture lookbook_drawers
+    content_for 'block', type: '_lookbook-drawers', id: 'lookbook-drawers'
+  endcapture
+-%}
+{%- if banner_media != blank -%}
+  {%- liquid
+    assign full_width = section.settings.full_width
+    assign padding_top = section.settings.padding_top
+    assign padding_bottom = section.settings.padding_bottom
+    assign padding_top_mobile = section.settings.padding_top_mobile
+    assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+    assign show_banner_in_box = section.settings.show_banner_in_box
+    if full_width
+      assign show_banner_in_box = false
+    endif
+    if show_banner_in_box
+      assign banner_corner_radius = section.settings.banner_corner_radius | divided_by: 10.0
+      assign banner_border_thickness = section.settings.banner_border_thickness | divided_by: 10.0
+      assign banner_border_opacity = section.settings.banner_border_opacity | divided_by: 100.0
+      assign banner_shadow_horizontal_offset = section.settings.banner_shadow_horizontal_offset
+      assign banner_shadow_vertical_offset = section.settings.banner_shadow_vertical_offset
+      assign banner_shadow_blur = section.settings.banner_shadow_blur
+    endif
+  -%}
+  <div
+    class="section__lookbook-details spacing spacing-mobile"
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    "
+  >
+    <div class="page-width{% if full_width %} page-width--full{% endif %}">
+      <div class="section__main max-w-full isolate">
+        <div
+          id="Banner-{{ section.id }}"
+          class="banner{% if show_banner_in_box %} banner--style{% endif %} overflow-hidden relative"
+          {%- if show_banner_in_box -%}
+            style="
+              --banner-corner-radius: {{ banner_corner_radius }}rem;
+              --banner-border-thickness: {{ banner_border_thickness }}rem;
+              --banner-border-opacity: {{ banner_border_opacity }};
+              --banner-shadow-horizontal-offset: {{ banner_shadow_horizontal_offset }}px;
+              --banner-shadow-vertical-offset: {{ banner_shadow_vertical_offset }}px;
+              --banner-shadow-blur-radius: {{ banner_shadow_blur }}px;
+            "
+          {%- endif -%}
+        >
+          {{ banner_media | replace: '<!-- CUSTOM_REGION: MEDIA -->', lookbook_drawers }}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Lookbook details",
+  "tag": "section",
+  "class": "section section-lookbook-details",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup", "custom.menu"]
+  },
+  "blocks": [
+    {
+      "type": "_banner-media"
+    },
+    {
+      "type": "_lookbook-drawers"
+    }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Make section full width",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Box",
+      "visible_if": "{{ section.settings.full_width == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_banner_in_box",
+      "label": "Show banner in a styled box",
+      "default": true,
+      "info": "Enable this to wrap the content inside a bordered container",
+      "visible_if": "{{ section.settings.full_width == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Box border",
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_border_thickness",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Thickness",
+      "default": 0,
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_border_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Opacity",
+      "default": 100,
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_corner_radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Corner radius",
+      "default": 0,
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Box shadow",
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_shadow_horizontal_offset",
+      "min": -40,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal offset",
+      "default": 0,
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_shadow_vertical_offset",
+      "min": -40,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical offset",
+      "default": 0,
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "range",
+      "id": "banner_shadow_blur",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Blur",
+      "default": 0,
+      "visible_if": "{{ section.settings.full_width == false and section.settings.show_banner_in_box == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook details",
+      "category": "Media",
+      "blocks": [
+        {
+          "type": "_banner-media",
+          "static": true,
+          "id": "banner-media",
+          "settings": {
+            "image": "",
+            "mobile_image": "",
+            "image_height": "adapt",
+            "image_min_height": 300,
+            "image_max_height": 800,
+            "image_behavior": "none",
+            "image_overlay_opacity": 40,
+            "video": "",
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": false,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          }
+        },
+        {
+          "type": "_lookbook-drawers",
+          "static": true,
+          "id": "lookbook-drawers",
+          "settings": {
+            "label": "Some label"
+          },
+          "blocks": [
+            {
+              "type": "_drawer",
+              "settings": {
+                "heading": "Some heading",
+                "image": "",
+                "description": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+                "button_label": "Button label",
+                "button_link": "shopify://collections/all",
+                "button_type": "button",
+                "button_style": "default",
+                "button_size": "small",
+                "button_shape": "shape-default",
+                "button_outlined": false
+              }
+            },
+            {
+              "type": "_drawer",
+              "settings": {
+                "heading": "Some heading",
+                "image": "",
+                "description": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+                "button_label": "Button label",
+                "button_link": "shopify://collections/all",
+                "button_type": "button",
+                "button_style": "default",
+                "button_size": "small",
+                "button_shape": "shape-default",
+                "button_outlined": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

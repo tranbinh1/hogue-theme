@@ -1,0 +1,316 @@
+<!-- collapsible-group-settings title-font={{ block.settings.collapsible_title_font }} title-size-desktop={{ block.settings.collapsible_title_text_size_desktop }} title-size-mobile={{ block.settings.collapsible_title_text_size_mobile }} title-style={{ block.settings.collapsible_title_text_style }} title-thickness={{ block.settings.collapsible_title_text_thickness }} title-letter-spacing={{ block.settings.collapsible_title_letter_spacing }} title-line-height={{ block.settings.collapsible_title_line_height }} content-size-desktop={{ block.settings.collapsible_content_text_size_desktop }} content-size-mobile={{ block.settings.collapsible_content_text_size_mobile }} content-thickness={{ block.settings.collapsible_content_text_thickness }} padding-top={{ block.settings.padding_top }} padding-bottom={{ block.settings.padding_bottom }} padding-top-mobile={{ block.settings.padding_top_mobile }} padding-bottom-mobile={{ block.settings.padding_bottom_mobile }} single-open={{ block.settings.enable_single_open_collapsible_row }} -->
+{%- liquid
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+  assign collapsible_title_font = block.settings.collapsible_title_font
+  assign collapsible_title_text_size_desktop = block.settings.collapsible_title_text_size_desktop
+  assign collapsible_title_text_size_mobile = block.settings.collapsible_title_text_size_mobile
+  assign collapsible_title_text_size_tablet = collapsible_title_text_size_desktop | times: 0.7 | round | at_least: collapsible_title_text_size_mobile
+  assign collapsible_title_text_style = block.settings.collapsible_title_text_style
+  assign collapsible_title_text_thickness = block.settings.collapsible_title_text_thickness
+  assign collapsible_title_letter_spacing = block.settings.collapsible_title_letter_spacing
+  assign collapsible_title_line_height = block.settings.collapsible_title_line_height
+  assign collapsible_content_text_size_desktop = block.settings.collapsible_content_text_size_desktop
+  assign collapsible_content_text_size_mobile = block.settings.collapsible_content_text_size_mobile
+  assign collapsible_content_text_size_tablet = collapsible_content_text_size_desktop | times: 0.7 | round | at_least: collapsible_content_text_size_mobile
+  assign collapsible_content_text_thickness = block.settings.collapsible_content_text_thickness
+-%}
+<details-disclosures
+  class="collapsible-group accordions details-disclosures element-spacing block w-full relative"
+  {% if block.settings.enable_single_open_collapsible_row %}
+    only-one
+  {% endif %}
+  {{ block.shopify_attributes }}
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    --collapsible-title-font-family: {% if collapsible_title_font == 'body' %}var(--font-body-family){% else %}var(--font-heading-family){% endif %};
+    --collapsible-title-text-size-desktop: {{collapsible_title_text_size_desktop }}px;
+    --collapsible-title-text-size-tablet: {{ collapsible_title_text_size_tablet }}px;
+    --collapsible-title-text-size-mobile: {{ collapsible_title_text_size_mobile }}px;
+    --collapsible-title-text-thickness: {{ collapsible_title_text_thickness }};
+    --collapsible-title-letter-spacing: {{ collapsible_title_letter_spacing | divided_by: 1000.0 }}em;
+    --collapsible-title-line-height: {{ collapsible_title_line_height | divided_by: 100.0 }};
+    --collapsible-title-text-transform: {{ collapsible_title_text_style }};
+    --collapsible-content-text-size-desktop: {{collapsible_content_text_size_desktop }}px;
+    --collapsible-content-text-size-tablet: {{ collapsible_content_text_size_tablet }}px;
+    --collapsible-content-text-size-mobile: {{ collapsible_content_text_size_mobile }}px;
+    --collapsible-content-text-thickness: {{ collapsible_content_text_thickness }};
+  "
+>
+  {% content_for 'blocks' %}
+</details-disclosures>
+{% schema %}
+{
+  "name": "Collapsible group",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_single_open_collapsible_row",
+      "label": "Enable single open collapsible row",
+      "info": "Allow only one collapsible row to be open at a time",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Collapsible title"
+    },
+    {
+      "type": "select",
+      "id": "collapsible_title_font",
+      "options": [
+        {
+          "value": "body",
+          "label": "Body font"
+        },
+        {
+          "value": "heading",
+          "label": "Heading font"
+        }
+      ],
+      "default": "heading",
+      "label": "Font"
+    },
+    {
+      "type": "range",
+      "id": "collapsible_title_text_size_desktop",
+      "default": 40,
+      "min": 20,
+      "max": 40,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "collapsible_title_text_size_mobile",
+      "default": 32,
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "collapsible_title_text_style",
+      "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "uppercase",
+        "label": "Uppercase"
+      },
+      {
+        "value": "lowercase",
+        "label": "Lowercase"
+      },
+      {
+        "value": "capitalize",
+        "label": "Capitalize"
+      }],
+      "default": "none",
+      "label": "Text transform"
+    },
+    {
+      "type": "select",
+      "id": "collapsible_title_text_thickness",
+      "options": [
+      {
+        "value": "100",
+        "label": "Thin"
+      },
+      {
+        "value": "200",
+        "label": "Extra light"
+      },
+      {
+        "value": "300",
+        "label": "Light"
+      },
+      {
+        "value": "400",
+        "label": "Regular"
+      },
+      {
+        "value": "500",
+        "label": "Medium"
+      },
+      {
+        "value": "600",
+        "label": "Semibold"
+      },
+      {
+        "value": "700",
+        "label": "Bold"
+      },
+      {
+        "value": "800",
+        "label": "Extra bold"
+      },
+      {
+        "value": "900",
+        "label": "Black"
+      }],
+      "default": "400",
+      "label": "Text weight",
+      "info": "The thickness available depend on the font that is currently set"
+    },
+    {
+      "type": "range",
+      "id": "collapsible_title_letter_spacing",
+      "min": -200,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "label": "Letter spacing",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "collapsible_title_line_height",
+      "min": 120,
+      "max": 180,
+      "step": 5,
+      "unit": "%",
+      "label": "Line height",
+      "default": 120
+    },
+    {
+      "type": "header",
+      "content": "Collapsible content"
+    },
+    {
+      "type": "range",
+      "id": "collapsible_content_text_size_desktop",
+      "default": 14,
+      "min": 14,
+      "max": 18,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "collapsible_content_text_size_mobile",
+      "default": 14,
+      "min": 14,
+      "max": 18,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "collapsible_content_text_thickness",
+      "options": [
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ],
+      "default": "400",
+      "label": "Text thickness",
+      "info": "The thickness available depend on the font that is currently set"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 8
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_collapsible-row"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collapsible group",
+      "blocks": [
+        {
+          "type": "_collapsible-row"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

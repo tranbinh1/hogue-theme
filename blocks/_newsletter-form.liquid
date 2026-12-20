@@ -1,0 +1,173 @@
+{%- liquid
+  assign button_label = block.settings.button_label
+  assign button_style = block.settings.button_style
+  assign button_outlined = block.settings.button_outlined
+  assign padding_top = block.settings.padding_top
+  assign padding_bottom = block.settings.padding_bottom
+  assign padding_top_mobile = block.settings.padding_top_mobile
+  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+  assign enable_custom_colors = block.settings.enable_custom_colors
+  if enable_custom_colors
+    assign input_background = block.settings.input_background
+    assign input_color = block.settings.input_color
+    assign input_placeholder = block.settings.input_placeholder
+    assign input_border_color = block.settings.input_border_color
+  endif
+-%}
+<div
+  class="newsletter-form__block element-spacing"
+  {{ block.shopify_attributes }}
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+      --input-background: rgb({{ input_background.rgba }});
+      --input-foreground: rgb({{ input_color.rgba }});
+      --input-placeholder: rgb({{ input_placeholder.rgba }});
+      --input-border-color: rgb({{ input_border_color.rgba }});
+    {% endif %}
+  "
+>
+  {% render 'newsletter-form',
+    section_id: section.id,
+    context: section.id,
+    newsletter_class: 'form__field-wrapper--inline flex align-start',
+    newsletter_form_class: 'w-full',
+    newsletter_button_inside: true,
+    newsletter_button_label: button_label,
+    newsletter_button_style: button_style,
+    newsletter_button_outlined: button_outlined
+  %}
+</div>
+{% schema %}
+{
+  "name": "Newsletter form",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        {
+          "value": "default",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary"
+        }
+      ],
+      "default": "default"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_outlined",
+      "label": "Use outline button style",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "default": false,
+      "label": "Enable custom colors",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_placeholder",
+      "label": "Placeholder color",
+      "default": "#9D9D9D",
+      "alpha": true,
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Border color",
+      "default": "#171717",
+      "alpha": true,
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter form"
+    }
+  ]
+}
+{% endschema %}

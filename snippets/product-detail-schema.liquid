@@ -1,0 +1,95 @@
+{%- liquid
+  assign days_price_valid_until = 10 | times: 86400
+  assign current_variant = variant | default: product.selected_or_first_available_variant
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    unless variant_resolved == true and variant != blank
+      capture hunting_variant_id
+        render 'hunting-variant-id', product: product
+      endcapture
+      assign hunting_variant_id = hunting_variant_id | strip | plus: 0
+      assign current_variant = product.variants | where: 'id', hunting_variant_id | first
+    endunless
+  endif
+  assign schema_product_url = product.url
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    capture schema_product_url
+      render 'hunting-url', url: current_variant.url
+    endcapture
+  endif
+  if current_variant.featured_media
+    assign seo_media = current_variant.featured_media
+  elsif product.featured_media
+    assign seo_media = product.featured_media
+  endif
+  assign gtin_option = 'gtin'
+  assign is_barcode_available = false
+  if current_variant.barcode != blank
+    assign is_barcode_available = true
+    assign gtin_string_length = current_variant.barcode | size
+    if gtin_string_length == 8 or gtin_string_length == 12 or gtin_string_length == 13 or gtin_string_length == 14
+      assign is_valid_gtin_length = true
+      assign gtin_option = gtin_option | append: gtin_string_length
+    endif
+  endif
+-%}
+{%- capture product_schema -%}
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "url": "{{ shop.url }}{{ schema_product_url }}",
+  "description": {{ product.description | strip_newlines | strip_html | json }},
+  {% if current_variant.sku != blank -%}
+    "sku": {{ current_variant.sku | json }},
+  {%- endif %}
+  "brand": {
+    "@type": "Brand",
+    "name": {{ product.vendor | json }}
+  },
+  {%- if is_barcode_available and is_valid_gtin_length %}
+    "{{ gtin_option }}": {{ current_variant.barcode | json }},
+    "productId": {{ current_variant.barcode | json }},
+  {%- elsif is_barcode_available %}
+    "mpn": {{ current_variant.barcode | json }},
+    "productId": {{ current_variant.barcode | json }},
+  {%- endif -%}
+  {%- if seo_media -%}
+    "image": {
+      "@type": "ImageObject",
+      "url": "https:{{ seo_media | image_url: width: 1024, height: 1024 }}",
+      "image": "https:{{ seo_media | image_url: width: 1024, height: 1024 }}",
+      "name": {{ product.title | json }},
+      "width": 1024,
+      "height": 1024
+    },
+  {%- endif -%}
+  "offers": [
+    {%- assign offer_count = 0 -%}
+    {%- for variant in product.variants -%}
+      {%- if template.suffix == 'hogue-hunting' and variant.metafields.custom.is_hogue_hunting.value != true -%}{%- continue -%}{%- endif -%}
+      {%- if offer_count > 0 -%},{%- endif -%}
+      {%- assign offer_count = offer_count | plus: 1 -%}
+      {%- capture schema_offer_url -%}{% render 'hunting-url', url: variant.url %}{%- endcapture -%}
+      {
+        "@type" : "Offer",
+        "name": {{ variant.title | json }},
+        {% if variant.sku != blank %}
+          "sku": {{ variant.sku | json }},
+        {% endif %}
+        {% if variant.barcode.size == 12 %}
+          "gtin12": {{ variant.barcode }},
+        {% endif %}
+        {%- if variant.barcode.size == 13 -%}
+          "gtin13": {{ variant.barcode }},
+        {% endif %}
+        {% if variant.barcode.size == 14 %}
+          "gtin14": {{ variant.barcode }},
+        {% endif %}
+        "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+        "price" : {{ variant.price | divided_by: 100.00 | json }},
+        "priceCurrency" : {{ cart.currency.iso_code | json }},
+        "priceValidUntil": "{{ 'now' | date: '%s' | plus: days_price_valid_until | date: '%Y-%m-%d' }}",
+        "url" : "{{ shop.url | append: schema_offer_url }}"
+      }
+    {%- endfor -%}
+  ]
+{%- endcapture -%}
+{{ product_schema }}

@@ -1,0 +1,49 @@
+<div id="Banner-{{ block.id }}" class="banner banner--hover relative" {{ block.shopify_attributes }}>
+  {% content_for "block", type: "_single-media-item", id: "single-media-item" %}
+  {% content_for "block", type: "_single-content-item", id: "single-content-item" %}
+</div>
+{% schema %}
+{
+  "name": "Single banner",
+  "tag": null,
+  "settings": [],
+  "presets": [
+    {
+      "name": "Single banner",
+      "blocks": [
+        {
+          "type": "_single-media-item",
+          "static": true,
+          "id": "single-media-item",
+          "settings": {
+            "image": "",
+            "image_ratio": "adapt",
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "video": "",
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": false,
+            "overlay_color": "#000000",
+            "overlay_gradient": ""
+          }
+        },
+        {
+          "type": "_single-content-item",
+          "static": true,
+          "id": "single-content-item",
+          "settings": {
+            "desktop_content_position": "middle-center",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

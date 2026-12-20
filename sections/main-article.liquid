@@ -1,0 +1,2547 @@
+{{ 'section-blog-post.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign section_width = section.settings.section_width
+  if section_width == 'custom'
+    assign customize_width = section.settings.customize_width
+  endif
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign padding_top_mobile = section.settings.padding_top_mobile
+  assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+  assign show_sticky_navigation = section.settings.show_sticky_navigation
+  assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+  assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+  if disable_image_loading_effect
+    assign image_loading_effect = 'none'
+  else
+    assign image_loading_effect = settings.image_loading_effect
+  endif
+  if disable_image_hover_effect
+    assign image_hover_effect = 'none'
+  else
+    assign image_hover_effect = settings.image_hover_effect
+  endif
+  assign has_bundle = false
+  assign product_bundle = section.blocks | where: 'type', 'product_bundle'
+  if article.metafields.custom.bundle.value != blank and product_bundle.size > 0
+    assign has_bundle = true
+    assign section_width = 'default'
+  endif
+  assign enable_custom_colors = section.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = section.settings.background
+    assign background_gradient = section.settings.background_gradient | default: background_color
+    assign text_color = section.settings.text_color
+  endif
+-%}
+<div
+  class="section__main-article spacing spacing-mobile gradient"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    {% endif %}
+  "
+>
+  <article class="article-template{% if has_bundle %} has-bundle{% endif %}">
+    <div
+      class="page-width page-width--{{ section_width }}"
+      {% if section_width == 'custom' %}
+        style="--page-width: {{ customize_width }}px;"
+      {% endif %}
+    >
+      {%- if has_bundle -%}
+        <div class="clearfix">
+      {%- endif -%}
+      <div class="article-wrapper">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when '@app' -%}
+              {% render block %}
+            {%- when 'featured_image' -%}
+              {%- if article.image -%}
+                {%- liquid
+                  assign padding_top = block.settings.padding_top
+                  assign padding_bottom = block.settings.padding_bottom
+                  assign padding_top_mobile = block.settings.padding_top_mobile
+                  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                  assign image_behavior = block.settings.image_behavior
+                  assign image_height = block.settings.image_height
+                  if image_height == 'adapt'
+                    assign image_ratio = article.image.aspect_ratio | default: 1
+                  elsif image_height == 'small'
+                    assign image_ratio = 1.5
+                  elsif image_height == 'medium'
+                    assign image_ratio = 1.25
+                  elsif image_height == 'large'
+                    assign image_ratio = 1
+                  endif
+                  assign image_min_height = block.settings.image_min_height
+                  assign image_max_height = block.settings.image_max_height
+                  assign image_overlay_opacity = block.settings.image_overlay_opacity
+                  assign enable_custom_colors = block.settings.enable_custom_colors
+                  if enable_custom_colors
+                    assign image_overlay_color = block.settings.overlay_color
+                    assign image_overlay_gradient = block.settings.overlay_gradient
+                  endif
+                  assign sizes = '100vw'
+                  assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+                  if image_behavior == 'ambient'
+                    assign sizes = '120vw'
+                    assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
+                  endif
+                  assign fetch_priority = 'auto'
+                  assign loading = 'lazy'
+                  if section.index <= 2 and forloop.first
+                    assign loading = 'eager'
+                    assign fetch_priority = 'high'
+                  endif
+                -%}
+                <div
+                  class="article-template__hero article-template__block element-spacing"
+                  {{ block.shopify_attributes }}
+                  style="
+                    --padding-top: {{ padding_top }}px;
+                    --padding-bottom: {{ padding_bottom }}px;
+                    --padding-top-mobile: {{ padding_top_mobile }}px;
+                    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                  "
+                >
+                  <image-animation
+                    class="media-wrapper media-wrapper--style"
+                    data-image-animate="{{ image_loading_effect }}"
+                    {%- if image_overlay_opacity != 0 -%}
+                      style="
+                        --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+                        {% if enable_custom_colors %}
+                        --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+                        --overlay-color: rgb({{ image_overlay_color.rgba }});
+                        {% endif %}
+                      "
+                    {%- endif -%}
+                  >
+                    <div
+                      class="media media--transparent media--ratio{% if image_behavior != 'none' %} media--{{ image_behavior }}{% endif %} media--{{ image_hover_effect }}"
+                      style="
+                        --max-height: {{ image_max_height }}px;
+                        --min-height: {{ image_min_height }}px;
+                        --ratio-desktop: {{ 1 | divided_by: image_ratio | times: 100 }}%;
+                        --ratio-mobile: {{ 1 | divided_by: image_ratio | times: 100 }}%;
+                      "
+                    >
+                      {% render 'image',
+                        image: article.image,
+                        class: 'motion-reduce',
+                        loading: loading,
+                        sizes: sizes,
+                        widths: widths,
+                        default_width: 3840,
+                        fetch_priority: fetch_priority
+                      %}
+                    </div>
+                  </image-animation>
+                </div>
+              {%- endif -%}
+            {%- when 'featured_video' -%}
+              {%- liquid
+                assign image_behavior = block.settings.image_behavior
+                if block.settings.image != blank
+                  assign desktop_image = block.settings.image
+                  assign mobile_image = block.settings.mobile_image | default: desktop_image
+                elsif block.settings.mobile_image != blank
+                  assign mobile_image = block.settings.mobile_image
+                endif
+                assign image_height = block.settings.image_height
+                if image_height == 'adapt'
+                  assign desktop_ratio = desktop_image.aspect_ratio | default: 1
+                  assign mobile_ratio = mobile_image.aspect_ratio | default: desktop_ratio
+                elsif image_height == 'small'
+                  assign desktop_ratio = 1.5
+                  assign mobile_ratio = 1.5
+                elsif image_height == 'medium'
+                  assign desktop_ratio = 1.25
+                  assign mobile_ratio = 1.25
+                elsif image_height == 'large'
+                  assign desktop_ratio = 1
+                  assign mobile_ratio = 1
+                endif
+                assign image_min_height = block.settings.image_min_height
+                assign image_max_height = block.settings.image_max_height
+                assign enable_video_autoplay = block.settings.enable_video_autoplay
+                assign enable_video_looping = block.settings.enable_video_looping
+                assign show_play_pause_button = block.settings.show_play_pause_button
+                assign video = block.settings.video
+                assign video_url = block.settings.video_url
+                if video == blank and video_url == blank
+                  continue
+                endif
+                assign video_id = video.id | default: video_url.id
+                assign video_alt = 'video.load_video' | t: description: video.alt | escape
+                assign video_heading = block.settings.video_heading | default: article.title
+                assign video_description = block.settings.video_description | default: video_alt
+                assign desktop_poster = video.preview_image | default: desktop_image
+                assign mobile_poster = video.preview_image | default: mobile_image
+                assign padding_top = block.settings.padding_top
+                assign padding_bottom = block.settings.padding_bottom
+                assign padding_top_mobile = block.settings.padding_top_mobile
+                assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                assign image_overlay_opacity = block.settings.image_overlay_opacity
+                assign enable_custom_colors = block.settings.enable_custom_colors
+                if enable_custom_colors
+                  assign image_overlay_color = block.settings.overlay_color
+                  assign image_overlay_gradient = block.settings.overlay_gradient
+                endif
+                assign enable_structured_data_schema = block.settings.enable_structured_data_schema
+              -%}
+              <div
+                class="article-template__video article-template__block element-spacing"
+                {{ block.shopify_attributes }}
+                style="
+                  --padding-top: {{ padding_top }}px;
+                  --padding-bottom: {{ padding_bottom }}px;
+                  --padding-top-mobile: {{ padding_top_mobile }}px;
+                  --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                "
+              >
+                <image-animation
+                  class="media-wrapper media-wrapper--style"
+                  data-image-animate="{{ image_loading_effect }}"
+                  {%- if image_overlay_opacity != 0 -%}
+                    style="
+                      --overlay-opacity: {{ image_overlay_opacity | divided_by: 100.0 }};
+                      {% if enable_custom_colors %}
+                      --overlay-gradient: {{ image_overlay_gradient | default: image_overlay_color }};
+                      --overlay-color: rgb({{ image_overlay_color.rgba }});
+                      {% endif %}
+                    "
+                  {%- endif -%}
+                >
+                  <video-media
+                    class="media media--transparent media--ratio{% if image_behavior != 'none' %} media--{{ image_behavior }}{% endif %}"
+                    data-media-id="{{ video_id }}"
+                    {% if enable_video_autoplay %}
+                      autoplay
+                    {% endif %}
+                    {% unless video %}
+                      host="{{ video_url.type }}"
+                    {% endunless %}
+                    style="
+                      --max-height: {{ image_max_height }}px;
+                      --min-height: {{ image_min_height }}px;
+                      --ratio-desktop: {{ 1 | divided_by: desktop_ratio | times: 100 }}%;
+                      --ratio-mobile: {{ 1 | divided_by: mobile_ratio | times: 100 }}%;
+                    "
+                  >
+                    <button
+                      class="media__poster"
+                      type="button"
+                      aria-label="{{ video_alt }}"
+                      id="Deferred-Poster-{{ video_id }}"
+                    >
+                      {%- if desktop_poster != blank -%}
+                        {%- liquid
+                          assign sizes = '100vw'
+                          assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+                          if image_behavior == 'ambient'
+                            assign sizes = '120vw'
+                            assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
+                          endif
+                          assign fetch_priority = 'auto'
+                          assign loading = 'lazy'
+                          if section.index <= 2 and forloop.first
+                            assign loading = 'eager'
+                            assign fetch_priority = 'high'
+                          endif
+                        -%}
+                        {% render 'picture',
+                          picture_classes: 'block absolute inset-0 w-full h-full overflow-hidden',
+                          desktop_image: desktop_poster,
+                          mobile_image: mobile_poster,
+                          loading: loading,
+                          sizes: '100vw',
+                          widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840',
+                          default_width: 3840,
+                          fetch_priority: fetch_priority
+                        %}
+                      {%- else -%}
+                        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                      {%- endif -%}
+                      {%- unless enable_video_autoplay -%}
+                        {% render 'video-icon' %}
+                      {%- endunless -%}
+                    </button>
+                    <template>
+                      {% render 'video',
+                        video: video,
+                        video_url: video_url,
+                        video_id: video_id,
+                        video_alt: video_alt,
+                        enable_video_looping: enable_video_looping,
+                        enable_video_autoplay: enable_video_autoplay
+                      %}
+                    </template>
+                    {%- if show_play_pause_button -%}
+                      {% render 'video-toggle-button',
+                        video_id: video_id,
+                        is_play: enable_video_autoplay
+                      %}
+                    {%- endif -%}
+                  </video-media>
+                </image-animation>
+                {%- if enable_structured_data_schema -%}
+                  {%- liquid
+                    capture video_schema
+                      render 'video-schema', video: video, video_url: video_url, video_description: video_description, video_preview: desktop_poster, video_heading: video_heading, section_id: section.id
+                    endcapture
+                  -%}
+                  <script type="application/ld+json">
+                    {
+                      "@context": "http://schema.org",
+                      {{ video_schema }}
+                    }
+                  </script>
+                {%- endif -%}
+              </div>
+            {%- when 'title' -%}
+              {%- liquid
+                assign text_font = block.settings.text_font
+                assign text_size_desktop = block.settings.text_size_desktop
+                assign text_size_mobile = block.settings.text_size_mobile
+                assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+                assign text_style = block.settings.text_style
+                assign text_thickness = block.settings.text_thickness
+                assign desktop_alignment = block.settings.desktop_alignment
+                assign mobile_alignment = block.settings.mobile_alignment
+                assign padding_top = block.settings.padding_top
+                assign padding_bottom = block.settings.padding_bottom
+                assign padding_top_mobile = block.settings.padding_top_mobile
+                assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+              -%}
+              <div
+                class="article-template__title {{ desktop_alignment }} {{ mobile_alignment }}-small article-template__block element-spacing"
+                {{ block.shopify_attributes }}
+                style="
+                  --padding-top: {{ padding_top }}px;
+                  --padding-bottom: {{ padding_bottom }}px;
+                  --padding-top-mobile: {{ padding_top_mobile }}px;
+                  --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                "
+              >
+                <h1
+                  class="title text-font-{{ text_font }} text-size text-thickness-{{ text_thickness }} text-{{ text_style }}"
+                  style="
+                    --text-size-desktop: {{ text_size_desktop }}px;
+                    --text-size-tablet: {{ text_size_tablet }}px;
+                    --text-size-mobile: {{ text_size_mobile }}px;
+                  "
+                >
+                  {{ article.title | escape }}
+                </h1>
+              </div>
+            {%- when 'content' -%}
+              {%- liquid
+                assign enable_custom_colors = block.settings.enable_custom_colors
+                if enable_custom_colors
+                  assign heading_color = block.settings.heading_color
+                  assign text_color = block.settings.text_color
+                endif
+                assign padding_top = block.settings.padding_top
+                assign padding_bottom = block.settings.padding_bottom
+                assign padding_top_mobile = block.settings.padding_top_mobile
+                assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                assign article_content = article.content
+                if article.metafields.custom.hotspot_component.value != blank
+                  capture content
+                    assign fetch_priority = 'auto'
+                    assign loading = 'lazy'
+                    if section.index <= 2 and forloop.first
+                      assign loading = 'eager'
+                      assign fetch_priority = 'high'
+                    endif
+                    render 'hotspot-on-blog-post', article: article, article_content: article_content, section: section, image_loading_effect: image_loading_effect, image_hover_effect: image_hover_effect, fetch_priority: fetch_priority, loading: loading
+                  endcapture
+                  assign article_content = content
+                endif
+              -%}
+              <div
+                class="article-template__content article-template__block element-spacing"
+                {{ block.shopify_attributes }}
+                style="
+                  --padding-top: {{ padding_top }}px;
+                  --padding-bottom: {{ padding_bottom }}px;
+                  --padding-top-mobile: {{ padding_top_mobile }}px;
+                  --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                "
+              >
+                {%- style -%}
+                  {%- if enable_custom_colors %}
+                    #shopify-section-{{ section.id }} .article-template__content h2,
+                    #shopify-section-{{ section.id }} .article-template__content h3,
+                    #shopify-section-{{ section.id }} .article-template__content h4,
+                    #shopify-section-{{ section.id }} .article-template__content h5,
+                    #shopify-section-{{ section.id }} .article-template__content h6 {
+                      color: rgb({{ heading_color.rgba }});
+                    }
+
+                    #shopify-section-{{ section.id }} .article-template__content p,
+                    #shopify-section-{{ section.id }} .article-template__content li,
+                    #shopify-section-{{ section.id }} .article-template__content blockquote {
+                      color: rgb({{ text_color.rgba }});
+                    }
+                  {%- endif -%}
+                {%- endstyle -%}
+                <div class="rte clearfix">{{ article_content }}</div>
+              </div>
+            {%- when 'excerpt' -%}
+              {%- if article.excerpt != blank -%}
+                {%- liquid
+                  assign text_size_desktop = block.settings.text_size_desktop
+                  assign text_size_mobile = block.settings.text_size_mobile
+                  assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+                  assign enable_custom_colors = block.settings.enable_custom_colors
+                  if enable_custom_colors
+                    assign text_color = block.settings.text_color
+                  endif
+                  assign padding_top = block.settings.padding_top
+                  assign padding_bottom = block.settings.padding_bottom
+                  assign padding_top_mobile = block.settings.padding_top_mobile
+                  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                -%}
+                <div
+                  class="article-template__excerpt article-template__block element-spacing"
+                  {{ block.shopify_attributes }}
+                  style="
+                    --padding-top: {{ padding_top }}px;
+                    --padding-bottom: {{ padding_bottom }}px;
+                    --padding-top-mobile: {{ padding_top_mobile }}px;
+                    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                  "
+                >
+                  {%- capture text_style -%}
+                    style="
+                      --text-size-desktop: {{ text_size_desktop }}px;
+                      --text-size-tablet: {{ text_size_tablet }}px;
+                      --text-size-mobile: {{ text_size_mobile }}px;
+                      {% if enable_custom_colors %}
+                      --text-color: rgb({{ text_color.rgba }});
+                      {% endif %}
+                    "
+                  {%- endcapture -%}
+                  {% render 'text', text: article.excerpt, text_class: 'text-size', text_style: text_style %}
+                </div>
+              {%- endif -%}
+            {%- when 'share' -%}
+              {%- liquid
+                assign social_style = block.settings.social_style
+                assign show_text_box = block.settings.show_text_box
+                assign share_label = block.settings.share_label
+                assign share_url = request.origin | append: article.url
+                assign share_id = article.id | append: section.id
+                assign padding_top = block.settings.padding_top
+                assign padding_bottom = block.settings.padding_bottom
+                assign padding_top_mobile = block.settings.padding_top_mobile
+                assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                assign enable_custom_colors = block.settings.enable_custom_colors
+                assign background_color = block.settings.background
+                assign background_gradient = block.settings.background_gradient | default: background_color
+                assign text_color = block.settings.text_color
+                if enable_custom_colors
+                  assign social_background = block.settings.social_background
+                  assign social_icon = block.settings.social_icon
+                  assign social_background_hover = block.settings.social_background_hover | default: social_background
+                  assign social_icon_hover = block.settings.social_icon_hover | default: social_icon
+                endif
+              -%}
+              <div
+                class="article-template__social-sharing article-template__block element-spacing"
+                {{ block.shopify_attributes }}
+                style="
+                  --padding-top: {{ padding_top }}px;
+                  --padding-bottom: {{ padding_bottom }}px;
+                  --padding-top-mobile: {{ padding_top_mobile }}px;
+                  --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                  {% if enable_custom_colors %}
+                    --social-background: rgb({{ social_background.rgba }});
+                    --social-foreground: rgb({{ social_icon.rgba }});
+                    --social-background-hover: rgb({{ social_background_hover.rgba }});
+                    --social-foreground-hover: rgb({{ social_icon_hover.rgba }});
+                  {% endif %}
+                "
+              >
+                {%- if show_text_box -%}
+                  <div
+                    class="article-template__block-wrapper gradient"
+                    style="
+                      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+                      --gradient-background: {{ background_gradient }};
+                      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+                    "
+                  >
+                {%- endif -%}
+                {%- render 'share-button', social_style: social_style, share_url: share_url, share_id: share_id, share_label: share_label -%}
+                {%- if show_text_box -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- when 'date_and_author' -%}
+              {%- if block.settings.show_date or block.settings.show_author -%}
+                {%- liquid
+                  assign show_author = block.settings.show_author
+                  assign show_date = block.settings.show_date
+                  assign padding_top = block.settings.padding_top
+                  assign padding_bottom = block.settings.padding_bottom
+                  assign padding_top_mobile = block.settings.padding_top_mobile
+                  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                -%}
+                <div
+                  class="article-template__date-author article-template__block element-spacing"
+                  {{ block.shopify_attributes }}
+                  style="
+                    --padding-top: {{ padding_top }}px;
+                    --padding-bottom: {{ padding_bottom }}px;
+                    --padding-top-mobile: {{ padding_top_mobile }}px;
+                    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                  "
+                >
+                  <div class="flex flex-wrap align-center gap-0-4rem">
+                    {%- if show_date -%}
+                      <span class="text-body text-small color-light date">{{- article.published_at | time_tag: format: 'date' -}}</span>
+                    {%- endif -%}
+                    {%- if show_author -%}
+                      <span class="text-body text-small text-thickness-bold author">{{ article.author }}</span>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+            {%- when 'tags' -%}
+              {%- if article.tags.size > 0 -%}
+                {%- liquid
+                  assign tags_to_show = block.settings.tags_to_show
+                  if tags_to_show != 'unlimited'
+                    assign tags_to_show = tags_to_show | plus: 0
+                  else
+                    assign tags_to_show = article.tags.size
+                  endif
+                  assign padding_top = block.settings.padding_top
+                  assign padding_bottom = block.settings.padding_bottom
+                  assign padding_top_mobile = block.settings.padding_top_mobile
+                  assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+                -%}
+                <div
+                  class="article-template__tags article-template__block element-spacing"
+                  {{ block.shopify_attributes }}
+                  style="
+                    --padding-top: {{ padding_top }}px;
+                    --padding-bottom: {{ padding_bottom }}px;
+                    --padding-top-mobile: {{ padding_top_mobile }}px;
+                    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+                  "
+                >
+                  <ul class="list-unstyled flex flex-wrap align-center gap-0-4rem" role="list">
+                    {%- for tag in article.tags limit: tags_to_show -%}
+                      <li role="listitem">
+                        <a href="{{ blog.url }}/tagged/{{ tag | handleize }}" class="tag relative inline-block no-underline">
+                          {{ tag }}
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+        {%- if blog.comments_enabled? -%}
+          <div class="article-template__comment-wrapper" id="comments">
+            {%- if article.comments_count > 0 -%}
+              {%- assign anchor_id = '#Comments-' | append: article.id -%}
+              <div class="article-template__header">
+                <h2 class="article-template__comment-heading h2" id="Comments-{{ article.id }}" tabindex="-1">
+                  {{ 'blogs.article.comment_show_title' | t }}
+                </h2>
+                <span class="article-template__comment-subheading text-body text-small color-light">{{- 'blogs.article.comments' | t: count: article.comments_count -}}</span>
+              </div>
+              {%- paginate article.comments by 5 -%}
+                <div class="article-template__comments flex flex-column gap-medium">
+                  {%- if comment.status == 'pending' and comment.content -%}
+                    <div id="{{ comment.id }}" class="article-template__comments-comment">
+                      <div class="info">
+                        <span class="text-body">{{ comment.author }}</span>
+                      </div>
+                      <div class="content rte clearfix">
+                        <blockquote>{{ comment.content }}</blockquote>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                  {%- for comment in article.comments -%}
+                    <div id="{{ comment.id }}" class="article-template__comments-comment">
+                      <div class="info inline-flex flex-wrap gap-small items-center">
+                        <span class="text-body">{{ comment.author }} - </span>
+                        <span class="text-body color-light">{{- comment.created_at | time_tag: format: 'date' -}}</span>
+                      </div>
+                      <div class="content rte clearfix">
+                        <blockquote>{{ comment.content }}</blockquote>
+                      </div>
+                    </div>
+                  {%- endfor -%}
+                  {%- if paginate.pages > 1 -%}
+                    {%- liquid
+                      assign desktop_pagination_alignment = section.settings.desktop_pagination_alignment
+                      assign mobile_pagination_alignment = section.settings.mobile_pagination_alignment
+                    -%}
+                    {%- render 'pagination',
+                      paginate: paginate,
+                      pagination_type: 'paginated',
+                      anchor: anchor_id,
+                      desktop_alignment: desktop_pagination_alignment,
+                      mobile_alignment: mobile_pagination_alignment,
+                      section_id: section.id
+                    -%}
+                  {%- endif -%}
+                </div>
+              {%- endpaginate -%}
+            {%- endif -%}
+            {%- liquid
+              assign form_id = 'CommentForm-' | append: section.id
+              assign form_class = 'comment-form w-full relative'
+            -%}
+            <form-element class="form-element block">
+            {%- form 'new_comment', article, id: form_id, class: form_class -%}
+              {%- liquid
+                assign has_message = false
+                if form.errors
+                  assign has_message = true
+                  assign message = form.errors.messages.email
+                  if message == blank
+                    assign message = form.errors.messages.author
+                  endif
+                  if message == blank
+                    assign message = form.errors.messages.body
+                  endif
+                  assign message_type = 'error'
+                elsif form.posted_successfully?
+                  assign has_message = true
+                  assign message = 'blogs.article.success' | t
+                  assign message_type = 'success'
+                endif
+                if blog.moderated? and comment.status == 'unapproved'
+                  assign message = 'blogs.article.success_moderated' | t
+                endif
+                case message_type
+                  when "success"
+                    assign message_prefix = "Successful"
+                  when "info"
+                    assign message_prefix = "Info Message"
+                  when "error"
+                    assign message_prefix = "Error"
+                endcase
+              -%}
+              {%- if has_message -%}
+                <div
+                  id="Comment-{{ message_type }}-{{ section.id }}"
+                  class="form__message form__message--{{ message_type }} form__message--inline"
+                  role="alert"
+                >
+                  <div class="form__message-box inline-flex align-center w-full">
+                    <span class="svg-wrapper inline-flex items-center">
+                      <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-{{ message_type }}"></use></svg>
+                    </span>
+                    <span class="form__message-text text-body text-small"><span class="text-thickness-semibold">{{ message_prefix }}:</span>&nbsp;{{ message }}</span>
+                  </div>
+                </div>
+              {%- endif -%}
+              <div class="article-template__header">
+                <h2 class="article-template__comment-heading h2">{{ 'blogs.article.comment_form_title' | t }}</h2>
+                {%- if blog.moderated? -%}
+                  <span class="article-template__comment-subheading text-body text-small color-light">{{- 'blogs.article.moderated' | t -}}</span>
+                {%- endif -%}
+              </div>
+              <div class="article-template__comment-fields form__fields">
+                <div class="article-template__comment-field form__field">
+                  <div class="field">
+                    <label class="field__label block text-body" for="CommentForm-author">
+                      {{- 'blogs.article.name' | t }}
+                      <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="comment[author]"
+                      id="CommentForm-author"
+                      class="field__input left"
+                      autocomplete="name"
+                      value="{{ form.author }}"
+                      aria-required="true"
+                      required
+                      {% if form.errors contains 'author' %}
+                        aria-invalid="true"
+                      {% endif %}
+                      placeholder="{{ 'blogs.article.name' | t }}"
+                    >
+                  </div>
+                </div>
+                <div class="article-template__comment-field form__field">
+                  <div class="field">
+                    <label class="field__label block text-body" for="CommentForm-email">
+                      {{- 'blogs.article.email' | t }}
+                      <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      name="comment[email]"
+                      id="CommentForm-email"
+                      autocomplete="email"
+                      class="field__input left"
+                      value="{{ form.email }}"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      aria-required="true"
+                      required
+                      {% if form.errors contains 'email' %}
+                        aria-invalid="true"
+                      {% endif %}
+                      placeholder="{{ 'blogs.article.email' | t }}"
+                    >
+                  </div>
+                </div>
+                <div class="article-template__comment-field form__field form__field--full">
+                  <div class="field">
+                    <label class="field__label block text-body" for="CommentForm-body">
+                      {{- 'blogs.article.message' | t }}
+                      <span aria-hidden="true">*</span>
+                    </label>
+                    <textarea
+                      type="text"
+                      rows="5"
+                      name="comment[body]"
+                      id="CommentForm-body"
+                      class="text-area field__input left"
+                      aria-required="true"
+                      required
+                      {% if form.errors contains 'body' %}
+                        aria-invalid="true"
+                      {% endif %}
+                      placeholder="{{ 'blogs.article.message' | t }}"
+                    >{{ form.body }}</textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="article-template__comment-buttons form__buttons">
+                <div class="article-template__comment-button form__button">
+                  <button type="submit" class="button button--full-width button--default button--large button--shape-default">
+                    <span>{{ 'blogs.article.post' | t }}</span>
+                  </button>
+                </div>
+              </div>
+            {%- endform -%}
+            </form-element>
+          </div>
+        {%- endif -%}
+      </div>
+      {%- if has_bundle -%}
+        <sticky-element
+          class="article-bundle-sticky fixed bottom-0 left-0 w-full hidden no-js-hidden"
+          data-section="{{ section.id }}"
+          data-anchor=".article-wrapper"
+          data-type="article-bundle"
+          data-threshold="0"
+        >
+          <aside class="aside-wrapper">
+          {%- liquid
+            assign heading = product_bundle.first.settings.heading
+            assign text = product_bundle.first.settings.text
+            assign enable_custom_colors = product_bundle.first.settings.enable_custom_colors
+            assign show_content_in_box = product_bundle.first.settings.show_content_in_box
+            if show_content_in_box
+              assign corner_radius = product_bundle.first.settings.corner_radius
+              assign border_style = product_bundle.first.settings.border_style
+              assign border_thickness = product_bundle.first.settings.border_thickness
+              assign shadow_horizontal_offset = product_bundle.first.settings.shadow_horizontal_offset
+              assign shadow_vertical_offset = product_bundle.first.settings.shadow_vertical_offset
+              assign shadow_blur = product_bundle.first.settings.shadow_blur
+              if enable_custom_colors
+                assign content_background_color = product_bundle.first.settings.content_background
+                assign content_background_gradient = product_bundle.first.settings.content_background_gradient | default: content_background_color
+                assign shadow_color = product_bundle.first.settings.shadow_color
+                assign border_color = product_bundle.first.settings.border_color
+              endif
+            endif
+            if enable_custom_colors
+              assign subtotal_background_color = product_bundle.first.settings.subtotal_background
+              assign subtotal_background_gradient = product_bundle.first.settings.subtotal_background_gradient | default: subtotal_background_color
+              assign subtotal_text_color = product_bundle.first.settings.subtotal_text_color
+              assign add_to_cart_text = product_bundle.first.settings.add_to_cart_text
+              assign add_to_cart_background = product_bundle.first.settings.add_to_cart_background
+              assign add_to_cart_background_gradient = product_bundle.first.settings.add_to_cart_background_gradient | default: add_to_cart_background
+              assign add_to_cart_border = product_bundle.first.settings.add_to_cart_border
+              assign add_to_cart_text_hover = product_bundle.first.settings.add_to_cart_text_hover
+              assign add_to_cart_background_hover = product_bundle.first.settings.add_to_cart_background_hover
+              assign add_to_cart_background_gradient_hover = product_bundle.first.settings.add_to_cart_background_gradient_hover | default: add_to_cart_background_hover
+              assign add_to_cart_border_hover = product_bundle.first.settings.add_to_cart_border_hover
+            endif
+          -%}
+          {%- if enable_custom_colors -%}
+            {%- capture bundle_button_attributes -%}
+              --color-button-text: rgb({{ add_to_cart_text.rgba }});
+              --color-button: rgb({{ add_to_cart_background.rgba }});
+              --gradient-button: {{ add_to_cart_background_gradient }};
+              --color-button-border: rgb({{ add_to_cart_border.rgba }});
+              --color-button-text-hover: rgb({{ add_to_cart_text_hover.rgba }});
+              --color-button-hover: rgb({{ add_to_cart_background_hover.rgba }});
+              --gradient-button-hover: {{ add_to_cart_background_gradient_hover }};
+              --color-button-border-hover: rgb({{ add_to_cart_border_hover.rgba }});
+            {%- endcapture -%}
+          {%- endif -%}
+          {%- if show_content_in_box -%}
+            <div
+              class="product-bundle__wrapper gradient"
+              style="
+                --corner-radius: {{ corner_radius }}px;
+                --border-thickness: {{ border_thickness }}px;
+                --border-style: {{ border_style }};
+                --shadow-horizontal-offset: {{ shadow_horizontal_offset }}px;
+                --shadow-vertical-offset: {{ shadow_vertical_offset }}px;
+                --shadow-blur-radius: {{ shadow_blur }}px;
+                {% if enable_custom_colors %}
+                  --color-border: rgb({{ border_color.rgba }});
+                  --color-shadow: rgb({{ shadow_color.rgba }});
+                  --color-background: {{ content_background_color.red }},{{ content_background_color.green }},{{ content_background_color.blue }};
+                  --gradient-background: {{ content_background_gradient }};
+                {% endif %}
+              "
+            >
+          {%- endif -%}
+          <div class="product-bundle"
+            {%- if enable_custom_colors -%}
+            style="
+              --subtotal-color-background: {{ subtotal_background_color.red }},{{ subtotal_background_color.green }},{{ subtotal_background_color.blue }};
+              --subtotal-gradient-background: {{ subtotal_background_gradient }};
+              --subtotal-color-foreground: {{ subtotal_text_color.red }},{{ subtotal_text_color.green }},{{ subtotal_text_color.blue }};
+            "
+            {%- endif -%}
+          >
+            {%- liquid
+              assign desktop_alignment = product_bundle.first.settings.desktop_alignment
+              assign mobile_alignment = product_bundle.first.settings.mobile_alignment
+              assign section_id = section.id | append: '-' | append: product_bundle.first.id
+              assign bundle_products = article.metafields.custom.bundle.value
+            -%}
+            {%- if heading != blank -%}
+              <details-disclosure class="block" data-breakpoint="small,medium">
+              {%- liquid
+                assign heading_size_desktop = product_bundle.first.settings.heading_size_desktop
+                assign heading_size_mobile = product_bundle.first.settings.heading_size_mobile
+                assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+                assign heading_tag = product_bundle.first.settings.heading_tag | default: 'h3'
+                if enable_custom_colors
+                  assign heading_color = product_bundle.first.settings.heading_color
+                endif
+              -%}
+              {%- capture heading_style -%}
+                style="
+                  --text-size-desktop: {{ heading_size_desktop }}px;
+                  --text-size-tablet: {{ heading_size_tablet }}px;
+                  --text-size-mobile: {{ heading_size_mobile }}px;
+                  {% if enable_custom_colors %}
+                  --text-color: rgb({{ heading_color.rgba }});
+                  {% endif %}
+                "
+              {%- endcapture -%}
+              <details
+                class="product-bundle__details{% if text != blank %} product-bundle__details--has-text{% endif %}"
+                id="ProductBundleDetails-{{ section_id }}"
+                open
+              >
+                <summary class="product-bundle__summary pointer-events-none {{ desktop_alignment }} {{ mobile_alignment }}-small">
+                  <{{ heading_tag }} class="bundle-products__heading inline-richtext" {{ heading_style }}>
+                    {{- heading -}}
+                    <span class="svg-wrapper flex items-center absolute right-0 color-current large-up-hide">
+                      <svg class="icon icon-caret" aria-hidden="true" focusable="false"><use href="#icon-caret"></svg>
+                    </span>
+                  </{{ heading_tag }}>
+                </summary>
+                <div class="product-bundle__details-content">
+            {%- endif -%}
+            {%- if text != blank -%}
+              {%- liquid
+                assign text_size_desktop = product_bundle.first.settings.text_size_desktop
+                assign text_size_mobile = product_bundle.first.settings.text_size_mobile
+                assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+                if enable_custom_colors
+                  assign text_color = product_bundle.first.settings.text_color
+                endif
+              -%}
+              <div class="bundle-products__text {{ desktop_alignment }} {{ mobile_alignment }}-small">
+                {%- capture text_style -%}
+                  style="
+                    --text-size-desktop: {{ text_size_desktop }}px;
+                    --text-size-tablet: {{ text_size_tablet }}px;
+                    --text-size-mobile: {{ text_size_mobile }}px;
+                    {% if enable_custom_colors %}
+                    --text-color: rgb({{ text_color.rgba }});
+                    {% endif %}
+                  "
+                {%- endcapture -%}
+                {% render 'text', text: text, text_class: 'text-size', text_style: text_style %}
+              </div>
+            {%- endif -%}
+            {%- render 'product-bundle',
+              heading: heading,
+              main_product: nil,
+              bundle_products: bundle_products,
+              columns_desktop: '1',
+              columns_tablet: '2',
+              columns_mobile: '2',
+              limit: bundle_products.size,
+              image_loading_effect: image_loading_effect,
+              image_hover_effect: image_hover_effect,
+              bundle_button_attributes: bundle_button_attributes,
+              section_id: section_id
+            -%}
+            {%- if heading != blank -%}
+                  </div>
+                </details>
+              </details-disclosure>
+            {%- endif -%}
+          </div>
+          {%- if show_content_in_box -%}
+            </div>
+          {%- endif -%}
+          {%- liquid
+            assign files = 'bundle-products.js' | split: ','
+            render 'theme-loader', files: files
+          -%}
+          </aside>
+        </sticky-element>
+        </div>
+      {%- endif -%}
+    </div>
+  </article>
+</div>
+{%- if show_sticky_navigation -%}
+  <div class="sticky-navigation sticky top-auto bottom-0 w-full gradient" id="sticky-navigation-{{ section.id }}">
+    <div class="page-width">
+      <div class="article-navigation flex flex-column-small align-center justify-between gap-2-4rem w-full">
+        <h3 class="text-body text-ellipsis shrink-none left center-small">{{ 'blogs.article.navigation.title_html' | t: title: article.title }}</h3>
+        <div class="navigation flex align-center justify-center-small justify-end grow-full w-full">
+          {%- if blog.previous_article -%}
+            <a href="{{ blog.previous_article }}" class="link link--text link--icon text-small text-uppercase text-thickness-bold">
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#icon-pagination-prev">
+              </svg>
+              <span>{{ 'blogs.article.older' | t }}</span>
+            </a>
+          {%- endif -%}
+          {%- if blog.next_article -%}
+            <a href="{{ blog.next_article }}" class="link link--text link--icon text-small text-uppercase text-thickness-bold">
+              <span>{{ 'blogs.article.newer' | t }}</span>
+              <svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#icon-pagination-next">
+              </svg>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function checkIfAtBottom() {
+      const stickyNav = document.getElementById('sticky-navigation-{{ section.id }}');
+      const rect = stickyNav.getBoundingClientRect();
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+      const isAtBottom = Math.abs(rect.bottom - viewportHeight) < 1;
+      if (isAtBottom) {
+        const height = Math.floor(stickyNav.offsetHeight);
+        document.body.style.setProperty('--navigation-sticky-height', `${height}px`);
+        stickyNav.classList.add('is-bottom');
+      } else {
+        document.body.style.removeProperty('--navigation-sticky-height');
+        stickyNav.classList.remove('is-bottom');
+      }
+    }
+    window.addEventListener('scroll', checkIfAtBottom);
+    window.addEventListener('resize', checkIfAtBottom);
+    window.addEventListener('DOMContentLoaded', checkIfAtBottom);
+  </script>
+{%- endif -%}
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "BlogPosting",
+    "headline": {{ article.title | json }},
+    "url": "{{ shop.url }}{{ article.url }}",
+    {% if article.excerpt != blank %}
+      "description": {{ article.excerpt | strip_html | json }},
+    {% endif %}
+    {% if article.image %}
+      "image": {
+        "@type": "ImageObject",
+        "url": {{ article.image | image_url: width: article.image.width | prepend: "https:" | json }},
+        "image": {{ article.image | image_url: width: article.image.width | prepend: "https:" | json }},
+        "height": {{ article.image.height | json }},
+        "width": {{ article.image.width | json }}
+      },
+    {% endif %}
+    "articleBody": {{ article.content | strip_html | json }},
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": {{ request.origin | append: page.url | json }}
+    },
+    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+    "dateCreated": {{ article.created_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+    "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+    "author": {
+      "@type": "Person",
+      "name": {{ article.author | json }}
+    },
+    "publisher": {
+      "@type": "Organization",
+      {% if settings.logo != blank %}
+        "logo": {
+          "@type": "ImageObject",
+          "url": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }}
+        },
+      {% endif %}
+      "name": {{ shop.name | json }}
+    }
+  }
+</script>
+{% schema %}
+{
+  "name": "Main article",
+  "tag": "section",
+  "class": "section section-main-article",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "default",
+          "label": "Page width"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "custom",
+          "label": "Customized width"
+        }
+      ],
+      "default": "default",
+      "label": "Section width"
+    },
+    {
+      "type": "range",
+      "id": "customize_width",
+      "min": 800,
+      "max": 1800,
+      "step": 10,
+      "default": 800,
+      "unit": "px",
+      "label": "Customize width",
+      "info": "The width will default to the standard setting when there is an aside block, such as a product bundle, etc",
+      "visible_if": "{{ section.settings.section_width == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sticky_navigation",
+      "default": true,
+      "label": "Show sticky navigation"
+    },
+    {
+      "type": "header",
+      "content": "Comments"
+    },
+    {
+      "type": "paragraph",
+      "content": "Pagination"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_pagination_alignment",
+      "default": "center",
+      "label": "Alignment on desktop"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_pagination_alignment",
+      "default": "center",
+      "label": "Alignment on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Animations"
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_loading_effect",
+      "label": "Disable the image loading effect",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_hover_effect",
+      "label": "Disable the image hover effect",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "featured_image",
+      "name": "Featured image",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "image_height",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "Adapt to image"
+            },
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "adapt",
+          "label": "Image height"
+        },
+        {
+          "type": "range",
+          "id": "image_min_height",
+          "min": 200,
+          "max": 400,
+          "step": 50,
+          "unit": "px",
+          "label": "Minimum height of the image",
+          "default": 300
+        },
+        {
+          "type": "range",
+          "id": "image_max_height",
+          "min": 450,
+          "max": 1000,
+          "step": 50,
+          "unit": "px",
+          "label": "Maximum height of the image",
+          "default": 800
+        },
+        {
+          "type": "select",
+          "id": "image_behavior",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "ambient",
+              "label": "Ambient movement"
+            }
+          ],
+          "default": "none",
+          "label": "Image behavior"
+        },
+        {
+          "type": "range",
+          "id": "image_overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "unit": "%",
+          "label": "Image overlay opacity",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "overlay_gradient",
+          "label": "Overlay gradient",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "featured_video",
+      "name": "Featured video",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Shopify-hosted video"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video"
+        },
+        {
+          "type": "header",
+          "content": "Or embed video from URL",
+          "info": "Shows when no Shopify-hosted video is selected"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "accept": ["youtube", "vimeo"],
+          "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+          "label": "Video url",
+          "info": "Use a YouTube or Vimeo url"
+        },
+        {
+          "type": "header",
+          "content": "Video behavior",
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_video_autoplay",
+          "label": "Enable video autoplay",
+          "info": "Video are muted automatically to allow autoplay",
+          "default": false,
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_video_looping",
+          "label": "Play video on loop",
+          "default": false,
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_play_pause_button",
+          "label": "Show play / pause button",
+          "default": false,
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Video heading",
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "text",
+          "id": "video_heading",
+          "label": "Video heading",
+          "info": "Add a heading for the video structured data.",
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Video description",
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "text",
+          "id": "video_description",
+          "label": "Describe the video",
+          "info": "Describe the video for customers using screen readers. [Learn more](https://help.shopify.com/manual/online-store/themes/theme-structure/theme-features#video-block)",
+          "visible_if": "{{ block.settings.video != blank or block.settings.video_url != blank }}"
+        },
+        {
+          "type": "header",
+          "content": "Cover image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Upload an image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "select",
+          "id": "image_height",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "Adapt to image"
+            },
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "adapt",
+          "label": "Image height"
+        },
+        {
+          "type": "range",
+          "id": "image_min_height",
+          "min": 200,
+          "max": 400,
+          "step": 50,
+          "unit": "px",
+          "label": "Minimum height of the image",
+          "default": 300
+        },
+        {
+          "type": "range",
+          "id": "image_max_height",
+          "min": 450,
+          "max": 1000,
+          "step": 50,
+          "unit": "px",
+          "label": "Maximum height of the image",
+          "default": 800
+        },
+        {
+          "type": "select",
+          "id": "image_behavior",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "ambient",
+              "label": "Ambient movement"
+            }
+          ],
+          "default": "none",
+          "label": "Image behavior"
+        },
+        {
+          "type": "range",
+          "id": "image_overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "label": "Image overlay opacity",
+          "default": 0
+        },
+        {
+          "type": "header",
+          "content": "Structured data schema"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_structured_data_schema",
+          "label": "Enable structured data schema",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "overlay_gradient",
+          "label": "Overlay gradient",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "text_font",
+          "options": [
+            {
+              "value": "body",
+              "label": "Body font"
+            },
+            {
+              "value": "heading",
+              "label": "Heading font"
+            }
+          ],
+          "default": "heading",
+          "label": "Font"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 40,
+          "min": 14,
+          "max": 60,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 40,
+          "min": 14,
+          "max": 40,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px"
+        },
+        {
+          "type": "select",
+          "id": "text_style",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "uppercase",
+              "label": "Uppercase"
+            },
+            {
+              "value": "lowercase",
+              "label": "Lowercase"
+            },
+            {
+              "value": "capitalize",
+              "label": "Capitalize"
+            }
+          ],
+          "default": "none",
+          "label": "Text transform"
+        },
+        {
+          "type": "select",
+          "id": "text_thickness",
+          "options": [
+            {
+              "value": "thin",
+              "label": "Thin"
+            },
+            {
+              "value": "extra-light",
+              "label": "Extra light"
+            },
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "regular",
+              "label": "Regular"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "semibold",
+              "label": "Semibold"
+            },
+            {
+              "value": "bold",
+              "label": "Bold"
+            },
+            {
+              "value": "extrabold",
+              "label": "Extra bold"
+            },
+            {
+              "value": "black",
+              "label": "Black"
+            }
+          ],
+          "default": "medium",
+          "label": "Text weight",
+          "info": "The thickness available depend on the font that is currently set"
+        },
+        {
+          "type": "text_alignment",
+          "id": "desktop_alignment",
+          "default": "left",
+          "label": "Alignment on desktop"
+        },
+        {
+          "type": "text_alignment",
+          "id": "mobile_alignment",
+          "default": "left",
+          "label": "Alignment on mobile"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "date_and_author",
+      "name": "Date and author",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "default": true,
+          "label": "Show date"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "default": true,
+          "label": "Show author"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "content",
+      "name": "Content",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "excerpt",
+      "name": "Article excerpt",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 24,
+          "min": 14,
+          "max": 60,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 20,
+          "min": 12,
+          "max": 40,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "share",
+      "name": "Share",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "social_style",
+          "options": [
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "circle",
+              "label": "Circle"
+            }
+          ],
+          "default": "circle",
+          "label": "Social icons style"
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_text_box",
+          "default": true,
+          "label": "Show the content inside a box"
+        },
+        {
+          "type": "text",
+          "id": "share_label",
+          "default": "Share this article",
+          "label": "Share label"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "paragraph",
+          "content": "Text box",
+          "visible_if": "{{ block.settings.show_text_box == true }}"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background color",
+          "default": "#000000",
+          "visible_if": "{{ block.settings.show_text_box == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.show_text_box == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.show_text_box == true }}"
+        },
+        {
+          "type": "paragraph",
+          "content": "Social icons",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "social_background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "social_icon",
+          "label": "Icon color",
+          "default": "#171717",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "tags",
+      "name": "Tags",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "options": [
+            {
+              "value": "unlimited",
+              "label": "Unlimited"
+            },
+            {
+              "value": "1",
+              "label": "1"
+            },
+            {
+              "value": "2",
+              "label": "2"
+            },
+            {
+              "value": "3",
+              "label": "3"
+            },
+            {
+              "value": "4",
+              "label": "4"
+            },
+            {
+              "value": "5",
+              "label": "5"
+            }
+          ],
+          "id": "tags_to_show",
+          "default": "1",
+          "label": "Maximum tags to show"
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on desktop",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on desktop",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "product_bundle",
+      "name": "Product bundle",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "Product bundle",
+          "label": "Heading"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_desktop",
+          "default": 40,
+          "min": 14,
+          "max": 80,
+          "step": 1,
+          "label": "Heading size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_mobile",
+          "default": 32,
+          "min": 14,
+          "max": 40,
+          "step": 1,
+          "label": "Heading size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading tag",
+          "options": [
+            {
+              "value": "p",
+              "label": "Paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "Heading 1"
+            },
+            {
+              "value": "h2",
+              "label": "Heading 2"
+            },
+            {
+              "value": "h3",
+              "label": "Heading 3"
+            },
+            {
+              "value": "h4",
+              "label": "Heading 4"
+            },
+            {
+              "value": "h5",
+              "label": "Heading 5"
+            },
+            {
+              "value": "h6",
+              "label": "Heading 6"
+            }
+          ],
+          "default": "h2",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+          "label": "Content"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 16,
+          "min": 14,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.text != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 12,
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.text != blank }}"
+        },
+        {
+          "type": "text_alignment",
+          "id": "desktop_alignment",
+          "default": "center",
+          "label": "Alignment on desktop"
+        },
+        {
+          "type": "text_alignment",
+          "id": "mobile_alignment",
+          "default": "center",
+          "label": "Alignment on mobile"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_content_in_box",
+          "label": "Show content in a styled box",
+          "default": true,
+          "info": "Enable this to wrap the content inside a bordered container"
+        },
+        {
+          "type": "header",
+          "content": "Box border",
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "select",
+          "id": "border_style",
+          "label": "Border style",
+          "default": "solid",
+          "options": [
+            {
+              "label": "Solid",
+              "value": "solid"
+            },
+            {
+              "label": "Dashed",
+              "value": "dashed"
+            },
+            {
+              "label": "Dotted",
+              "value": "dotted"
+            },
+            {
+              "label": "Double",
+              "value": "double"
+            }
+          ],
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "range",
+          "id": "border_thickness",
+          "label": "Thickness",
+          "min": 0,
+          "max": 24,
+          "step": 0.5,
+          "unit": "px",
+          "default": 1,
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "range",
+          "id": "corner_radius",
+          "label": "Corner radius",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 0,
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Box shadow",
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "range",
+          "id": "shadow_horizontal_offset",
+          "min": -40,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Horizontal offset",
+          "default": 0,
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "range",
+          "id": "shadow_vertical_offset",
+          "min": -40,
+          "max": 40,
+          "step": 2,
+          "unit": "px",
+          "label": "Vertical offset",
+          "default": 0,
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "range",
+          "id": "shadow_blur",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "label": "Blur",
+          "default": 0,
+          "visible_if": "{{ block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "paragraph",
+          "content": "Subtotal",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "subtotal_background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "subtotal_background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "subtotal_text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "paragraph",
+          "content": "Add to cart button",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_text",
+          "label": "Text color",
+          "default": "#FFFFFF",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_background",
+          "label": "Background color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "add_to_cart_background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_border",
+          "label": "Border color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_text_hover",
+          "label": "Text color on hover",
+          "default": "#FFFFFF",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_background_hover",
+          "label": "Background color on hover",
+          "default": "#FFC233",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "add_to_cart_background_gradient_hover",
+          "label": "Background gradient on hover",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "add_to_cart_border_hover",
+          "label": "Border color on hover",
+          "default": "#FFC233",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "paragraph",
+          "content": "Text box",
+          "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "color",
+          "id": "content_background",
+          "label": "Background color",
+          "default": "#FFFFFF",
+          "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "content_background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "color",
+          "id": "shadow_color",
+          "label": "Shadow color",
+          "default": "#000000",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.show_content_in_box == true }}"
+        },
+        {
+          "type": "color",
+          "id": "border_color",
+          "label": "Border color",
+          "default": "#E6E6E6",
+          "alpha": true,
+          "visible_if": "{{ block.settings.enable_custom_colors == true and block.settings.show_content_in_box == true }}"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

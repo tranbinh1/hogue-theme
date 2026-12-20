@@ -1,0 +1,19 @@
+<more-less-layout
+  class="more-less-layout clearfix block"
+  style="
+    --read-more-lines-desktop: {{ max_lines_desktop | default: 3 }};
+    --read-more-lines-mobile: {{ max_lines_mobile | default: 3 }};
+  "
+  data-read-more-text="{{ 'general.read_more' | t }}"
+  data-read-less-text="{{ 'general.read_less' | t }}"
+  data-max-lines-desktop="{{ max_lines_desktop | default: 3 }}"
+  data-max-lines-mobile="{{ max_lines_mobile | default: 3 }}"
+>
+  {{ content }}
+  <div class="more-less-layout__button has-icon hidden">
+    <button class="link link--text link--hover text-body text-small uppercase" type="button">
+      <span>{{ 'general.read_more' | t }}</span>
+      <span class="icon color-current absolute top-0 right-0" aria-hidden="true"></span>
+    </button>
+  </div>
+</more-less-layout>

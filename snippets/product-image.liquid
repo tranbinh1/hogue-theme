@@ -1,0 +1,196 @@
+{%- liquid
+  assign featured_media = featured_media | default: product.featured_media
+  assign product_url = product_url | default: product.url
+-%}
+{%- if featured_media -%}
+  {% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+  {%- liquid
+    assign image = featured_media
+    assign image_alt = image.alt | default: product.title
+  -%}
+  <img
+    srcset="
+      {%- if image.width >= 165 -%}{{ image | image_url: width: 165 }} 165w,{%- endif -%}
+      {%- if image.width >= 360 -%}{{ image | image_url: width: 360 }} 360w,{%- endif -%}
+      {%- if image.width >= 533 -%}{{ image | image_url: width: 533 }} 533w,{%- endif -%}
+      {%- if image.width >= 720 -%}{{ image | image_url: width: 720 }} 720w,{%- endif -%}
+      {%- if image.width >= 1000 -%}{{ image | image_url: width: 1000 }} 1000w,{%- endif -%}
+      {%- if image.width >= 1500 -%}{{ image | image_url: width: 1500 }} 1500w,{%- endif -%}
+      {{ image | image_url }} {{ image.width }}w
+    "
+    src="{{ image | image_url: width: 533 }}"
+    sizes="{{ sizes }}"
+    alt="{{ image_alt }}"
+    class="{{ image_class }}"
+    loading="lazy"
+    width="{{ image.width }}"
+    height="{{ image.height }}"
+  >
+  {% comment %}theme-check-enable ImgLazyLoading{% endcomment %}
+  {%- comment -%}
+    Secondary images: when the variant has a SKU, keep only the images whose filename
+    starts with that SKU and order them by the index number in the filename
+    (SKU_1, SKU_2, ...) instead of the Shopify Admin media order. The featured media
+    always stays first. The PDP gallery intentionally keeps the Admin order.
+  {%- endcomment -%}
+  {%- liquid
+    assign product_images = product.media | where: 'media_type', 'image'
+    if featured_media.id != product.featured_media.id
+      assign selected_images = product_images | where: 'id', featured_media.id
+      assign other_images = product_images | reject: 'id', featured_media.id
+      assign product_images = selected_images | concat: other_images
+    endif
+    assign variant_sku = variant.sku | strip | downcase
+    if variant_sku != blank
+      assign sortable_entries = '' | split: ','
+      for media in product_images
+        capture filter_sku
+          render 'product-media-filter-value', media: media, product: product
+        endcapture
+        assign filter_sku = filter_sku | strip | downcase
+        if filter_sku == variant_sku and media.id != featured_media.id
+          capture sort_key
+            render 'product-media-filter-value', media: media, product: product, mode: 'sort_key'
+          endcapture
+          assign entry = sort_key | strip | append: ':' | append: media.id
+          assign entry_array = entry | split: '||'
+          assign sortable_entries = sortable_entries | concat: entry_array
+        endif
+      endfor
+      assign sorted_entries = sortable_entries | sort
+      assign grouped_images = product_images | where: 'id', featured_media.id
+      for entry in sorted_entries
+        assign media_id = entry | split: ':' | last | plus: 0
+        assign media_as_array = product_images | where: 'id', media_id
+        assign grouped_images = grouped_images | concat: media_as_array
+      endfor
+      if grouped_images.size > 1
+        assign product_images = grouped_images
+      else
+        assign enable_secondary_images = 'none'
+      endif
+    endif
+    if product_images[1] == null
+      assign enable_secondary_images = 'none'
+    endif
+  -%}
+  {%- unless enable_secondary_images == 'none' -%}
+    {%- if enable_secondary_images == 'second' -%}
+      {%- liquid
+        assign image = product_images[1]
+        assign image_alt = image.alt | default: product.title
+      -%}
+      <img
+        {% if enable_mobile_image_toggle == true %}data-card-secondary-image{% endif %}
+        srcset="
+          {%- if image.width >= 165 -%}{{ image | image_url: width: 165 }} 165w,{%- endif -%}
+          {%- if image.width >= 360 -%}{{ image | image_url: width: 360 }} 360w,{%- endif -%}
+          {%- if image.width >= 533 -%}{{ image | image_url: width: 533 }} 533w,{%- endif -%}
+          {%- if image.width >= 720 -%}{{ image | image_url: width: 720 }} 720w,{%- endif -%}
+          {%- if image.width >= 1000 -%}{{ image | image_url: width: 1000 }} 1000w,{%- endif -%}
+          {%- if image.width >= 1500 -%}{{ image | image_url: width: 1500 }} 1500w,{%- endif -%}
+          {{ image | image_url }} {{ image.width }}w
+        "
+        src="{{ image | image_url: width: 533 }}"
+        sizes="{{ sizes }}"
+        alt="{{ image_alt }}"
+        class="{{ image_class }}"
+        loading="lazy"
+        width="{{ image.width }}"
+        height="{{ image.height }}"
+      >
+    {%- elsif enable_secondary_images == 'carousel' -%}
+      {%- liquid
+        assign slider_id = section_id | append: '-' | append: product.id
+        assign max_images = 5
+      -%}
+      <secondary-images class="secondary-images block absolute inset-0 w-full h-full" data-max-images="{{ max_images }}">
+        <template>
+          <div
+            class="carousel absolute inset-0 w-full h-full"
+            loaded="true"
+            data-swiper='
+              {
+                "observer": true,
+                "observeParents": false,
+                "observeSlideChildren": true,
+                "preloadImages": false,
+                "direction": "horizontal",
+                "loop": false,
+                "watchSlidesProgress": true,
+                "speed": 500,
+                "slidesPerView": 1,
+                "autoplay": false,
+                "mousewheel": {
+                  "forceToAxis": true
+                },
+                "normalizeSlideIndex": true
+              }
+            '
+            id="Slider-{{ slider_id }}"
+            data-slider-id="{{ slider_id }}"
+          >
+            <div class="swiper col-1 w-full h-full">
+              <div class="swiper-wrapper">
+                {%- for media in product_images limit: max_images -%}
+                  {%- if media.media_type != 'image' -%}
+                    {%- continue -%}
+                  {%- endif -%}
+                  <div class="swiper-slide" data-media-id="{{ media.id }}">
+                    <div class="media media--height">
+                      {%- assign image_alt = media.alt | default: product.title -%}
+                      <img
+                        srcset="
+                          {%- if media.width >= 165 -%}{{ media | image_url: width: 165 }} 165w,{%- endif -%}
+                          {%- if media.width >= 360 -%}{{ media | image_url: width: 360 }} 360w,{%- endif -%}
+                          {%- if media.width >= 533 -%}{{ media | image_url: width: 533 }} 533w,{%- endif -%}
+                          {%- if media.width >= 720 -%}{{ media | image_url: width: 720 }} 720w,{%- endif -%}
+                          {%- if media.width >= 1000 -%}{{ media | image_url: width: 1000 }} 1000w,{%- endif -%}
+                          {%- if media.width >= 1500 -%}{{ media | image_url: width: 1500 }} 1500w,{%- endif -%}
+                          {{ media | image_url }} {{ media.width }}w
+                        "
+                        src="{{ media | image_url: width: 533 }}"
+                        sizes="{{ sizes }}"
+                        alt="{{ image_alt }}"
+                        class="{{ image_class }}"
+                        loading="lazy"
+                        width="{{ media.width }}"
+                        height="{{ media.height }}"
+                      >
+                    </div>
+                  </div>
+                {%- endfor -%}
+              </div>
+              {% render 'slider-controls',
+                slide_arrows: 'hide_mobile',
+                arrows_type: 'icon-small-arrow',
+                navigation_class: '',
+                slide_dots: 'hide_desktop',
+                pagination_class: '',
+                slider_id: slider_id
+              %}
+              <a
+                class="secondary-images__link"
+                href="{{ product_url }}"
+              >
+                <span class="visually-hidden">{{ product.title | escape }}</span>
+              </a>
+            </div>
+          </div>
+        </template>
+      </secondary-images>
+    {%- endif -%}
+  {%- endunless -%}
+{%- else -%}
+  {%- assign placeholder_image = settings.product_placeholder_image -%}
+  {%- render 'placeholder-image',
+    placeholder_image: placeholder_image,
+    placeholder_default: placeholder,
+    placeholder_alt: product.title,
+    class: image_class,
+    loading: 'lazy',
+    sizes: sizes,
+    widths: '165, 360, 533, 720, 1420, 1000, 1500',
+    default_width: 533
+  -%}
+{%- endif -%}

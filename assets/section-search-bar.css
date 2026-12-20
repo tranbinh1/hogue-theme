@@ -1,0 +1,6 @@
+@media screen and (max-width: 1032px) {
+  .section__search-bar .search-form__form{
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

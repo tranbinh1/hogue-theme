@@ -1,0 +1,402 @@
+{{ 'section-az-brands.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign section_width = section.settings.section_width
+  if section_width == 'custom'
+    assign customize_width = section.settings.customize_width
+  endif
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign padding_top_mobile = section.settings.padding_top_mobile
+  assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+  assign enable_instant_search = section.settings.enable_instant_search
+  assign hide_empty_group = section.settings.hide_empty_group
+  assign custom_vendors_list = section.settings.custom_vendors_list
+  assign alphabet_array = 'A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z|#' | split: '|'
+  assign alphabet_characters = 'abcdefghijklmnopqrstuvwxyz'
+  assign vendor_list = shop.vendors
+  if custom_vendors_list != blank
+    assign custom_vendor_lines = custom_vendors_list | newline_to_br | strip_newlines | split: '<br />'
+    assign vendor_list = vendor_list | concat: custom_vendor_lines
+  endif
+  assign vendor_list = vendor_list | uniq | sort_natural
+  assign available_group_codes = '|'
+  assign enable_custom_colors = section.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = section.settings.background
+    assign background_gradient = section.settings.background_gradient | default: background_color
+    assign text_color = section.settings.text_color
+  endif
+-%}
+{%- capture brand_groups -%}
+  {%- for letter in alphabet_array -%}
+    {%- liquid
+      assign group_code = letter | downcase
+      if letter == '#'
+        assign group_code = 'special'
+      endif
+      assign group_has_vendors = false
+    -%}
+    {%- capture group_items -%}
+      {%- for vendor in vendor_list -%}
+        {%- liquid
+          assign vendor_name = vendor | strip
+          assign vendor_initial = vendor_name | slice: 0 | downcase
+          assign vendor_group_code = vendor_initial
+          unless alphabet_characters contains vendor_initial
+            assign vendor_group_code = 'special'
+          endunless
+        -%}
+        {%- if vendor_name != blank and vendor_group_code == group_code -%}
+          {%- assign group_has_vendors = true -%}
+          <li data-brand-name="{{ vendor_name | downcase | escape }}">
+            <div>
+              <a href="{{ vendor_name | url_for_vendor }}" class="az-brands__link link link--text link--hover">
+                <span>{{ vendor_name | escape }}</span>
+              </a>
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if group_has_vendors -%}
+      {%- assign available_group_codes = available_group_codes | append: group_code | append: '|' -%}
+    {%- endif -%}
+    <div
+      class="az-brands__group{% if hide_empty_group and group_has_vendors == false %} hidden{% endif %} grid__item"
+      data-group="{{ group_code }}"
+      data-filter="{{ group_code }}"
+    >
+      <h3 class="az-brands__group-title h3 text-body text-thickness-bold left">{{ letter }}</h3>
+      <ul class="az-brands__group-list flex flex-column gap-small list-unstyled" role="list">
+        {{- group_items -}}
+      </ul>
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+<div
+  class="section__az-brands spacing spacing-mobile gradient"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    {% endif %}
+  "
+>
+  <div
+    class="page-width page-width--{{ section_width }}"
+    {% if section_width == 'custom' %}
+      style="--page-width: {{ customize_width }}px;"
+    {% endif %}
+  >
+    <div class="section__main max-w-full">
+      <az-brands
+        class="az-brands block"
+        data-section="{{ section.id }}"
+        data-hide-empty-groups="{{ hide_empty_group }}"
+      >
+        {%- if enable_instant_search -%}
+          {%- liquid
+            assign instant_search_placeholder = section.settings.instant_search_placeholder
+            assign instant_search_cancel = section.settings.instant_search_cancel
+          -%}
+          <div class="az-brands__search no-js-hidden">
+            <div class="az-brands__search-field field">
+              <label
+                class="az-brands__search-label field__label visually-hidden"
+                for="SEARCH-INSTANT-{{ section.id }}"
+                >{{ 'az_brands.search.label' | t }}</label
+              >
+              <input
+                type="search"
+                id="SEARCH-INSTANT-{{ section.id }}"
+                class="az-brands__search-input field__input"
+                placeholder="{{ instant_search_placeholder | escape }}"
+                name="SEARCH-INSTANT-{{ section.id }}"
+                value=""
+              >
+              {%- if instant_search_cancel != blank -%}
+                <button
+                  type="reset"
+                  class="az-brands__search-reset reset__button link link--text link--hover appearance-none text-body text-xsmall hidden"
+                >
+                  <span>{{ instant_search_cancel | escape }}</span>
+                </button>
+                <span
+                  class="az-brands__search-button field__button button button--transparent button--icon"
+                  aria-hidden="true"
+                >
+                  <span class="svg-wrapper inline-flex items-center">
+                    <svg class="icon icon-search" aria-hidden="true" focusable="false"><use href="#icon-search"></svg>
+                  </span>
+                </span>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+        <nav class="az-brands__navigation no-js-hidden" aria-label="{{ 'az_brands.search.label' | t }}">
+          <ul class="az-brands__list flex flex-nowrap items-center list-unstyled" role="list">
+            <li class="az-brands__list-item active" data-navigation="all">
+              <button
+                class="az-brands__button text-body center uppercase appearance-none relative cursor-pointer"
+                type="button"
+                data-filter-button="all"
+                aria-pressed="true"
+              >
+                {{ 'az_brands.all' | t }}
+              </button>
+            </li>
+            {%- for letter in alphabet_array -%}
+              {%- liquid
+                assign navigation_code = letter | downcase
+                if letter == '#'
+                  assign navigation_code = 'special'
+                endif
+              -%}
+              {%- capture navigation_lookup -%}|{{ navigation_code }}|{%- endcapture -%}
+              {%- assign group_is_available = false -%}
+              {%- if available_group_codes contains navigation_lookup -%}
+                {%- assign group_is_available = true -%}
+              {%- endif -%}
+              <li
+                class="az-brands__list-item{% unless group_is_available %} disable{% else %} visible{% endunless %}"
+                data-navigation="{{ navigation_code }}"
+              >
+                <button
+                  class="az-brands__button text-body center uppercase appearance-none relative cursor-pointer"
+                  type="button"
+                  data-filter-button="{{ navigation_code }}"
+                  aria-pressed="false"
+                  {% unless group_is_available %}disabled{% endunless %}
+                >
+                  {{ letter }}
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+        <div class="az-brands__groups grid grid--4-col grid--1-col-mobile grid--2-col-tablet">
+          {{- brand_groups -}}
+        </div>
+      </az-brands>
+    </div>
+  </div>
+</div>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": {{ canonical_url | json }},
+    "name": "Brands",
+    "itemListElement": [
+      {%- liquid
+        assign schema_position = 0
+        assign schema_separator = ''
+      -%}
+      {%- for vendor in vendor_list -%}
+        {%- assign vendor_name = vendor | strip -%}
+        {%- if vendor_name != blank -%}
+          {%- assign schema_position = schema_position | plus: 1 -%}
+          {{- schema_separator -}}
+          {
+            "@type": "ListItem",
+            "name": {{ vendor_name | json }},
+            "position": {{ schema_position }},
+            "url": {{ vendor_name | url_for_vendor | prepend: shop.url | json }}
+          }
+          {%- assign schema_separator = ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+    ]
+  }
+</script>
+{%- liquid
+  assign files = 'az-brands.js' | split: ','
+  render 'theme-loader', files: files
+-%}
+{% schema %}
+{
+  "name": "AZ Brands",
+  "tag": "section",
+  "class": "section section-az-brands",
+  "limit": 1,
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popup",  "custom.menu"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "options": [
+        {
+          "value": "default",
+          "label": "Page width"
+        },
+        {
+          "value": "full",
+          "label": "Full width"
+        },
+        {
+          "value": "custom",
+          "label": "Customized width"
+        }
+      ],
+      "default": "default",
+      "label": "Section width"
+    },
+    {
+      "type": "range",
+      "id": "customize_width",
+      "min": 800,
+      "max": 1800,
+      "step": 10,
+      "default": 800,
+      "unit": "px",
+      "label": "Customize width",
+      "visible_if": "{{ section.settings.section_width == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "AZ layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_instant_search",
+      "label": "Enable instant search",
+      "info": "Enable instant search for the vendors",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "instant_search_placeholder",
+      "label": "Placeholder for instant search",
+      "default": "Search for a brand",
+      "visible_if": "{{ section.settings.enable_instant_search == true }}"
+    },
+    {
+      "type": "text",
+      "id": "instant_search_cancel",
+      "label": "Text for instant search cancel button",
+      "default": "Cancel",
+      "visible_if": "{{ section.settings.enable_instant_search == true }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_empty_group",
+      "label": "Hide empty group",
+      "default": false
+    },
+    {
+      "type": "textarea",
+      "id": "custom_vendors_list",
+      "label": "Custom list of vendors",
+      "placeholder": "vendor 1\nvendor 2\nvendor 3"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "AZ Brands",
+      "category": "Brand",
+      "settings": {
+        "section_width": "default",
+        "customize_width": 800,
+        "enable_instant_search": true,
+        "instant_search_placeholder": "Search for a brand",
+        "instant_search_cancel": "Clear",
+        "hide_empty_group": false,
+        "custom_vendors_list": "",
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 24
+      }
+    }
+  ]
+}
+{% endschema %}

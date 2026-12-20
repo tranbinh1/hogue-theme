@@ -1,0 +1,98 @@
+{% comment %}
+  Renders a text card
+
+  Accepts:
+  - block: {Object} Block Liquid object (optional)
+
+  Usage:
+  {% render 'card-text', card_text: block.settings %}
+{% endcomment %}
+{%- liquid
+  assign desktop_content_alignment = card_text.desktop_content_alignment
+  assign mobile_content_alignment = card_text.mobile_content_alignment
+  assign enable_custom_colors = card_text.enable_custom_colors
+  if enable_custom_colors
+    assign text_color = card_text.text_color
+    assign background_color = card_text.background
+    assign background_gradient = card_text.background_gradient | default: background_color
+  endif
+-%}
+<div class="card-wrapper relative">
+  <div
+    class="card card-text"
+    {%- if enable_custom_colors -%}
+      style="
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      "
+    {%- endif -%}
+  >
+    <div class="card__inner relative">
+      <div class="card__content card__content--center flex flex-column {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">
+        <div class="card__information w-full">
+          {%- if card_text.heading != blank -%}
+            {%- liquid
+              assign heading_size_desktop = card_text.heading_size_desktop
+              assign heading_size_mobile = card_text.heading_size_mobile
+              assign heading_size_tablet = heading_size_desktop | times: 0.7 | round | at_least: heading_size_mobile
+              if enable_custom_colors
+                assign heading_color = card_text.heading_color
+              endif
+            -%}
+            <h3
+              class="card__heading"
+              style="
+                --card-heading-font-size-desktop: {{ heading_size_desktop }}px;
+                --card-heading-font-size-tablet: {{ heading_size_tablet }}px;
+                --card-heading-font-size-mobile: {{ heading_size_mobile }}px;
+                {% if enable_custom_colors %}
+                  --text-color: rgb({{ heading_color.rgba }});
+                {% endif %}
+              "
+            >{{ card_text.heading }}</h3>
+          {%- endif -%}
+          {%- if card_text.description != blank -%}
+            {%- liquid
+              assign text_size_desktop = card_text.text_size_desktop
+              assign text_size_mobile = card_text.text_size_mobile
+              assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+              if enable_custom_colors
+                assign text_color = card_text.text_color
+              endif
+            -%}
+            <div class="card__text text-ellipsis inline-{{ desktop_content_alignment }} inline-{{ mobile_content_alignment }}-small">
+              {%- capture text_style -%}
+                style="
+                  --text-size-desktop: {{ text_size_desktop }}px;
+                  --text-size-tablet: {{ text_size_tablet }}px;
+                  --text-size-mobile: {{ text_size_mobile }}px;
+                  {% if enable_custom_colors %}
+                    --text-color: rgb({{ text_color.rgba }});
+                  {% endif %}
+                "
+              {%- endcapture -%}
+              {% render 'text', text: card_text.description, text_class: 'text-size', text_style: text_style %}
+            </div>
+          {%- endif -%}
+          {%- if card_text.button_label != blank -%}
+            <div class="card__buttons">
+              <div class="card__button">
+                {% render 'button',
+                  button_label: card_text.button_label,
+                  button_link: card_text.button_link,
+                  button_type: card_text.button_type,
+                  button_style: card_text.button_style,
+                  button_size: card_text.button_size,
+                  button_shape: card_text.button_shape,
+                  button_outlined: card_text.button_outlined,
+                  button_class: ''
+                %}
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

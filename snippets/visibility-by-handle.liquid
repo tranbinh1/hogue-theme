@@ -1,0 +1,51 @@
+{%- doc -%}
+  Outputs "hidden" when the current page/collection should not render the calling section.
+  Entries are one per line, in the format pages/handle or collections/handle (singular page/, collection/ also accepted).
+  The hide list takes priority over the show list. An empty show list means "show everywhere".
+
+  @param {string} [hide_on_handles] - Pages/collections where the section is hidden.
+  @param {string} [show_on_handles] - When filled, the section renders only on these pages/collections.
+
+  @example
+  {%- capture visibility -%}
+    {%- render 'visibility-by-handle', hide_on_handles: section.settings.hide_on_handles, show_on_handles: section.settings.show_on_handles -%}
+  {%- endcapture -%}
+  {%- unless visibility contains 'hidden' -%}...{%- endunless -%}
+{%- enddoc -%}
+{%- liquid
+  assign current_handle = ''
+  if template.name == 'collection'
+    assign current_handle = 'collection/' | append: collection.handle
+  elsif template.name == 'page'
+    assign current_handle = 'page/' | append: page.handle
+  endif
+
+  assign is_hidden = false
+  assign hide_entries = hide_on_handles | downcase | replace: 'collections/', 'collection/' | replace: 'pages/', 'page/' | newline_to_br | split: '<br />'
+  for hide_entry in hide_entries
+    assign clean_entry = hide_entry | strip
+    if clean_entry != blank and clean_entry == current_handle
+      assign is_hidden = true
+    endif
+  endfor
+
+  assign has_show_list = false
+  assign show_match = false
+  assign show_entries = show_on_handles | downcase | replace: 'collections/', 'collection/' | replace: 'pages/', 'page/' | newline_to_br | split: '<br />'
+  for show_entry in show_entries
+    assign clean_entry = show_entry | strip
+    if clean_entry != blank
+      assign has_show_list = true
+      if clean_entry == current_handle
+        assign show_match = true
+      endif
+    endif
+  endfor
+  if has_show_list and show_match == false
+    assign is_hidden = true
+  endif
+
+  if is_hidden
+    echo 'hidden'
+  endif
+-%}

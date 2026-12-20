@@ -1,0 +1,255 @@
+{%- if block.settings.keyword_list != blank or block.settings.link_list != blank or block.settings.collection_list != blank -%}
+  {%- liquid
+    assign keyword_list = block.settings.keyword_list | newline_to_br | split: '<br />'
+    assign link_list = block.settings.link_list
+    assign collection_list = block.settings.collection_list
+    assign padding_top = block.settings.padding_top
+    assign padding_bottom = block.settings.padding_bottom
+    assign padding_top_mobile = block.settings.padding_top_mobile
+    assign padding_bottom_mobile = block.settings.padding_bottom_mobile
+    assign enable_custom_colors = block.settings.enable_custom_colors
+    if enable_custom_colors
+      assign background_color = block.settings.background
+      assign background_gradient = block.settings.background_gradient | default: background_color
+      assign text_color = block.settings.text_color
+    endif
+    assign desktop_content_alignment = block.settings.desktop_content_alignment
+    assign mobile_content_alignment = block.settings.mobile_content_alignment
+    assign text = block.settings.text
+    assign text_size_desktop = block.settings.text_size_desktop
+    assign text_size_mobile = block.settings.text_size_mobile
+    assign text_size_tablet = text_size_desktop | times: 0.7 | round | at_least: text_size_mobile
+  -%}
+  <div
+    class="search-suggestion__block element-spacing"
+    {{ block.shopify_attributes }}
+    style="
+      --padding-top: {{ padding_top }}px;
+      --padding-bottom: {{ padding_bottom }}px;
+      --padding-top-mobile: {{ padding_top_mobile }}px;
+      --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+      {% if enable_custom_colors %}
+        --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+        --gradient-background: {{ background_gradient }};
+        --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+      {% endif %}
+    "
+  >
+    {%- if text != blank -%}
+      <div class="keyword-list__text {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small">
+      {%- capture text_style -%}
+        style="
+          --text-size-desktop: {{ text_size_desktop }}px;
+          --text-size-tablet: {{ text_size_tablet }}px;
+          --text-size-mobile: {{ text_size_mobile }}px;
+        "
+      {%- endcapture -%}
+      {% render 'text', text: text, text_class: 'text-size', text_style: text_style %}
+      </div>
+    {%- endif -%}
+    <ul
+      class="keyword-list flex flex-wrap justify-{{ desktop_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }} justify-{{ mobile_content_alignment | replace: 'left', 'start' | replace: 'right', 'end' }}-small gap-small list-unstyled"
+      role="list"
+    >
+      {%- for keyword in keyword_list -%}
+        <li class="keyword-list__item" role="listitem">
+          <a
+            href="{{ routes.search_url }}?options%5Bprefix%5D=last&q={{ keyword | strip | split: ' ' | join: '+' }}"
+            class="button button--secondary button--xsmall"
+          >
+            <span>{{ keyword }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+      {%- for link in link_list.links -%}
+        <li class="keyword-list__item" role="listitem">
+          <a
+            href="{{ link.url }}"
+            class="button button--secondary button--xsmall"
+          >
+            <span>{{ link.title }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+      {%- for collection in collection_list -%}
+        <li class="keyword-list__item" role="listitem">
+          <a
+            href="{{ collection.url }}"
+            class="button button--secondary button--xsmall"
+          >
+            <span>{{ collection.title }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Search keyword",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Keyword list"
+    },
+    {
+      "type": "textarea",
+      "id": "keyword_list",
+      "default": "Keyword 1\nKeyword 2\nKeyword 3",
+      "label": "Keyword suggestions",
+      "info": "Each keyword must be in its own line. (e.g: Keyword 1, Keyword 2, Keyword 3)",
+      "placeholder": "Keyword 1\nKeyword 2\nKeyword 3"
+    },
+    {
+      "type": "header",
+      "content": "Link list"
+    },
+    {
+      "type": "link_list",
+      "id": "link_list",
+      "default": "main-menu",
+      "label": "Choose a menu",
+      "info": "Displays only top-level menu items. To add a menu, go to your [menus](/admin/content/menus)"
+    },
+    {
+      "type": "header",
+      "content": "Collection list"
+    },
+    {
+      "type": "collection_list",
+      "id": "collection_list",
+      "label": "List of collections",
+      "limit": 12
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "default": "<p>Share information about your brand with your customers. Describe a product, make announcements, or welcome customers to your store.</p>",
+      "label": "Content"
+    },
+    {
+      "type": "range",
+      "id": "text_size_desktop",
+      "default": 16,
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "label": "Text size on desktop",
+      "unit": "px",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "range",
+      "id": "text_size_mobile",
+      "default": 16,
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "label": "Text size on mobile",
+      "unit": "px",
+      "visible_if": "{{ block.settings.text != blank }}"
+    },
+    {
+      "type": "header",
+      "content": "Alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "left",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "left",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000",
+      "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on desktop",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Search keyword"
+    }
+  ]
+}
+{% endschema %}

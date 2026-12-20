@@ -1,0 +1,81 @@
+{%- if block.settings.menu != blank -%}
+  {%- liquid
+    assign element_tag = 'div'
+    assign menu = block.settings.menu
+    assign heading = block.settings.heading | default: menu.title
+    assign enable_collapsible_content = block.settings.enable_collapsible_content
+    if enable_collapsible_content
+      assign element_tag = 'details-disclosure'
+    endif
+  -%}
+  <{{ element_tag }}
+    class="footer-block footer-block--menu block w-full"
+    {% if enable_collapsible_content %}
+      data-breakpoint="small"
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    {%- if enable_collapsible_content -%}
+    <details class="footer-block__details" open>
+      <summary class="footer-block__summary pointer-events-none list-unstyled">
+        <h2 class="footer-block__heading inline-richtext">
+          {{ heading }}
+          <span class="icon color-current absolute right-0 medium-hide large-up-hide"></span>
+        </h2>
+        {% comment %} <svg class="icon icon-caret medium-hide large-up-hide" aria-hidden="true" focusable="false">
+          <use href="#icon-caret"></use>
+        </svg> {% endcomment %}
+      </summary>
+    {%- else -%}
+      <h2 class="footer-block__heading inline-richtext">{{ heading }}</h2>
+    {%- endif -%}
+      <div class="footer-block__details-content">
+        <ul class="footer-block__list flex flex-column gap-medium list-unstyled" role="list">
+          {%- for link in menu.links -%}
+            <li>
+              <a href="{{ link.url }}" class="link link--hover link--text list-menu__item footer-block__link">
+                <span>{{ link.title }}</span>
+                {%- if link.data_sharing_opt_out_icon -%}{{ link.data_sharing_opt_out_icon }}{%- endif -%}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- if enable_collapsible_content -%}
+      </details>
+    {%- endif -%}
+  </{{ element_tag }}>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Links list",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_collapsible_content",
+      "default": true,
+      "label": "Enable collapsible content",
+      "info": "Only visible on mobile"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Quick links",
+      "label": "Heading"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "footer",
+      "label": "Choose a menu",
+      "info": "Displays only top-level menu items. To add a menu, go to your [menus](/admin/content/menus)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Links list"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,289 @@
+{% comment %}
+  Renders a header drawer menu for mobile and desktop.
+
+  Usage:
+  {% render 'menu-drawer' %}
+{% endcomment %}
+{%- liquid
+  capture dropdown_icon
+    echo '<svg class="icon icon-caret" aria-hidden="true" focusable="false"><use href="#icon-link-caret"></svg>'
+  endcapture
+  capture back_icon
+    echo '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-back"></svg>'
+  endcapture
+  if drawer_logo == blank and drawer_logo_svg == blank
+    assign drawer_logo = settings.logo
+    assign drawer_logo_svg = settings.logo_svg
+    assign drawer_logo_width = settings.logo_width | default: 200
+  endif
+  assign drawer_logo_width = drawer_logo_width | default: 200
+  assign drawer_logo_url = drawer_logo_url | default: routes.root_url
+  assign drawer_heading = 'header.menu' | t
+-%}
+<menu-drawer class="menu-drawer drawer drawer--right{% if is_hogue_hunting %} menu-drawer--hogue-hunting{% endif %}" id="Menu-Drawer">
+  <div class="drawer__container">
+    <div id="Drawer-Overlay-Menu" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+    <div
+      class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ drawer_heading }}"
+      tabindex="-1"
+    >
+      <div class="menu-drawer__header drawer__header flex align-center{% if is_hogue_hunting %} menu-drawer__header--hogue-hunting{% endif %}">
+        <a href="{{ drawer_logo_url }}" class="menu-drawer__logo link link--text focus-inset" aria-label="{{ shop.name | escape }}">
+          {%- if drawer_logo_svg != blank -%}
+            {% render 'logo',
+              logo_type: 'icon',
+              logo: drawer_logo_svg,
+              logo_width: '',
+              logo_class: ''
+            %}
+          {%- elsif drawer_logo != blank -%}
+            {% render 'logo',
+              logo_type: 'image',
+              logo: drawer_logo,
+              logo_width: drawer_logo_width,
+              logo_class: 'menu-drawer__logo-image max-w-full h-auto motion-reduce'
+            %}
+          {%- else -%}
+            <span class="menu-drawer__logo-text">{{ shop.name }}</span>
+          {%- endif -%}
+        </a>
+
+        <div class="menu-drawer__header-actions flex align-center">
+          <button
+            type="button"
+            class="menu-drawer__header-action menu-drawer__search appearance-none cursor-pointer color-current focus-inset"
+            data-menu-drawer-action="search"
+            data-fallback-url="{{ routes.search_url }}"
+            aria-label="{{ 'search.search' | t }}"
+          >
+            <span class="svg-wrapper inline-flex items-center">
+              <svg class="icon icon-search" aria-hidden="true" focusable="false"><use href="#icon-search"></svg>
+            </span>
+          </button>
+          {%- if settings.enable_cart_drawer -%}
+            <button
+              type="button"
+              class="menu-drawer__header-action menu-drawer__cart appearance-none cursor-pointer color-current focus-inset"
+              data-menu-drawer-action="cart"
+              data-fallback-url="{{ routes.cart_url }}"
+              aria-label="{{ 'cart.title' | t }}"
+            >
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon-cart" aria-hidden="true" focusable="false"><use href="#icon-cart"></svg>
+              </span>
+              {%- if cart.item_count < 100 -%}
+                {% render 'cart-count-bubble' %}
+              {%- endif -%}
+            </button>
+          {%- else -%}
+            <a href="{{ routes.cart_url }}" class="menu-drawer__header-action menu-drawer__cart link link--text color-current focus-inset" aria-label="{{ 'cart.title' | t }}">
+              <span class="svg-wrapper inline-flex items-center">
+                <svg class="icon icon-cart" aria-hidden="true" focusable="false"><use href="#icon-cart"></svg>
+              </span>
+              {%- if cart.item_count < 100 -%}
+                {% render 'cart-count-bubble' %}
+              {%- endif -%}
+            </a>
+          {%- endif -%}
+          <button type="button" class="menu-drawer__close drawer__close appearance-none cursor-pointer color-current focus-inset" onclick="this.closest('menu-drawer').close()" aria-label="{{ 'accessibility.close' | t }}">
+            <span class="menu-drawer__close-text">{{ 'accessibility.close' | t }}</span>
+            <span class="svg-wrapper inline-flex items-center">
+              <svg aria-hidden="true" focusable="false" class="icon icon-close"><use href="#icon-close"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="drawer__wrapper drawer__wrapper--full flex flex-column flex-full">
+        <template class="template-drawer">
+          <nav class="menu-drawer__navigation flex flex-column h-auto grow-full">
+            <ul class="menu-drawer__menu list-menu list-menu--lv1 scroll-visible scrollbar-none h-full list-unstyled" role="list" data-menu-details-parent>
+              {%- for link in menu.links -%}
+                <li>
+                  {%- if link.links != blank -%}
+                    <menu-details class="menu-details block" data-menu-drawer-item="{{ link.handle }}">
+                      <details id="Details-menu-drawer-menu-item-{{ forloop.index }}" class="menu-drawer__dropdown">
+                        <summary
+                          id="MenuDrawer-{{ link.handle }}"
+                          class="menu-drawer__menu-item menu-drawer__menu-item--split list-menu__item list-menu__item--lv1 link link--text list-unstyled focus-inset"
+                          aria-expanded="false"
+                          aria-controls="link-{{ link.handle | escape }}"
+                        >
+                          <span class="menu-drawer__menu-link">{{- link.title | escape -}}</span>
+                          {{ dropdown_icon }}
+                        </summary>
+                        <div
+                          id="link-{{ link.handle | escape }}"
+                          class="menu-drawer__submenu gradient motion-reduce"
+                          tabindex="-1"
+                        >
+                          <div class="menu-drawer__heading sticky top-0 w-full">
+                            <button type="button" class="menu-drawer__button flex align-center relative w-full left appearance-none cursor-pointer">
+                              <span class="svg-wrapper inline-flex items-center center">{{ back_icon }}</span>
+                              <span>{{ link.title | escape }}</span>
+                            </button>
+                          </div>
+                          <ul class="menu-drawer__menu list-menu list-menu--lv2 relative h-full scroll-visible scrollbar-none list-unstyled" role="list" tabindex="-1">
+                            {%- for childlink in link.links -%}
+                              <li>
+                                {%- if childlink.links == blank -%}
+                                  <a
+                                    id="MenuDrawer-{{ link.handle }}-{{ childlink.handle }}"
+                                    href="{% render 'hunting-url', url: childlink.url %}"
+                                    class="menu-drawer__menu-item list-menu__item list-menu__item--lv2 link link--text focus-inset"
+                                    {% if childlink.current %}
+                                      aria-current="page"
+                                    {% endif %}
+                                  >
+                                    <span>{{- childlink.title | escape -}}</span>
+                                  </a>
+                                {%- else -%}
+                                  <menu-disclosure class="menu-disclosure" data-menu-drawer-item="{{ childlink.handle }}">
+                                    <details
+                                      id="Details-menu-drawer-{{ link.handle }}-{{ childlink.handle }}"
+                                      class="menu-drawer__dropdown"
+                                    >
+                                      <summary
+                                        id="MenuDrawer-{{ link.handle }}-{{ childlink.handle }}"
+                                        class="menu-drawer__menu-item menu-drawer__menu-item--split list-menu__item list-menu__item--lv2 link link--text focus-inset"
+                                      >
+                                        <span class="menu-drawer__menu-link">{{- childlink.title | escape -}}</span>
+                                        {{ dropdown_icon }}
+                                      </summary>
+                                      <div
+                                        id="childlink-{{ childlink.handle | escape }}"
+                                        class="menu-drawer__submenu gradient motion-reduce"
+                                      >
+                                        <ul class="menu-drawer__menu list-menu list-menu--lv3 relative h-full list-unstyled" role="list" tabindex="-1">
+                                          {%- for grandchildlink in childlink.links -%}
+                                            {%- liquid
+                                              assign grandchildlink_object = grandchildlink.object
+                                              assign grandchildlink_url = grandchildlink.url | downcase
+                                              if grandchildlink_object == blank and grandchildlink_url contains '/products/'
+                                                assign linked_product_handle = grandchildlink_url | split: '?' | first | split: '#' | first | split: '/products/' | last | split: '/' | first | handleize
+                                                assign grandchildlink_object = all_products[linked_product_handle]
+                                              endif
+                                              assign grandchildlink_image = grandchildlink_object.metafields.custom.menu_thumbnail.value | default: grandchildlink_object.featured_image | default: grandchildlink_object.image
+                                              assign grandchildlink_description = grandchildlink_object.metafields.custom.sub_name.value
+                                              assign grandchildlink_variant = blank
+                                              if grandchildlink_url contains 'variant='
+                                                assign grandchildlink_variant_id = grandchildlink_url | split: 'variant=' | last | split: '&' | first
+                                                for variant in grandchildlink_object.variants
+                                                  assign current_variant_id = variant.id | append: ''
+                                                  if current_variant_id == grandchildlink_variant_id
+                                                    assign grandchildlink_variant = variant
+                                                    break
+                                                  endif
+                                                endfor
+                                              endif
+                                              if grandchildlink_variant != blank
+                                                assign grandchildlink_variant_image = grandchildlink_variant.metafields.custom.menu_thumbnail.value | default: grandchildlink_variant.featured_image
+                                                assign grandchildlink_image = grandchildlink_variant_image | default: grandchildlink_image
+                                              endif
+                                              assign grandchildlink_type = grandchildlink.type
+                                              if grandchildlink_url contains 'variant='
+                                                assign grandchildlink_type = 'variant'
+                                              elsif grandchildlink_url contains '/products/'
+                                                assign grandchildlink_type = 'product'
+                                              elsif grandchildlink.type == 'product_link'
+                                                assign grandchildlink_type = 'product'
+                                              endif
+                                            -%}
+                                            <li class="menu-drawer__model-item" data-type="{{ grandchildlink_type }}" data-text="{{ grandchildlink_object.id }}">
+                                              <a
+                                                id="MenuDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                                href="{% render 'hunting-url', url: grandchildlink.url %}"
+                                                class="menu-drawer__menu-item menu-drawer__model-link list-menu__item list-menu__item--lv3 link link--text focus-inset"
+                                                {% if grandchildlink.current %}
+                                                  aria-current="page"
+                                                {% endif %}
+                                              >
+                                                {%- if grandchildlink_image != blank -%}
+                                                  {%- liquid
+                                                    assign image_width = 160
+                                                    assign image_height = image_width | divided_by: grandchildlink_image.aspect_ratio | ceil
+                                                  -%}
+                                                  <div class="menu-drawer__model-media">
+                                                    {% render 'image',
+                                                      image: grandchildlink_image,
+                                                      class: 'menu-drawer__model-image motion-reduce',
+                                                      loading: 'lazy',
+                                                      image_width: image_width,
+                                                      image_height: image_height,
+                                                      widths: '80, 120, 160, 240, 320',
+                                                      sizes: '(max-width: 1032px) 120px, 160px',
+                                                      default_width: 320
+                                                    %}
+                                                  </div>
+                                                {%- endif -%}
+                                                <div class="menu-drawer__model-content">
+                                                  <span class="menu-drawer__model-title">{{- grandchildlink.title | escape -}}</span>
+                                                  {%- if grandchildlink_description != blank -%}
+                                                    <span class="menu-drawer__model-description">
+                                                      {{- grandchildlink_description | strip_html | escape -}}
+                                                    </span>
+                                                  {%- endif -%}
+                                                </div>
+                                              </a>
+                                            </li>
+                                          {%- endfor -%}
+                                        </ul>
+                                      </div>
+                                    </details>
+                                  </menu-disclosure>
+                                {%- endif -%}
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        </div>
+                      </details>
+                    </menu-details>
+                  {%- else -%}
+                    <a
+                      id="MenuDrawer-{{ link.handle }}"
+                      href="{% render 'hunting-url', url: link.url %}"
+                      class="menu-drawer__menu-item list-menu__item list-menu__item--lv1 link link--text focus-inset"
+                      {% if link.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      <span>{{- link.title | escape -}}</span>
+                    </a>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        </template>
+      </div>
+      {%- if shop.customer_accounts_enabled -%}
+        <div class="drawer__footer sticky top-auto bottom-0 left-0 border-box{% if is_hogue_hunting %} menu-drawer__footer--hogue-hunting{% endif %}">
+          {%- liquid
+            assign account_text = 'customer.account' | t
+            if customer
+              assign account_url = routes.account_url
+            else
+              assign account_url = routes.account_login_url
+            endif
+          -%}
+          <div class="menu-drawer__account flex flex-column w-full">
+            <a href="{{ account_url }}" class="link link--text focus-inset">
+              <span class="svg-wrapper inline-flex items-center relative pointer-events-none">
+                {%- if customer and customer.has_avatar? -%}
+                  {{ customer | avatar }}
+                {%- else -%}
+                  <svg class="icon icon-account" aria-hidden="true" focusable="false">
+                    <use href="#icon-account">
+                  </svg>
+                {%- endif -%}
+              </span>
+              <span class="text">{{ account_text }}</span>
+            </a>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</menu-drawer>

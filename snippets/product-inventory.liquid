@@ -1,0 +1,45 @@
+{%- liquid
+  assign current_variant = variant | default: product.selected_or_first_available_variant
+  if template.suffix == 'hogue-hunting' or template.suffix == 'quick-add-hunting'
+    unless variant_resolved == true and variant != blank
+      capture hunting_nested_variant_id
+        render 'hunting-variant-id', product: product, variant: current_variant
+      endcapture
+      assign hunting_nested_variant_id = hunting_nested_variant_id | strip | plus: 0
+      assign current_variant = product.variants | where: 'id', hunting_nested_variant_id | first
+    endunless
+  endif
+  # Coming soon: read from the selected variant (before the linked master is swapped in).
+  assign is_coming_soon = current_variant.metafields.custom.coming_soon.value
+  # Duplicate SKU: show the master variant's stock.
+  if current_variant.metafields.custom.link_product.value != blank
+    assign current_variant = current_variant.metafields.custom.link_product.value
+  endif
+  assign is_discontinued = current_variant.metafields.custom.discontinued.value
+  if is_coming_soon == true
+    assign inventory_class = 'comingsoon'
+    assign inventory_text = 'products.product.coming_soon' | t
+  elsif is_discontinued == true
+    assign inventory_class = 'discontinued'
+    assign inventory_text = 'products.product.inventory_discontinued' | t
+  elsif current_variant.inventory_management == 'shopify'
+    if current_variant.inventory_quantity > 0
+      assign inventory_class = 'instock'
+      assign inventory_text = 'products.product.inventory_in_stock' | t
+    else
+      if current_variant.inventory_policy == 'continue'
+        assign inventory_class = 'lowstock'
+        assign inventory_text = 'products.product.inventory_backordered' | t
+      else
+        assign inventory_class = 'outofstock'
+        assign inventory_text = 'products.product.inventory_out_of_stock' | t
+      endif
+    endif
+  else
+    assign inventory_class = 'instock'
+    assign inventory_text = 'products.product.inventory_in_stock' | t
+  endif
+-%}
+<div class="product__inventory--text {{ inventory_class }} inline-flex align-center text-body text-small text-thickness-semibold">
+  <span>{{- inventory_text -}}</span>
+</div>

@@ -1,0 +1,177 @@
+.section__media-with-content .more-less-layout:not(.expanded) .more-less-layout__content {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--read-more-lines-mobile, 3);
+  overflow: hidden;
+}
+
+.section__media-with-content .more-less-layout:not(.expanded) .more-less-layout__content::after{
+  content: none;
+}
+
+.section__media-with-content .more-less-layout:not(.expanded) .more-less-layout__content p + p {
+  display: block;
+}
+
+.section__media-with-content .more-less-layout__button.hidden {
+  display: block !important;
+  visibility: hidden;
+}
+
+.section__media-with-content .page-width--full .media-wrapper--style{
+  --media-border-width: 0px;
+  --media-radius: 0px;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__media-with-content .page-width--full .banner__content{
+    padding-left: min(var(--page-padding-inline), 1.6rem);
+    padding-right: min(var(--page-padding-inline), 1.6rem);
+  }
+
+  .section__media-with-content .more-less-layout__button .link{
+    --horizontal-size: 1rem;
+    --vertical-size: .2rem;
+    font-size: 1.6rem;
+    padding-right: 1.8rem;
+  }
+
+  .section__media-with-content .more-less-layout__button .link > span:not(.icon){
+    --text-decoration-thickness: 0.1rem;
+    display: inline;
+    transition: background-size ease-in-out var(--duration-default);
+    background-color: transparent;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% var(--text-decoration-thickness);
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__media-with-content .more-less-layout:not(.expanded) .more-less-layout__content {
+    -webkit-line-clamp: var(--read-more-lines-desktop, 3);
+  }
+
+  .section__media-with-content .banner__media :is(.media-wrapper, .media) {
+    height: 100%;
+  }
+
+  .section__media-with-content .page-width--full .banner.banner--grid .media-wrapper--style,
+  .section__media-with-content .page-width--full .banner.banner--grid .media-wrapper--style::after {
+    border-top-left-radius: 0rem;
+    border-bottom-left-radius: 0rem;
+  }
+
+  .section__media-with-content .page-width--full .banner.banner--grid.grid--reverse-large .media-wrapper--style,
+  .section__media-with-content .page-width--full .banner.banner--grid.grid--reverse-large .media-wrapper--style::after {
+    border-top-left-radius: var(--media-radius);
+    border-bottom-left-radius: var(--media-radius);
+    border-top-right-radius: 0rem;
+    border-bottom-right-radius: 0rem;
+  }
+
+  .section__media-with-content [style*="--desktop-customize-width"] .banner__content {
+    width: calc(min(var(--desktop-customize-width), 50%) - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(min(var(--desktop-customize-width), 50%) - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__media-with-content [style*="--desktop-customize-width"] .banner__media {
+    width: calc(100% - min(var(--desktop-customize-width), 50%) - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(100% - min(var(--desktop-customize-width), 50%) - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__media-with-content .banner__box-wrapper {
+    max-width: min(75rem, calc(100% - var(--page-padding-inline) * 2));
+  }
+
+  .section__media-with-content .banner__box--textbox .banner__box-wrapper,
+  .section__media-with-content [style*="--desktop-customize-width"] .banner__box-wrapper {
+    max-width: 100%;
+  }
+
+  .section__media-with-content .banner__box-wrapper.left{
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .section__media-with-content .banner__box-wrapper.center{
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .section__media-with-content .banner__box-wrapper.right{
+    margin-left: auto;
+    margin-right: 0;
+  }
+}
+
+@media screen and (min-width: 1033px) and (max-width: 1439px) {
+  .section__media-with-content [style*="--desktop-customize-width"] .banner__content {
+    width: calc(min(var(--desktop-customize-width), 51.6rem) - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(min(var(--desktop-customize-width), 51.6rem) - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__media-with-content [style*="--desktop-customize-width"] .banner__media {
+    width: calc(100% - min(var(--desktop-customize-width), 51.6rem) - var(--grid-item-offset) * 1 / 2);
+    max-width: calc(100% - min(var(--desktop-customize-width), 51.6rem) - var(--grid-item-offset) * 1 / 2);
+  }
+
+  .section__media-with-content .banner__box-wrapper {
+    max-width: 100%;
+  }
+}
+
+@media screen and (min-width: 1366px) {
+  .section__media-with-content .banner__box--textbox {
+    padding-left: max(var(--box-padding-desktop), 4rem);
+    padding-right: max(var(--box-padding-desktop), 4rem);
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  .section__media-with-content .banner__box--textbox {
+    padding-left: 12rem;
+    padding-right: 12rem;
+  }
+}
+
+@media screen and (min-width: 1920px) {
+  .section__media-with-content .page-width--full .banner.banner--grid[style*="--desktop-customize-width"] .banner__content {
+    padding-right: 8rem;
+  }
+
+  .section__media-with-content .page-width--full .banner.banner--grid.grid--reverse-large[style*="--desktop-customize-width"] .banner__content {
+    padding-right: 0;
+    padding-left: 8rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__media-with-content
+    .banner.banner--grid:not(:has(> .banner__media))
+    > .banner__content {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: var(--page-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .section__media-with-content
+    .page-width--full
+    .banner.banner--grid:not(:has(> .banner__media))
+    > .banner__content {
+    padding-left: var(--page-padding-inline);
+    padding-right: var(--page-padding-inline);
+  }
+
+  .section__media-with-content
+    .banner.banner--grid:not(:has(> .banner__media))
+    .banner__box-wrapper {
+    align-items: center;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+}

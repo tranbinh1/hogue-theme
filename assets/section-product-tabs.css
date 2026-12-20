@@ -1,0 +1,34 @@
+.section__product-tabs .tab__list-wrapper {
+  margin-bottom: 2.4rem;
+}
+
+@media screen and (max-width: 1032px) {
+  .section__product-tabs .tab__list{
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: unset;
+    scroll-snap-type: unset;
+    scroll-behavior: unset;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__product-tabs .tab__list-wrapper {
+    margin-bottom: 3rem;
+  }
+}
+
+@media screen and (min-width: 1033px) {
+  .section__product-tabs .tab__list-wrapper {
+    margin-bottom: 5.6rem;
+  }
+
+  .section__product-tabs .tab__list .tab__list-item-opener {
+    font-family: var(--section-heading-font-family);
+    font-size: min(4rem, var(--section-heading-font-size-desktop, 4rem));
+    font-weight: var(--section-heading-font-weight);
+    letter-spacing: var(--section-heading-letter-spacing);
+    line-height: var(--section-heading-line-height, 1.2);
+    text-transform: var(--section-heading-text-transform);
+  }
+}

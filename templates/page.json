@@ -1,0 +1,262 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "breadcrumb": {
+      "type": "breadcrumb",
+      "settings": {
+        "hide_on_mobile": false,
+        "hide_on_tablet": false,
+        "hide_on_desktop": false,
+        "section_width": "default",
+        "customize_width": 800,
+        "desktop_content_alignment": "left",
+        "mobile_content_alignment": "left",
+        "enable_custom_colors": true,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color_default": "#000000",
+        "text_color_active": "#6e6e6e",
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "padding_top_mobile": 10,
+        "padding_bottom_mobile": 10
+      }
+    },
+    "image_banner": {
+      "type": "image-banner",
+      "blocks": {
+        "banner-media": {
+          "type": "_banner-media",
+          "static": true,
+          "settings": {
+            "image_height": "adapt",
+            "image_min_height": 200,
+            "image_max_height": 250,
+            "image_behavior": "none",
+            "image_overlay_opacity": 0,
+            "video_url": "",
+            "enable_video_autoplay": true,
+            "enable_video_looping": true,
+            "show_play_pause_button": false,
+            "show_muted_unmuted_button": false,
+            "video_heading": "",
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": true,
+            "overlay_color": "#1A1A1A",
+            "overlay_gradient": ""
+          },
+          "blocks": {}
+        },
+        "banner-content": {
+          "type": "_banner-content",
+          "static": true,
+          "settings": {
+            "desktop_content_width": "default",
+            "desktop_customize_width": 750,
+            "desktop_content_position": "middle-center",
+            "mobile_content_position": "middle",
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "show_content_below_image": false
+          },
+          "blocks": {
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "heading": "{{ page.title }}",
+                "heading_tag": "h1",
+                "heading_font": "heading",
+                "heading_size_desktop": 56,
+                "heading_size_mobile": 40,
+                "heading_thickness": "extrabold",
+                "text_transform": "uppercase",
+                "highlighted_text": "none",
+                "enable_custom_colors": true,
+                "heading_color": "#ffffff",
+                "color_highlight": "",
+                "background_highlight": "",
+                "padding_top": 0,
+                "padding_bottom": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "heading"
+          ]
+        },
+        "hotspots": {
+          "type": "_hotspots",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "settings": {
+        "full_width": true,
+        "show_banner_in_box": true,
+        "banner_border_thickness": 0,
+        "banner_border_opacity": 100,
+        "banner_corner_radius": 0,
+        "banner_shadow_horizontal_offset": 0,
+        "banner_shadow_vertical_offset": 0,
+        "banner_shadow_blur": 0,
+        "hide_on_handles": "",
+        "show_on_handles": "",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "sidebar": {
+          "type": "_sidebar",
+          "static": true,
+          "settings": {
+            "show_content_in_box": false,
+            "background": "#ffffff",
+            "background_gradient": "#ffffff",
+            "text_color": "#171717",
+            "navigation_background": "#f5f5f5",
+            "navigation_background_gradient": "",
+            "navigation_text_color": "#171717"
+          },
+          "blocks": {
+            "linkslist_gfXJy9": {
+              "type": "_linkslist",
+              "name": "Links list",
+              "settings": {
+                "menu": "sidebar-menu",
+                "show_content_in_box": true,
+                "background_image": "shopify://shop_images/bg-sidebar-cms-page-1.jpg",
+                "background_size": "cover",
+                "background_position": "center",
+                "background_attachment": "scroll",
+                "background_repeat": "no-repeat",
+                "background_opacity": 100,
+                "background_mix_blend_mode": "normal",
+                "background": "#3b3b3b",
+                "background_gradient": "",
+                "text_color": "#ffffff"
+              },
+              "blocks": {}
+            },
+            "promotion_banner_qKF8t8": {
+              "type": "_promotion-banner",
+              "settings": {
+                "show_image": true,
+                "image": "shopify://shop_images/bg-sidebar-cms-page-2.jpg",
+                "image_ratio": "adapt",
+                "image_overlay_opacity": 0,
+                "video_url": "",
+                "enable_video_autoplay": true,
+                "enable_video_looping": true,
+                "show_play_pause_button": false,
+                "caption": "",
+                "heading": "Need Help?",
+                "heading_size_desktop": 20,
+                "heading_size_mobile": 20,
+                "description": "<p>Call Us at<br/><a href=\"tel:1-800-438-4747\"><strong>1-800-438-4747</strong></a></p>",
+                "text_size_desktop": 16,
+                "text_size_mobile": 16,
+                "button_label": "",
+                "button_link": "",
+                "button_type": "button",
+                "button_style": "default",
+                "button_size": "medium",
+                "button_shape": "shape-default",
+                "button_outlined": false,
+                "desktop_content_position": "middle",
+                "mobile_content_position": "middle",
+                "desktop_content_alignment": "center",
+                "mobile_content_alignment": "center",
+                "enable_custom_colors": true,
+                "background": "#000000",
+                "background_gradient": "",
+                "text_color": "#ffffff",
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              },
+              "blocks": {}
+            },
+            "promotion_banner_HBn6Cp": {
+              "type": "_promotion-banner",
+              "settings": {
+                "show_image": true,
+                "image": "shopify://shop_images/bg-sidebar-cms-page-3.jpg",
+                "image_ratio": "adapt",
+                "image_overlay_opacity": 0,
+                "video_url": "",
+                "enable_video_autoplay": true,
+                "enable_video_looping": true,
+                "show_play_pause_button": false,
+                "caption": "",
+                "heading": "Operating Hours",
+                "heading_size_desktop": 20,
+                "heading_size_mobile": 20,
+                "description": "<p>Mon-Fri<br/><strong>7:00 AM - 5:00 PM</strong></p><p>If you call during non-business hours, please leave a message and we will call you back.</p>",
+                "text_size_desktop": 16,
+                "text_size_mobile": 16,
+                "button_label": "",
+                "button_link": "",
+                "button_type": "button",
+                "button_style": "default",
+                "button_size": "medium",
+                "button_shape": "shape-default",
+                "button_outlined": false,
+                "desktop_content_position": "middle",
+                "mobile_content_position": "middle",
+                "desktop_content_alignment": "center",
+                "mobile_content_alignment": "center",
+                "enable_custom_colors": true,
+                "background": "#000000",
+                "background_gradient": "",
+                "text_color": "#ffffff",
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "linkslist_gfXJy9",
+            "promotion_banner_qKF8t8",
+            "promotion_banner_HBn6Cp"
+          ]
+        }
+      },
+      "settings": {
+        "section_width": "default",
+        "customize_width": 800,
+        "hide_page_title": true,
+        "desktop_alignment": "left",
+        "mobile_alignment": "left",
+        "show_date": false,
+        "show_author": false,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 16,
+        "padding_bottom_mobile": 16
+      }
+    }
+  },
+  "order": [
+    "breadcrumb",
+    "image_banner",
+    "main"
+  ]
+}

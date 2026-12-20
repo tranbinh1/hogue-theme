@@ -1,0 +1,1215 @@
+{{ 'section-blog.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign padding_top = section.settings.padding_top
+  assign padding_bottom = section.settings.padding_bottom
+  assign padding_top_mobile = section.settings.padding_top_mobile
+  assign padding_bottom_mobile = section.settings.padding_bottom_mobile
+  assign hide_page_title = section.settings.hide_page_title
+  if hide_page_title == false
+    assign desktop_alignment = section.settings.desktop_alignment
+    assign mobile_alignment = section.settings.mobile_alignment
+  endif
+  assign columns_desktop = section.settings.columns_desktop
+  assign columns_tablet = section.settings.columns_tablet
+  assign columns_mobile = section.settings.columns_mobile
+  assign spacing_grid_desktop = section.settings.spacing_grid_desktop
+  assign spacing_grid_mobile = section.settings.spacing_grid_mobile
+  assign media_aspect_ratio = section.settings.image_ratio
+  assign show_blog_navigation = section.settings.show_blog_navigation
+  assign posts_per_page = section.settings.posts_per_page
+  assign show_date = section.settings.show_date
+  assign show_author = section.settings.show_author
+  assign show_excerpt = section.settings.show_excerpt
+  assign show_tag = section.settings.show_tag
+  assign show_button = section.settings.show_button
+  if show_button
+    assign read_more_button_type = section.settings.read_more_button_type
+    assign read_more_button_style = section.settings.read_more_button_style
+    assign read_more_button_size = section.settings.read_more_button_size
+    assign read_more_button_shape = section.settings.read_more_button_shape
+    assign read_more_button_outlined = section.settings.read_more_button_outlined
+  endif
+  assign disable_image_loading_effect = section.settings.disable_image_loading_effect
+  assign disable_image_hover_effect = section.settings.disable_image_hover_effect
+  if disable_image_loading_effect
+    assign image_loading_effect = 'none'
+  else
+    assign image_loading_effect = settings.image_loading_effect
+  endif
+  if disable_image_hover_effect
+    assign image_hover_effect = 'none'
+  else
+    assign image_hover_effect = settings.image_hover_effect
+  endif
+  assign featured_articles = section.blocks | where: 'type', 'featured_articles'
+  assign has_featured_articles = false
+  if featured_articles.size > 0
+    assign all_featured_articles = ''
+    for article in blog.articles
+      if article.metafields.custom.featured and article.metafields.custom.featured.value == true
+        if all_featured_articles != ''
+          assign all_featured_articles = all_featured_articles | append: ','
+        endif
+        assign all_featured_articles = all_featured_articles | append: article.handle
+      endif
+    endfor
+    assign all_featured_articles = all_featured_articles | split: ','
+    if all_featured_articles.size > 0
+      assign has_featured_articles = true
+    endif
+  endif
+  assign enable_custom_colors = section.settings.enable_custom_colors
+  if enable_custom_colors
+    assign background_color = section.settings.background
+    assign background_gradient = section.settings.background_gradient | default: background_color
+    assign text_color = section.settings.text_color
+  endif
+-%}
+{%- if has_featured_articles -%}
+  {% render 'featured-articles',
+    featured_articles: featured_articles.first,
+    all_featured_articles: all_featured_articles,
+    section_id: section.id
+  %}
+{%- endif -%}
+<div
+  class="section__main-blog spacing spacing-mobile gradient"
+  style="
+    --padding-top: {{ padding_top }}px;
+    --padding-bottom: {{ padding_bottom }}px;
+    --padding-top-mobile: {{ padding_top_mobile }}px;
+    --padding-bottom-mobile: {{ padding_bottom_mobile }}px;
+    {% if enable_custom_colors %}
+      --color-background: {{ background_color.red }},{{ background_color.green }},{{ background_color.blue }};
+      --gradient-background: {{ background_gradient }};
+      --color-foreground: {{ text_color.red }},{{ text_color.green }},{{ text_color.blue }};
+    {% endif %}
+  "
+>
+  {%- if show_blog_navigation -%}
+    {%- liquid
+      assign blog_navigation_type = section.settings.blog_navigation_type
+      assign blog_label = section.settings.blog_label
+      if blog_navigation_type =='category'
+        assign blog_categories = section.settings.blog_categories
+      elsif blog_navigation_type =='tag'
+        assign blog_tags = section.settings.blog_tags
+      endif
+      assign current_items = ''
+      assign current_urls = ''
+      assign count = 0
+      if blog_navigation_type =='category'
+        for link in blog_categories.links
+          unless current_items contains link.title
+            if link.type == 'blog_link'
+              if current_items != ''
+                assign current_items = current_items | append: ','
+              endif
+              assign current_items = current_items | append: link.title
+              if current_urls != ''
+                assign current_urls = current_urls | append: ','
+              endif
+              assign current_urls = current_urls | append: link.url
+              assign count = count | plus: 1
+            endif
+          endunless
+        endfor
+      elsif blog_navigation_type =='tag'
+        assign blog_tags = blog_tags | newline_to_br | split: '<br />'
+        for line in blog_tags
+          assign tag_name = line
+          assign tag_handle = line | handleize
+          unless current_items contains tag_name
+            if current_items != ''
+              assign current_items = current_items | append: ','
+            endif
+            assign current_items = current_items | append: tag_name
+            if current_urls != ''
+              assign current_urls = current_urls | append: ','
+            endif
+            assign current_urls = current_urls | append: tag_handle
+            assign count = count | plus: 1
+          endunless
+        endfor
+      endif
+    -%}
+    {%- if count > 0 -%}
+      {%- liquid
+        assign current_items = current_items | split: ','
+        assign current_urls = current_urls | split: ','
+        if enable_custom_colors
+          assign navigation_background_color = section.settings.navigation_background
+          assign navigation_background_gradient = section.settings.navigation_background_gradient | default: navigation_background_color
+          assign navigation_color = section.settings.navigation_color
+        endif
+      -%}
+      <div class="blog-navigation sticky top-0 gradient"
+        {%- if enable_custom_colors -%}
+          style="
+            --color-background: {{ navigation_background_color.red }},{{ navigation_background_color.green }},{{ navigation_background_color.blue }};
+            --gradient-background: {{ navigation_background_gradient }};
+            --color-foreground: {{ navigation_color.red }},{{ navigation_color.green }},{{ navigation_color.blue }};
+          "
+        {%- endif -%}
+      >
+        <div class="page-width">
+          <nav class="inline-flex align-start w-full whitespace-nowrap">
+            {%- if blog_label != blank -%}
+              <p class="blog-navigation__label inline-block text-body text-thickness-bold uppercase">{{ blog_label }}</p>
+            {%- endif -%}
+            <ul class="blog-navigation__list inline-flex flex-wrap gap-medium list-unstyled" role="list">
+              {% comment %} <li class="tag-item" role="listItem">
+                <p class="blog-navigation__label inline-block text-body text-thickness-bold uppercase">{{ blog_label }}</p>
+              </li> {% endcomment %}
+              {%- if blog_navigation_type =='tag' -%}
+                <li class="tag-item" role="listItem">
+                  <a href="{{ blog.url }}" class="link link--hover link--text text-thickness-bold uppercase{% if current_tags == blank %} link--active{% endif %}">
+                    <span>{{ 'blogs.article.all' | t }}</span>
+                  </a>
+                </li>
+              {%- endif -%}
+              {%- for item in current_items -%}
+                {%- liquid
+                  assign is_active = false
+                  assign item_url = current_urls[forloop.index0]
+                  if blog_navigation_type =='category'
+                    if item_url == blog.url or item_url == request.path
+                      assign is_active = true
+                    endif
+                  elsif blog_navigation_type =='tag'
+                    assign item_downcase = item | downcase | strip
+                    assign item_handle = item | handleize
+                    assign item_url = blog.url | append: '/tagged/' | append: item_handle
+                    if current_tags contains item_handle or current_tags contains item_downcase or request.path contains item_url
+                      assign is_active = true
+                    endif
+                  endif
+                -%}
+                <li class="tag-item" role="listItem">
+                  <a href="{{ item_url }}" class="link link--hover link--text{% if is_active %} link--active{% endif %} text-thickness-bold uppercase">
+                    <span>{{ item }}</span>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+  {%- paginate blog.articles by posts_per_page -%}
+    <div class="page-width">
+      {%- liquid
+        assign blog_title = blog.title
+        if current_tags
+          assign current_tags = current_tags | join: ", "
+          assign blog_title = blog_title | append: ": " | append: current_tags
+        endif
+      -%}
+      {%- if hide_page_title == false -%}
+        <div class="section__header {{ desktop_alignment }} {{ mobile_alignment }}-small">
+          <h1 class="page-title">{{- blog_title -}}</h1>
+        </div>
+      {%- endif -%}
+      <div class="section__main max-w-full">
+        <div class="blog-articles grid grid--gap grid--{{ columns_desktop }}-col grid--{{ columns_tablet }}-col-tablet grid--{{ columns_mobile }}-col-mobile"
+          style="
+            --gap-desktop: {{ spacing_grid_desktop }}px;
+            --gap-mobile: {{ spacing_grid_mobile }}px;
+          "
+        >
+          {%- capture sizes -%}
+            {%- assign page_width = settings.page_width -%}
+            (min-width: {{ page_width }}px) {{ page_width | minus: spacing_grid_desktop | divided_by: columns_desktop }}px,
+            (min-width: 1033px) calc((100vw - {{ spacing_grid_desktop }}px) / {{ columns_desktop }}),
+            (min-width: 750px) calc((100vw - {{ spacing_grid_mobile }}px) / {{ columns_tablet }}),
+            calc((100vw - {{ spacing_grid_mobile }}px) / {{ columns_mobile }})
+          {%- endcapture -%}
+          {%- for article in blog.articles -%}
+            {%- if all_featured_articles contains article.handle -%}
+              {%- continue -%}
+            {%- endif %}
+            <div class="blog-articles__article article grid__item">
+              {%- liquid
+                assign placeholder_index = forloop.index0 | modulo: 2 | plus: 1
+                assign placeholder = 'lifestyle-' | append: placeholder_index
+              -%}
+              {%- render 'article-card',
+                card_article: article,
+                sizes: sizes,
+                media_aspect_ratio: media_aspect_ratio,
+                show_date: show_date,
+                show_author: show_author,
+                show_excerpt: show_excerpt,
+                show_tag: show_tag,
+                show_button: show_button,
+                button_type: read_more_button_type,
+                button_style: read_more_button_style,
+                button_size: read_more_button_size,
+                button_shape: read_more_button_shape,
+                button_outlined: read_more_button_outlined,
+                placeholder: placeholder,
+                section_id: section.id,
+                image_loading_effect: image_loading_effect,
+                image_hover_effect: image_hover_effect
+              -%}
+            </div>
+          {%- endfor -%}
+        </div>
+        {%- if paginate.pages > 1 -%}
+          {%- liquid
+            assign desktop_pagination_alignment = section.settings.desktop_pagination_alignment
+            assign mobile_pagination_alignment = section.settings.mobile_pagination_alignment
+          -%}
+          {%- render 'pagination',
+            paginate: paginate,
+            pagination_type: 'paginated',
+            anchor: '',
+            desktop_alignment: desktop_pagination_alignment,
+            mobile_alignment: mobile_pagination_alignment,
+            section_id: section.id
+          -%}
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endpaginate -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "@id": "{{ shop.url }}{{ blog.url }}",
+      "name": "{{ blog.title | escape }}",
+      "itemListElement": [
+        {%- for article in blog.articles limit: posts_per_page -%}
+          {
+            "@type": "ListItem",
+            "position": {{ forloop.index }},
+            "item": {
+              {% render 'article-schema', article: article %}
+            }
+          }
+          {%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+</div>
+{% schema %}
+{
+  "name": "Main blog",
+  "tag": "section",
+  "class": "section section-main-blog",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Page header"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_page_title",
+      "label": "Hide page title",
+      "default": true
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_alignment",
+      "default": "center",
+      "label": "Alignment on desktop",
+      "visible_if": "{{ section.settings.hide_page_title == false }}"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_alignment",
+      "default": "center",
+      "label": "Alignment on mobile",
+      "visible_if": "{{ section.settings.hide_page_title == false }}"
+    },
+    {
+      "type": "header",
+      "content": "Page content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_blog_navigation",
+      "label": "Show blog navigation",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "blog_navigation_type",
+      "default": "category",
+      "label": "Show navigation by type",
+      "options": [
+        {
+          "value": "category",
+          "label": "Blog categories"
+        },
+        {
+          "value": "tag",
+          "label": "Blog tag"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "blog_label",
+      "default": "Topic",
+      "label": "Label",
+      "visible_if": "{{ section.settings.show_blog_navigation == true }}"
+    },
+    {
+      "type": "textarea",
+      "id": "blog_tags",
+      "label": "Tags",
+      "info": "Enter tag. Each tag must be in its own line",
+      "placeholder": "tag 1\ntag 2\ntag 3",
+      "visible_if": "{{ section.settings.show_blog_navigation == true and section.settings.blog_navigation_type == 'tag' }}"
+    },
+    {
+      "type": "link_list",
+      "id": "blog_categories",
+      "label": "Choose a menu",
+      "info": "To add a menu, go to your [menus](/admin/content/menus)",
+      "visible_if": "{{ section.settings.show_blog_navigation == true and section.settings.blog_navigation_type == 'category' }}"
+    },
+    {
+      "type": "range",
+      "id": "posts_per_page",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 9,
+      "label": "Number of blog posts per page"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "Number of columns on desktop"
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "label": "Number of columns on tablet"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "1",
+      "label": "Number of columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_desktop",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 16,
+      "unit": "px",
+      "label": "Gap on desktop"
+    },
+    {
+      "type": "range",
+      "id": "spacing_grid_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 16,
+      "unit": "px",
+      "label": "Gap on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Article card"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "Adapt to image"
+        },
+        {
+          "value": "portrait",
+          "label": "Portrait (2:3)"
+        },
+        {
+          "value": "square",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "wide",
+          "label": "Wide (16:9)"
+        },
+        {
+          "value": "tall",
+          "label": "Tall (9:16)"
+        },
+        {
+          "value": "classic",
+          "label": "Classic (9:11)"
+        }
+      ],
+      "default": "adapt",
+      "label": "Image ratio"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "default": true,
+      "label": "Show date"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "default": false,
+      "label": "Show author"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "default": true,
+      "label": "Show excerpt",
+      "info": "Change excerpts by editing your blog posts. [Learn more](https://help.shopify.com/manual/online-store/blogs/writing-blogs#display-an-excerpt-from-a-blog-post)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag",
+      "default": true,
+      "label": "Show tag"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "default": false,
+      "label": "Show 'Read more' button"
+    },
+    {
+      "type": "paragraph",
+      "content": "'Read more' button",
+      "visible_if": "{{ section.settings.show_button == true }}"
+    },
+    {
+      "type": "select",
+      "id": "read_more_button_type",
+      "options": [
+        {
+          "value": "link",
+          "label": "Link"
+        },
+        {
+          "value": "button",
+          "label": "Button"
+        }
+      ],
+      "default": "link",
+      "label": "Button type",
+      "visible_if": "{{ section.settings.show_button == true }}"
+    },
+    {
+      "type": "select",
+      "id": "read_more_button_style",
+      "options": [
+      {
+        "value": "default",
+        "label": "Primary button"
+      },
+      {
+        "value": "secondary",
+        "label": "Secondary button"
+      },
+      {
+        "value": "tertiary",
+        "label": "Tertiary button"
+      }],
+      "default": "default",
+      "label": "Button style",
+      "visible_if": "{{ section.settings.show_button == true and section.settings.read_more_button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "read_more_button_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "small",
+      "label": "Button size",
+      "visible_if": "{{ section.settings.show_button == true and section.settings.read_more_button_type == 'button' }}"
+    },
+    {
+      "type": "select",
+      "id": "read_more_button_shape",
+      "options": [
+        {
+          "value": "shape-default",
+          "label": "Default"
+        },
+        {
+          "value": "rectangle",
+          "label": "Rectangle"
+        },
+        {
+          "value": "round",
+          "label": "Round"
+        }
+      ],
+      "default": "shape-default",
+      "label": "Button shape",
+      "visible_if": "{{ section.settings.show_button == true and section.settings.read_more_button_type == 'button' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "read_more_button_outlined",
+      "default": false,
+      "label": "Make the button outlined",
+        "visible_if": "{{ section.settings.show_button == true and section.settings.read_more_button_type == 'button' }}"
+    },
+    {
+      "type": "header",
+      "content": "Pagination"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_pagination_alignment",
+      "default": "center",
+      "label": "Alignment on desktop"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_pagination_alignment",
+      "default": "center",
+      "label": "Alignment on mobile"
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_colors",
+      "label": "Enable custom colors",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171717",
+      "visible_if": "{{ section.settings.enable_custom_colors == true }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "Navigation",
+      "visible_if": "{{ section.settings.enable_custom_colors == true and section.settings.show_blog_navigation == true }}"
+    },
+    {
+      "type": "color",
+      "id": "navigation_background",
+      "label": "Background color",
+      "default": "#000000",
+      "visible_if": "{{ section.settings.enable_custom_colors == true and section.settings.show_blog_navigation == true }}"
+    },
+    {
+      "type": "color_background",
+      "id": "navigation_background_gradient",
+      "label": "Background gradient",
+      "info": "Background gradient replaces background where possible",
+      "visible_if": "{{ section.settings.enable_custom_colors == true and section.settings.show_blog_navigation == true }}"
+    },
+    {
+      "type": "color",
+      "id": "navigation_color",
+      "label": "Text color",
+      "default": "#FFFFFF",
+      "visible_if": "{{ section.settings.enable_custom_colors == true and section.settings.show_blog_navigation == true }}"
+    },
+    {
+      "type": "header",
+      "content": "Animations"
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_loading_effect",
+      "label": "Disable the image loading effect",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "disable_image_hover_effect",
+      "label": "Disable the image hover effect",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Top padding on mobile",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Bottom padding on mobile",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "featured_articles",
+      "name": "Featured articles",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "To configure articles as featured, use a metafield with a Boolean type, which is the only supported format for displaying this value"
+        },
+        {
+          "type": "range",
+          "id": "post_limit",
+          "min": 2,
+          "max": 4,
+          "step": 1,
+          "default": 3,
+          "label": "Number of blog posts to show"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select",
+          "id": "desktop_layout",
+          "options": [
+            {
+              "value": "grid",
+              "label": "Grid"
+            },
+            {
+              "value": "column",
+              "label": "Column"
+            }
+          ],
+          "default": "grid",
+          "label": "Desktop layout"
+        },
+        {
+          "type": "select",
+          "id": "columns_desktop",
+          "default": "3",
+          "label": "Number of columns on desktop",
+          "options": [
+          {
+            "value": "2",
+            "label": "2 columns"
+          },
+          {
+            "value": "3",
+            "label": "3 columns"
+          }],
+          "visible_if": "{{ block.settings.desktop_layout == 'column' }}"
+        },
+        {
+          "type": "select",
+          "id": "columns_tablet",
+          "default": "3",
+          "label": "Number of columns on tablet",
+          "options": [
+          {
+            "value": "2",
+            "label": "2 columns"
+          },
+          {
+            "value": "3",
+            "label": "3 columns"
+          }],
+          "visible_if": "{{ block.settings.desktop_layout == 'column' }}"
+        },
+        {
+          "type": "select",
+          "id": "columns_mobile",
+          "default": "1",
+          "label": "Number of columns on mobile",
+          "options": [
+          {
+            "value": "1",
+            "label": "1 column"
+          },
+          {
+            "value": "2",
+            "label": "2 columns"
+          }],
+          "visible_if": "{{ block.settings.desktop_layout == 'column' }}"
+        },
+        {
+          "type": "range",
+          "id": "spacing_grid_desktop",
+          "min": 0,
+          "max": 60,
+          "step": 1,
+          "default": 16,
+          "unit": "px",
+          "label": "Gap on desktop"
+        },
+        {
+          "type": "range",
+          "id": "spacing_grid_mobile",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 16,
+          "unit": "px",
+          "label": "Gap on mobile"
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "default": "Featured articles",
+          "label": "Heading"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_desktop",
+          "default": 40,
+          "min": 14,
+          "max": 80,
+          "step": 1,
+          "label": "Heading size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "heading_size_mobile",
+          "default": 32,
+          "min": 14,
+          "max": 40,
+          "step": 1,
+          "label": "Heading size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading tag",
+          "options": [
+            {
+              "value": "p",
+              "label": "Paragraph"
+            },
+            {
+              "value": "h1",
+              "label": "Heading 1"
+            },
+            {
+              "value": "h2",
+              "label": "Heading 2"
+            },
+            {
+              "value": "h3",
+              "label": "Heading 3"
+            },
+            {
+              "value": "h4",
+              "label": "Heading 4"
+            },
+            {
+              "value": "h5",
+              "label": "Heading 5"
+            },
+            {
+              "value": "h6",
+              "label": "Heading 6"
+            }
+          ],
+          "default": "h2",
+          "visible_if": "{{ block.settings.heading != blank }}"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "<p>Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store.</p>",
+          "label": "Content"
+        },
+        {
+          "type": "range",
+          "id": "text_size_desktop",
+          "default": 16,
+          "min": 14,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on desktop",
+          "unit": "px",
+          "visible_if": "{{ block.settings.text != blank }}"
+        },
+        {
+          "type": "range",
+          "id": "text_size_mobile",
+          "default": 12,
+          "min": 12,
+          "max": 20,
+          "step": 1,
+          "label": "Text size on mobile",
+          "unit": "px",
+          "visible_if": "{{ block.settings.text != blank }}"
+        },
+        {
+          "type": "text_alignment",
+          "id": "desktop_content_alignment",
+          "default": "center",
+          "label": "Desktop content alignment"
+        },
+        {
+          "type": "text_alignment",
+          "id": "mobile_content_alignment",
+          "default": "center",
+          "label": "Mobile content alignment"
+        },
+        {
+          "type": "header",
+          "content": "Article card"
+        },
+        {
+          "type": "select",
+          "id": "image_ratio",
+          "options": [
+            {
+              "value": "adapt",
+              "label": "Adapt to image"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait (2:3)"
+            },
+            {
+              "value": "square",
+              "label": "Square (1:1)"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape (4:3)"
+            },
+            {
+              "value": "wide",
+              "label": "Wide (16:9)"
+            },
+            {
+              "value": "tall",
+              "label": "Tall (9:16)"
+            },
+            {
+              "value": "classic",
+              "label": "Classic (9:11)"
+            }
+          ],
+          "default": "adapt",
+          "label": "Image ratio"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_date",
+          "default": true,
+          "label": "Show date"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_author",
+          "default": false,
+          "label": "Show author"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_excerpt",
+          "default": true,
+          "label": "Show excerpt",
+          "info": "Change excerpts by editing your blog posts. [Learn more](https://help.shopify.com/manual/online-store/blogs/writing-blogs#display-an-excerpt-from-a-blog-post)"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_tag",
+          "default": true,
+          "label": "Show tag"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_button",
+          "default": false,
+          "label": "Show 'Read more' button"
+        },
+        {
+          "type": "paragraph",
+          "content": "'Read more' button",
+          "visible_if": "{{ block.settings.show_button == true }}"
+        },
+        {
+          "type": "select",
+          "id": "read_more_button_type",
+          "options": [
+            {
+              "value": "link",
+              "label": "Link"
+            },
+            {
+              "value": "button",
+              "label": "Button"
+            }
+          ],
+          "default": "link",
+          "label": "Button type",
+          "visible_if": "{{ block.settings.show_button == true }}"
+        },
+        {
+          "type": "select",
+          "id": "read_more_button_style",
+          "options": [
+            {
+              "value": "default",
+              "label": "Primary button"
+            },
+            {
+              "value": "secondary",
+              "label": "Secondary button"
+            },
+            {
+              "value": "tertiary",
+              "label": "Tertiary button"
+            }
+          ],
+          "default": "default",
+          "label": "Button style",
+          "visible_if": "{{ block.settings.show_button == true and block.settings.read_more_button_type == 'button' }}"
+        },
+        {
+          "type": "select",
+          "id": "read_more_button_size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "small",
+          "label": "Button size",
+          "visible_if": "{{ block.settings.show_button == true and block.settings.read_more_button_type == 'button' }}"
+        },
+        {
+          "type": "select",
+          "id": "read_more_button_shape",
+          "options": [
+            {
+              "value": "shape-default",
+              "label": "Default"
+            },
+            {
+              "value": "rectangle",
+              "label": "Rectangle"
+            },
+            {
+              "value": "round",
+              "label": "Round"
+            }
+          ],
+          "default": "shape-default",
+          "label": "Button shape",
+          "visible_if": "{{ block.settings.show_button == true and block.settings.read_more_button_type == 'button' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "read_more_button_outlined",
+          "default": false,
+          "label": "Make the button outlined",
+          "visible_if": "{{ block.settings.show_button == true and block.settings.read_more_button_type == 'button' }}"
+        },
+        {
+          "type": "header",
+          "content": "Color"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_custom_colors",
+          "label": "Enable custom colors",
+          "default": false
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background color",
+          "default": "#000000",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color_background",
+          "id": "background_gradient",
+          "label": "Background gradient",
+          "info": "Background gradient replaces background where possible",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "#171717",
+          "visible_if": "{{ block.settings.enable_custom_colors == true }}"
+        },
+        {
+          "type": "header",
+          "content": "Animations"
+        },
+        {
+          "type": "checkbox",
+          "id": "disable_image_loading_effect",
+          "label": "Disable the image loading effect",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "disable_image_hover_effect",
+          "label": "Disable the image hover effect",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding",
+          "default": 80
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding",
+          "default": 80
+        },
+        {
+          "type": "range",
+          "id": "padding_top_mobile",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Top padding on mobile",
+          "default": 0
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom_mobile",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "unit": "px",
+          "label": "Bottom padding on mobile",
+          "default": 24
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

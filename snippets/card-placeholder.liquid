@@ -1,0 +1,103 @@
+{% comment %}
+  Renders a placeholder card.
+  Accepts:
+  - card_placeholder: {Object} Article object
+  - section_id: {String} The ID of the section that contains this card.
+  Usage:
+  {% render 'card-placeholder' %}
+{% endcomment %}
+{%- liquid
+  assign has_placeholder = false
+  if show_placeholder
+    if card_placeholder.image != blank
+      assign placeholder = card_placeholder.image
+    endif
+    if card_placeholder.metafields.custom.placeholder.value != blank and card_placeholder.metafields.custom.placeholder.type == 'file_reference'
+      assign placeholder = card_placeholder.metafields.custom.placeholder.value
+    endif
+    if placeholder != blank
+      assign has_placeholder = true
+    endif
+  endif
+  assign default_width = default_width | default: 1500
+  assign image_loading_effect = image_loading_effect | default: settings.image_loading_effect
+  assign image_hover_effect = image_hover_effect | default: settings.image_hover_effect
+-%}
+<div class="card-wrapper placeholder-card-wrapper">
+  <div class="card card-placeholder border-box">
+    <div class="card__inner relative">
+      {%- if has_placeholder -%}
+        {%- liquid
+          assign ratio = 1
+          if media_aspect_ratio == 'adapt'
+            assign ratio = placeholder.aspect_ratio
+          endif
+          if ratio == 0 or ratio == null
+            assign ratio = 1
+          endif
+        -%}
+        <a 
+          class="card__media"
+          {% if card_placeholder and card_placeholder != empty %}
+            href="{{ card_placeholder.url }}"
+          {% else %}
+            role="link"
+            aria-disabled="true"
+          {% endif %}
+        >
+          <image-animation
+            class="card__media-wrapper media-wrapper media-wrapper--style"
+            data-image-animate="{{ image_loading_effect }}"
+          >
+            <div
+              class="media media--transparent media--{{ media_aspect_ratio }} media--{{ image_hover_effect }}"
+              {% if media_aspect_ratio == 'adapt' %}
+                style="padding-bottom: {{ 1 | divided_by: ratio | times: 100 }}%;"
+              {% endif %}
+            >
+              {% render 'image',
+                image: placeholder,
+                class: 'motion-reduce',
+                loading: 'lazy',
+                sizes: sizes,
+                widths: '275, 550, 710, 1420',
+                default_width: default_width
+              %}
+            </div>
+          </image-animation>
+        </a>
+      {%- else -%}
+        <div
+          class="card-placeholder__sizer media media--transparent media--{% if media_aspect_ratio == 'adapt' %}square{% else %}{{ media_aspect_ratio }}{% endif %}"
+          aria-hidden="true"
+        >&nbsp;</div>
+      {%- endif -%}
+      <div class="card__content card__content--center flex flex-column items-center center gradient">
+        <div class="card__information">
+          {%- if card_placeholder_type != blank -%}
+            <div class="card__caption">
+              {% render 'caption', caption: card_placeholder_type, caption_tag: 'span' %}
+            </div>
+          {%- endif -%}
+          <h3 class="card__heading">
+            {%- if card_placeholder and card_placeholder != empty -%}
+              <a href="{{ card_placeholder.url }}" class="link link--text">
+                <span>{{ card_placeholder.title | escape }}</span>
+              </a>
+            {%- else -%}
+              <a role="link" aria-disabled="true" class="link link--text">
+                {%- if card_placeholder.object_type == 'product' -%}
+                  <span>{{ 'onboarding.product_title' | t }}</span>
+                {%- elsif card_placeholder.object_type == 'article' -%}
+                  <span>{{ 'onboarding.article_title' | t }}</span>
+                {%- elsif card_placeholder.object_type == 'page' -%}
+                  <span>{{ 'onboarding.page_title' | t }}</span>
+                {%- endif -%}
+              </a>
+            {%- endif -%}
+          </h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

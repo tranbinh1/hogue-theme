@@ -1,0 +1,36 @@
+@keyframes marqueeMotion {
+  to {
+    transform: translate3d(calc(-50% - (var(--marquee-gap) / 2)), 0, 0);
+  }
+}
+
+.section__marquee marquee-component{
+  --gap: var(--gap-mobile, 0rem);
+}
+
+.section__marquee .marquee__wrapper,
+.section__marquee .marquee__content,
+.section__marquee .marquee__repeated-items{
+  gap: var(--marquee-gap);
+}
+
+.section__marquee .marquee__repeated-item :is(h1, h2, h3, h4, h5, h6, p){
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section__marquee marquee-component:not([data-disabled]) .marquee__wrapper {
+    animation-name: marqueeMotion;
+    animation-duration: var(--marquee-speed);
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-direction: var(--marquee-direction, normal);
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .section__marquee marquee-component{
+    --gap: var(--gap-desktop, 0rem);
+  }
+}

@@ -1,0 +1,178 @@
+{%- liquid
+  assign desktop_content_width = block.settings.desktop_content_width
+  if desktop_content_width == 'custom'
+    assign desktop_customize_width = block.settings.desktop_customize_width
+  endif
+  assign desktop_content_position = block.settings.desktop_content_position
+  assign mobile_content_position = block.settings.mobile_content_position
+  assign desktop_content_alignment = block.settings.desktop_content_alignment
+  assign mobile_content_alignment = block.settings.mobile_content_alignment
+  assign show_content_below_image = block.settings.show_content_below_image
+-%}
+<div
+  class="banner__content banner__content--{{ desktop_content_position }} banner__content--{{ mobile_content_position }}-small relative border-box{% if show_content_below_image %} banner__content--mobile-below{% endif %}"
+  {{ block.shopify_attributes }}
+>
+  <div class="banner__box border-box inline-flex whitespace-normal">
+    <div class="banner__box-wrapper inline-flex flex-column {{ desktop_content_alignment }} {{ mobile_content_alignment }}-small w-full flex-auto"{% if desktop_content_width == 'custom' %} style="--desktop-customize-width: {{ desktop_customize_width }}px;"{% endif %}>
+      {% content_for 'blocks' %}
+      <!-- CUSTOM_REGION: CONTENT -->
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Banner content",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "desktop_content_width",
+      "options": [
+        {
+          "value": "default",
+          "label": "Default width"
+        },
+        {
+          "value": "custom",
+          "label": "Customized width"
+        }
+      ],
+      "default": "default",
+      "label": "Desktop content width"
+    },
+    {
+      "type": "range",
+      "id": "desktop_customize_width",
+      "min": 600,
+      "max": 1100,
+      "step": 5,
+      "default": 750,
+      "unit": "px",
+      "label": "Customize width",
+      "info": "The maximum width will be applied based on the screen size",
+      "visible_if": "{{ block.settings.desktop_content_width == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "desktop_content_position",
+      "options": [
+      {
+        "value": "top-left",
+        "label": "Top left"
+      },
+      {
+        "value": "top-center",
+        "label": "Top center"
+      },
+      {
+        "value": "top-right",
+        "label": "Top right"
+      },
+      {
+        "value": "middle-left",
+        "label": "Middle left"
+      },
+      {
+        "value": "middle-center",
+        "label": "Middle center"
+      },
+      {
+        "value": "middle-right",
+        "label": "Middle right"
+      },
+      {
+        "value": "bottom-left",
+        "label": "Bottom left"
+      },
+      {
+        "value": "bottom-center",
+        "label": "Bottom center"
+      },
+      {
+        "value": "bottom-right",
+        "label": "Bottom right"
+      }],
+      "default": "middle-center",
+      "label": "Desktop content position"
+    },
+    {
+      "type": "select",
+      "id": "mobile_content_position",
+      "options": [
+      {
+        "value": "top",
+        "label": "Top"
+      },
+      {
+        "value": "middle",
+        "label": "Middle"
+      },
+      {
+        "value": "bottom",
+        "label": "Bottom"
+      }],
+      "default": "middle",
+      "label": "Mobile content position"
+    },
+    {
+      "type": "text_alignment",
+      "id": "desktop_content_alignment",
+      "default": "center",
+      "label": "Desktop content alignment"
+    },
+    {
+      "type": "text_alignment",
+      "id": "mobile_content_alignment",
+      "default": "center",
+      "label": "Mobile content alignment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_content_below_image",
+      "default": false,
+      "label": "Display content below the image",
+      "info": "Visible on mobile"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "_caption"
+    },
+    {
+      "type": "_heading"
+    },
+    {
+      "type": "_text"
+    },
+    {
+      "type": "_buttons"
+    },
+    {
+      "type": "_links"
+    },
+    {
+      "type": "_custom-liquid"
+    },
+    {
+      "type": "_brand-tagline"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Banner content",
+      "blocks": [
+        {
+          "type": "_heading"
+        },
+        {
+          "type": "_text"
+        },
+        {
+          "type": "_buttons"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

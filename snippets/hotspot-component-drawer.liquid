@@ -1,0 +1,297 @@
+{%- liquid
+  assign drawer_heading_default = 'products.drawer.featured_products' | t
+  assign drawer_heading = drawer_heading | default: drawer_heading_default
+  assign slide_arrows = 'show'
+  assign slide_dots = 'show'
+  if current_products.size == 1
+    assign slide_arrows = 'hide'
+    assign slide_dots = 'hide'
+  endif
+-%}
+<hotspot-component-drawer class="hotspot-component-drawer drawer drawer--right" id="DRAWER-{{ drawer_id }}"
+  style="--suffix: '{{ 'products.product.product_count' | t: count: '' }}';"
+>
+  <div class="drawer__container">
+    <div id="Drawer-Overlay-{{ drawer_id }}" class="drawer__overlay absolute inset-0 cursor-pointer"></div>
+    <div class="drawer__inner flex flex-column w-full h-full overflow-hidden gradient" role="dialog" aria-modal="true" aria-label="{{ drawer_heading }}" tabindex="-1">
+      <div class="drawer__wrapper drawer__wrapper--full flex flex-column h-full scroll-visible scrollbar-none flex-full">
+        <template class="template-drawer">
+          {%- capture products -%}
+            {%- liquid
+              assign product_list = ''
+              assign product_form_list = ''
+            -%}
+            {%- for current_product in current_products -%}
+              {%- assign card_product = all_products[current_product] -%}
+              {%- if card_product != nil -%}
+                {%- unless product_list contains card_product.id -%}
+                  {%- liquid
+                    assign current_variant = card_product.selected_or_first_available_variant
+                    assign current_index = current_indexes[forloop.index0]
+                    assign variant_id_index = 'variant_id_' | append: current_index
+                    assign variant_id = current_block[variant_id_index] | strip
+                    if variant_id != blank
+                      for variant in card_product.variants
+                        assign product_variant_id = variant.id | append: ''
+                        if product_variant_id == variant_id
+                          assign current_variant = variant
+                          break
+                        endif
+                      endfor
+                    endif
+                    assign featured_media = current_variant.featured_media
+                    if featured_media == null or featured_media.media_type != 'image'
+                      assign featured_media = card_product.media | where: 'media_type', 'image' | first
+                    endif
+                    comment
+                      assign current_index = current_indexes[forloop.index0] | default: forloop.index0
+                    endcomment
+                    assign hotspot_id = drawer_id | append: '-' | append: card_product.id
+                    assign product_form_id = 'product-form-' | append: hotspot_id
+                    # Coming soon: variant metafield custom.coming_soon (ids are also passed to JS for variant changes).
+                    assign coming_soon_ids = ''
+                    for coming_soon_variant in card_product.variants
+                      if coming_soon_variant.metafields.custom.coming_soon.value == true
+                        assign coming_soon_ids = coming_soon_ids | append: coming_soon_variant.id | append: ','
+                      endif
+                    endfor
+                    assign is_coming_soon = current_variant.metafields.custom.coming_soon.value
+                  -%}
+                  <div class="swiper-slide">
+                    <hotspot-component-product-media
+                      id="HOTSPOT-COMPONENT-PRODUCT-MEDIA-{{ hotspot_id }}"
+                      class="hotspot-component-product-media block"
+                    >
+                      <image-animation
+                        class="media-wrapper media-wrapper--style"
+                        data-image-animate="{{ image_loading_effect }}"
+                      >
+                        <div class="media media--square media--transparent media--{{ image_hover_effect }}">
+                          {%- if featured_media != blank -%}
+                            {% render 'image',
+                              image: featured_media,
+                              class: 'motion-reduce',
+                              loading: 'lazy',
+                              widths: '275, 550, 750',
+                              sizes: '(min-width: 750px) 750px, calc(100vw - 30px)',
+                              default_width: 750
+                            %}
+                          {%- else -%}
+                            {%- liquid
+                              assign placeholder_image = settings.product_placeholder_image
+                              assign placeholder_index = forloop.index0 | modulo: 6 | plus: 1
+                              assign placeholder_default = 'product-' | append: placeholder_index
+                            -%}
+                            {%- render 'placeholder-image',
+                              placeholder_image: placeholder_image,
+                              placeholder_default: placeholder_default,
+                              placeholder_alt: card_product.title,
+                              class: 'motion-reduce',
+                              loading: 'lazy',
+                              widths: '275, 550, 750',
+                              sizes: '(min-width: 750px) 750px, calc(100vw - 30px)',
+                              default_width: 750
+                            -%}
+                          {%- endif -%}
+                        </div>
+                        <button type="button" class="drawer__close appearance-none cursor-pointer color-current" onclick="this.closest('hotspot-component-drawer').close()" aria-label="{{ 'accessibility.close' | t }}">
+                          <span class="svg-wrapper svg-wrapper--full inline-flex items-center">
+                            <svg aria-hidden="true" focusable="false" class="icon icon-close"><use href="#icon-close"></use></svg>
+                          </span>
+                        </button>
+                      </image-animation>
+                    </hotspot-component-product-media>
+                    <hotspot-component-product class="hotspot-component-product flex flex-column h-full grow-full scroll-visible" id="HOTSPOT-COMPONENT-PRODUCT-{{ hotspot_id }}" data-id="{{ hotspot_id }}" data-coming-soon-variants="{{ coming_soon_ids }}">
+                      <div class="hotspot-component-product-inner grow-full border-box">
+                        <div class="hotspot-component-product-header">
+                          <h3 class="hotspot-component-product-heading color-current">
+                            <a href="{{ card_product.url }}" class="link link--text">
+                              <span>{{ card_product.title | escape }}</span>
+                            </a>
+                          </h3>
+                          {%- if card_product.metafields.custom.short_description.value != blank -%}
+                            <div class="hotspot-component-product-description rte">
+                              {{ card_product.metafields.custom.short_description | metafield_tag }}
+                            </div>
+                          {%- endif -%}
+                          {% render 'price',
+                            product: card_product,
+                            variant: current_variant,
+                            use_variant: true,
+                            price_class: 'hotspot-component-product-price price--large',
+                            price_alignment: 'left'
+                          %}
+                        </div>
+                        {%- unless card_product.has_only_default_variant -%}
+                          <hotspot-component-product-options
+                            class="hotspot-component-product-options block"
+                            data-product="HOTSPOT-COMPONENT-PRODUCT-{{ hotspot_id }}"
+                            data-gallery="HOTSPOT-COMPONENT-PRODUCT-MEDIA-{{ hotspot_id }}"
+                          >
+                            {% render 'variant-options',
+                              card_product: card_product,
+                              current_variant: current_variant,
+                              section_id: drawer_id,
+                              id_append: ''
+                            %}
+                          </hotspot-component-product-options>
+                        {%- endunless -%}
+                        {%- liquid
+                          assign qty_rules = false
+                          if current_variant.quantity_rule.min > 1 or current_variant.quantity_rule.max != null or current_variant.quantity_rule.increment > 1
+                            assign qty_rules = true
+                          endif
+                        -%}
+                        {%- capture product_form -%}
+                          [begin_tag]
+                          <product-form class="block">
+                            {%- form 'product',
+                              card_product,
+                              id: product_form_id,
+                              class: 'form',
+                              novalidate: 'novalidate',
+                              data-type: 'add-to-cart-form'
+                            -%}
+                              <input type="hidden" name="id" value="{{ current_variant.id }}" disabled>
+                              <button
+                                id="ProductSubmitButton-{{ hotspot_id }}"
+                                type="submit"
+                                name="add"
+                                class="button button--large button--full-width"
+                                {% if is_coming_soon == true or current_variant.available == false or qty_rules %}
+                                  disabled
+                                {% endif %}
+                                {% if is_coming_soon == true %}
+                                  data-coming-soon="true"
+                                {% endif %}
+                              >
+                                <span>
+                                  {%- if is_coming_soon == true -%}
+                                    {{ 'products.product.coming_soon' | t }}
+                                  {%- elsif current_variant.available == false or qty_rules -%}
+                                    {{ 'products.product.sold_out' | t }}
+                                  {%- else -%}
+                                    {{ 'products.product.add_to_cart' | t }}
+                                  {%- endif -%}
+                                </span>
+                              </button>
+                            {%- endform -%}
+                          </product-form>
+                          [end_tag]
+                        {%- endcapture -%}
+                        {%- assign product_form_list = product_form_list | append: product_form -%}
+                      </div>
+                    </hotspot-component-product>
+                  </div>
+                {%- endunless -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          <div class="flex flex-column h-full grow-full">
+            <div class="hotspot-component-products grow-full">
+              {%- assign slider_id = drawer_id -%}
+              <theme-swiper
+                class="theme-swiper"
+                data-swiper='
+                  {
+                    "observer": true,
+                    "observeParents": false,
+                    "observeSlideChildren": true,
+                    "preloadImages": false,
+                    "direction": "horizontal",
+                    "loop": false,
+                    "watchSlidesProgress": true,
+                    "speed": 500,
+                    "slidesPerView": 1,
+                    "spaceBetween": 0,
+                    "autoplay": false,
+                    "autoHeight": true,
+                    "mousewheel": {
+                      "forceToAxis": true
+                    },
+                    "keyboard": {
+                      "enabled": true,
+                      "onlyInViewport": true
+                    },
+                    "thumbs": {
+                      "swiper": "#Slider-Thumbnails-{{ drawer_id }}"
+                    }
+                  }
+                '
+                id="Slider-{{ slider_id }}"
+                data-slider-id="{{ slider_id }}"
+                data-threshold="200"
+              >
+                <div class="swiper col-1 h-full">
+                  <div class="swiper-wrapper">
+                    {{ products }}
+                  </div>
+                </div>
+                {% render 'slider-controls',
+                  slide_arrows: slide_arrows,
+                  navigation_class: '',
+                  slide_dots: slide_dots,
+                  pagination_class: 'fraction',
+                  slider_id: slider_id
+                %}
+              </theme-swiper>
+            </div>
+            <div class="drawer__sticky flex flex-column gap-medium border-box sticky top-auto bottom-0 left-0 gradient">
+              <div class="drawer__sticky-top">
+                {% render 'trigger-slider-controls',
+                  slide_arrows: slide_arrows,
+                  slide_dots: slide_dots,
+                  class: '',
+                  slider_id: slider_id
+                %}
+              </div>
+              <div class="drawer__sticky-bottom">
+                {%- assign slider_id = drawer_id | append: '-Form'-%}
+                <theme-swiper
+                  class="theme-swiper"
+                  loaded="true"
+                  data-swiper='
+                    {
+                      "observer": true,
+                      "observeParents": false,
+                      "observeSlideChildren": true,
+                      "preloadImages": false,
+                      "direction": "horizontal",
+                      "loop": false,
+                      "watchSlidesProgress": true,
+                      "speed": 0,
+                      "slidesPerView": 1,
+                      "spaceBetween": 0,
+                      "effect": "fade",
+                      "fadeEffect": {
+                        "crossFade": false
+                      },
+                      "autoplay": false,
+                      "autoHeight": true,
+                      "mousewheel": {
+                        "forceToAxis": false
+                      },
+                      "keyboard": {
+                        "enabled": false,
+                        "onlyInViewport": true
+                      }
+                    }
+                  '
+                  id="Slider-{{ slider_id }}"
+                  data-slider-id="{{ slider_id }}"
+                  data-threshold="200"
+                >
+                  <div class="swiper col-1" id="Slider-Thumbnails-{{ drawer_id }}">
+                    <div class="swiper-wrapper">
+                      {{ product_form_list | replace: '[begin_tag]', '<div class="swiper-slide">' | replace: '[end_tag]', '</div>' }}
+                    </div>
+                  </div>
+                </theme-swiper>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</hotspot-component-drawer>

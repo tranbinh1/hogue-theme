@@ -1,0 +1,95 @@
+{%- liquid
+  assign form_id = 'NewsletterForm-' | append: section_id
+  assign form_class = 'newsletter-form w-full relative' | append: newsletter_form_class
+  assign button_label = 'newsletter.button_label' | t
+  assign button_style = newsletter_button_style | default: 'default'
+  assign button_outlined = newsletter_button_outlined
+-%}
+<form-element class="form-element block">
+{%- form 'customer', id: form_id, class: form_class -%}
+  {%- liquid
+    assign has_message = false
+    if form.errors and form.context == context
+      assign has_message = true
+      assign message = form.errors.messages.email
+      assign message_type = 'error'
+    elsif form.posted_successfully?
+      assign has_message = true
+      assign message = 'newsletter.success' | t
+      assign message_type = 'success'
+    elsif form.email != blank
+      assign has_message = true
+      assign message = 'newsletter.error' | t
+      assign message_type = 'error'
+    endif
+    case message_type
+      when "success"
+        assign message_prefix = "Successful"
+      when "info"
+        assign message_prefix = "Info Message"
+      when "error"
+        assign message_prefix = "Error"
+    endcase
+  -%}
+  {%- if has_message -%}
+    <div
+      id="Newsletter-{{ message_type }}-{{ section_id }}"
+      class="form__message form__message--{{ message_type }} form__message--inline"
+      role="alert"
+    >
+      <div class="form__message-box inline-flex align-center w-full">
+        <span class="svg-wrapper inline-flex items-center">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-{{ message_type }}"></use></svg>
+        </span>
+        <span class="form__message-text text-body text-small"><span class="text-thickness-semibold">{{ message_prefix }}:</span>&nbsp;{{ message }}</span>
+      </div>
+    </div>
+  {%- endif -%}
+  <input type="hidden" name="contact[tags]" value="newsletter">
+  <input type="hidden" name="contact[context]" value="{{ context }}"/>
+  {%- capture newsletter_button -%}
+    <div class="newsletter-form__button form__button">
+      <button type="submit" class="button button--{{ button_style }}{% if button_outlined %} button--transparent{% endif %}" name="commit" id="Subscribe-{{ section_id }}" aria-label="{{ newsletter_button_label | default: button_label }}">
+        <span>{{ newsletter_button_label | default: button_label }}</span>
+      </button>
+    </div>
+  {%- endcapture -%}
+  <div class="newsletter-form__field-wrapper {{ newsletter_class }} w-full relative">
+    <div class="newsletter-form__fields form__fields">
+      <div class="newsletter-form__field form__field">
+        <div class="field">
+          <label class="field__label visually-hidden" for="NewsletterFormInput-{{ section_id }}">{{ 'newsletter.label' | t }}</label>
+          <input
+            id="NewsletterFormInput-{{ section_id }}"
+            type="email"
+            name="contact[email]"
+            class="field__input left"
+            value="{{ form.email }}"
+            aria-required="true"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="email"
+            {% if form.errors and form.context == context %}
+              autofocus
+              aria-invalid="true"
+              aria-describedby="Newsletter-error-{{ section_id }}"
+            {% elsif form.posted_successfully? %}
+              aria-describedby="Newsletter-success-{{ section_id }}"
+            {% endif %}
+            placeholder="{{ 'newsletter.placeholder' | t }}"
+            required
+          >
+          {%- if newsletter_button_inside -%}
+            {{ newsletter_button }}
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+    {%- unless newsletter_button_inside -%}
+      <div class="newsletter-form__buttons form__buttons">
+        {{ newsletter_button }}
+      </div>
+    {%- endunless -%}
+  </div>
+{%- endform -%}
+</form-element>

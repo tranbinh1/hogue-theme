@@ -1,0 +1,59 @@
+{% comment %}
+  Renders a standard dropdown style menu
+
+  Usage:
+  {% render 'menu-dropdown' %}
+{% endcomment %}
+{%- liquid
+  capture dropdown_icon
+    echo '<svg class="icon icon-caret" aria-hidden="true" focusable="false"><use href="#icon-menu-caret"></svg>'
+  endcapture
+-%}
+<ul class="list-menu list-menu--inline inline-flex flex-wrap list-unstyled" role="list" data-dropdown-behavior="{{ dropdown_behavior | default: 'hover' }}">
+  {%- for link in menu.links -%}
+    {%- assign menu_item = link.title | handleize -%}
+    <li role="listitem">
+      <!-- START: REGION - {{ menu_item }} -->
+      {%- if link.links != blank -%}
+        <header-menu class="header__menu header__menu--has-icon block relative" level="1" nav-zone=".header__inline-menu">
+          <a id="HeaderMenu-{{ link.handle }}" class="header__menu-item list-menu__item list-menu__item--lv1 link link--text link--hover focus-inset" href="{% render 'hunting-url', url: link.url %}" data-menu-item="{{ menu_item }}">
+            <span>{{- link.title | escape -}}</span>
+            {{ dropdown_icon }}
+          </a>
+          <ul id="HeaderMenu-MenuList-{{ forloop.index }}" class="header__submenu list-menu list-menu--lv2 gradient motion-reduce list-unstyled" role="list" tabindex="-1">
+            {%- for childlink in link.links -%}
+              <li>
+                {%- if childlink.links == blank -%}
+                  <a id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}" href="{% render 'hunting-url', url: childlink.url %}" class="header__menu-item list-menu__item list-menu__item--lv2 link link--text link--hover focus-inset" {% if childlink.current %}aria-current="page"{% endif %}>
+                    <span>{{ childlink.title | escape }}</span>
+                  </a>
+                {%- else -%}
+                  <div class="header__menu relative">
+                    <a id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}" class="header__menu-item list-menu__item list-menu__item--lv2 link link--text link--hover focus-inset" href="{% render 'hunting-url', url: childlink.url %}">
+                      <span>{{ childlink.title | escape }}</span>
+                      {{ dropdown_icon }}
+                    </a>
+                    <ul id="HeaderMenu-SubMenuList-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}" class="header__submenu list-menu list-menu--lv3 gradient list-unstyled motion-reduce">
+                      {%- for grandchildlink in childlink.links -%}
+                        <li>
+                          <a id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}" href="{% render 'hunting-url', url: grandchildlink.url %}" class="header__menu-item list-menu__item list-menu__item--lv3 link link--hover link--text focus-inset" {% if grandchildlink.current %}aria-current="page"{% endif %}>
+                            <span>{{ grandchildlink.title | escape }}</span>
+                          </a>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </div>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </header-menu>
+      {%- else -%}
+        <a id="HeaderMenu-{{ link.handle }}" href="{% render 'hunting-url', url: link.url %}" class="header__menu-item list-menu__item list-menu__item--lv1 link link--text link--hover focus-inset" data-menu-item="{{ menu_item }}"{% if link.current %}aria-current="page"{% endif %}>
+          <span>{{- link.title | escape -}}</span>
+        </a>
+      {%- endif -%}
+      <!-- END: REGION - {{ menu_item }} -->
+    </li>
+  {%- endfor -%}
+</ul>
