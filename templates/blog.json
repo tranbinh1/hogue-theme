@@ -345,7 +345,7 @@
                 "buttons": {
                   "type": "_buttons",
                   "settings": {
-                    "direction": "horizontal",
+                    "direction": "row",
                     "spacing_grid_desktop": 0,
                     "spacing_grid_mobile": 0,
                     "padding_top": 0,

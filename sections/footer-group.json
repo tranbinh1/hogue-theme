@@ -81,7 +81,7 @@
             "link_font": "body",
             "link_text_size": 16,
             "link_text_style": "capitalize",
-            "link_text_thickness": "bold",
+            "link_text_thickness": "700",
             "link_text_letter_spacing": 0,
             "link_text_line_height": 100,
             "text_font": "body",

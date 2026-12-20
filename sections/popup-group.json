@@ -36,7 +36,7 @@
             "enable_keyboard_control": false,
             "enable_mousewheel_control": true,
             "slide_dots": "hide",
-            "slide_arrows": "true",
+            "slide_arrows": "show",
             "show_vendor": false,
             "enable_quick_add": true,
             "enable_custom_colors": true,

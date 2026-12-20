@@ -1,0 +1,1746 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "slideshow": {
+      "type": "slideshow",
+      "blocks": {
+        "slide-group": {
+          "type": "_slide-group",
+          "static": true,
+          "settings": {},
+          "blocks": {
+            "slide_1": {
+              "type": "_slide-item",
+              "settings": {},
+              "blocks": {
+                "banner-media": {
+                  "type": "_banner-media",
+                  "static": true,
+                  "settings": {
+                    "image": "shopify://shop_images/rsk_mk1-g2_green_desktop.jpg",
+                    "mobile_image": "shopify://shop_images/rsk_mk1-g2_green_mobile.jpg",
+                    "image_height": "adapt",
+                    "image_min_height": 480,
+                    "image_max_height": 740,
+                    "image_behavior": "none",
+                    "image_overlay_opacity": 25,
+                    "video_url": "",
+                    "enable_video_autoplay": false,
+                    "enable_video_looping": false,
+                    "show_play_pause_button": false,
+                    "show_muted_unmuted_button": false,
+                    "video_heading": "",
+                    "video_description": "",
+                    "enable_structured_data_schema": false,
+                    "enable_custom_colors": true,
+                    "overlay_color": "#000000",
+                    "overlay_gradient": "#000000"
+                  }
+                },
+                "banner-content": {
+                  "type": "_banner-content",
+                  "static": true,
+                  "settings": {
+                    "desktop_content_width": "default",
+                    "desktop_customize_width": 750,
+                    "desktop_content_position": "middle-left",
+                    "mobile_content_position": "middle",
+                    "desktop_content_alignment": "left",
+                    "mobile_content_alignment": "left",
+                    "show_content_below_image": false
+                  },
+                  "blocks": {
+                    "heading_new": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "NEW",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "bold",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffc233",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      }
+                    },
+                    "heading_title": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "RSK MK1-G2",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "black",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffffff",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      }
+                    },
+                    "heading_subtitle": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "G-MASCUS GREEN",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "bold",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffffff",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 16,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "text": {
+                      "type": "_text",
+                      "settings": {
+                        "text": "<p>Meet the newest configuration to the Doug Ritter lineup featuring a black stonewashed CPM MagnaCut blade and G-Mascus® Green G10 frame.</p>",
+                        "text_font": "body",
+                        "text_size_desktop": 18,
+                        "text_size_mobile": 18,
+                        "text_thickness": "medium",
+                        "enable_read_more_button": false,
+                        "max_lines_desktop": 5,
+                        "max_lines_mobile": 5,
+                        "enable_custom_colors": true,
+                        "text_color": "#ffffff",
+                        "padding_top": 0,
+                        "padding_bottom": 32,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "buttons": {
+                      "type": "_buttons",
+                      "settings": {
+                        "direction": "row",
+                        "spacing_grid_desktop": 0,
+                        "spacing_grid_mobile": 0,
+                        "padding_top": 8,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      },
+                      "blocks": {
+                        "button": {
+                          "type": "_button",
+                          "settings": {
+                            "button_label": "GET YOURS",
+                            "button_link": "shopify://products/doug-ritter-rsk-mk1-g2-able-lock-manual-folder",
+                            "button_target": "_self",
+                            "button_type": "button",
+                            "button_style": "tertiary",
+                            "button_size": "medium",
+                            "button_shape": "shape-default",
+                            "button_outlined": false,
+                            "button_full_width": false
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "button"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "heading_new",
+                    "heading_title",
+                    "heading_subtitle",
+                    "text",
+                    "buttons"
+                  ]
+                }
+              },
+              "block_order": []
+            },
+            "slide_2": {
+              "type": "_slide-item",
+              "settings": {},
+              "blocks": {
+                "banner-media": {
+                  "type": "_banner-media",
+                  "static": true,
+                  "settings": {
+                    "image": "shopify://shop_images/mysto_element_x_desktop.jpg",
+                    "mobile_image": "shopify://shop_images/mysto_element_x_mobile.jpg",
+                    "image_height": "adapt",
+                    "image_min_height": 480,
+                    "image_max_height": 740,
+                    "image_behavior": "none",
+                    "image_overlay_opacity": 25,
+                    "video_url": "",
+                    "enable_video_autoplay": false,
+                    "enable_video_looping": false,
+                    "show_play_pause_button": false,
+                    "show_muted_unmuted_button": false,
+                    "video_heading": "",
+                    "video_description": "",
+                    "enable_structured_data_schema": false,
+                    "enable_custom_colors": true,
+                    "overlay_color": "#000000",
+                    "overlay_gradient": "#000000"
+                  }
+                },
+                "banner-content": {
+                  "type": "_banner-content",
+                  "static": true,
+                  "settings": {
+                    "desktop_content_width": "default",
+                    "desktop_customize_width": 750,
+                    "desktop_content_position": "middle-left",
+                    "mobile_content_position": "middle",
+                    "desktop_content_alignment": "left",
+                    "mobile_content_alignment": "left",
+                    "show_content_below_image": false
+                  },
+                  "blocks": {
+                    "heading_new": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "NEW",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "bold",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffc233",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      }
+                    },
+                    "heading_title": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "MYSTO",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "black",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffffff",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      }
+                    },
+                    "heading_subtitle": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "ELEMENT X",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "bold",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffffff",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 16,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "text": {
+                      "type": "_text",
+                      "settings": {
+                        "text": "<p>Discover an element beyond earth with Hogue's newest Element Series<br/>release and the debut of an entirely new exclusive blade finish.</p>",
+                        "text_font": "body",
+                        "text_size_desktop": 18,
+                        "text_size_mobile": 18,
+                        "text_thickness": "medium",
+                        "enable_read_more_button": false,
+                        "max_lines_desktop": 5,
+                        "max_lines_mobile": 5,
+                        "enable_custom_colors": true,
+                        "text_color": "#ffffff",
+                        "padding_top": 0,
+                        "padding_bottom": 32,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "buttons": {
+                      "type": "_buttons",
+                      "settings": {
+                        "direction": "row",
+                        "spacing_grid_desktop": 0,
+                        "spacing_grid_mobile": 0,
+                        "padding_top": 8,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      },
+                      "blocks": {
+                        "button": {
+                          "type": "_button",
+                          "settings": {
+                            "button_label": "ENTER ORBIT",
+                            "button_link": "shopify://products/mysto-able-lock-manual-folder",
+                            "button_target": "_self",
+                            "button_type": "button",
+                            "button_style": "tertiary",
+                            "button_size": "medium",
+                            "button_shape": "shape-default",
+                            "button_outlined": false,
+                            "button_full_width": false
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "button"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "heading_new",
+                    "heading_title",
+                    "heading_subtitle",
+                    "text",
+                    "buttons"
+                  ]
+                }
+              },
+              "block_order": []
+            },
+            "slide_3": {
+              "type": "_slide-item",
+              "settings": {},
+              "blocks": {
+                "banner-media": {
+                  "type": "_banner-media",
+                  "static": true,
+                  "settings": {
+                    "image": "shopify://shop_images/bagby_desktop.jpg",
+                    "mobile_image": "shopify://shop_images/bagby_mobile.jpg",
+                    "image_height": "adapt",
+                    "image_min_height": 480,
+                    "image_max_height": 740,
+                    "image_behavior": "none",
+                    "image_overlay_opacity": 25,
+                    "video_url": "",
+                    "enable_video_autoplay": false,
+                    "enable_video_looping": false,
+                    "show_play_pause_button": false,
+                    "show_muted_unmuted_button": false,
+                    "video_heading": "",
+                    "video_description": "",
+                    "enable_structured_data_schema": false,
+                    "enable_custom_colors": true,
+                    "overlay_color": "#000000",
+                    "overlay_gradient": "#000000"
+                  }
+                },
+                "banner-content": {
+                  "type": "_banner-content",
+                  "static": true,
+                  "settings": {
+                    "desktop_content_width": "default",
+                    "desktop_customize_width": 750,
+                    "desktop_content_position": "middle-left",
+                    "mobile_content_position": "middle",
+                    "desktop_content_alignment": "left",
+                    "mobile_content_alignment": "left",
+                    "show_content_below_image": false
+                  },
+                  "blocks": {
+                    "heading_new": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "NEW",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "bold",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffc233",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      }
+                    },
+                    "heading_title": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "BAGBY",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "black",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffffff",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      }
+                    },
+                    "heading_subtitle": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "SLIP JOINT",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "bold",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffffff",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 16,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "text": {
+                      "type": "_text",
+                      "settings": {
+                        "text": "<p>Hogue's first American-made folder for under $100, featuring an innovative, single-piece frame construction.</p>",
+                        "text_font": "body",
+                        "text_size_desktop": 18,
+                        "text_size_mobile": 18,
+                        "text_thickness": "medium",
+                        "enable_read_more_button": false,
+                        "max_lines_desktop": 5,
+                        "max_lines_mobile": 5,
+                        "enable_custom_colors": true,
+                        "text_color": "#ffffff",
+                        "padding_top": 0,
+                        "padding_bottom": 32,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "buttons": {
+                      "type": "_buttons",
+                      "settings": {
+                        "direction": "row",
+                        "spacing_grid_desktop": 0,
+                        "spacing_grid_mobile": 0,
+                        "padding_top": 8,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      },
+                      "blocks": {
+                        "button": {
+                          "type": "_button",
+                          "settings": {
+                            "button_label": "GET YOURS",
+                            "button_link": "shopify://products/bagby-slip-joint-manual-folder",
+                            "button_target": "_self",
+                            "button_type": "button",
+                            "button_style": "tertiary",
+                            "button_size": "medium",
+                            "button_shape": "shape-default",
+                            "button_outlined": false,
+                            "button_full_width": false
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "button"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "heading_new",
+                    "heading_title",
+                    "heading_subtitle",
+                    "text",
+                    "buttons"
+                  ]
+                }
+              },
+              "block_order": []
+            },
+            "slide_4": {
+              "type": "_slide-item",
+              "settings": {},
+              "blocks": {
+                "banner-media": {
+                  "type": "_banner-media",
+                  "static": true,
+                  "settings": {
+                    "image": "shopify://shop_images/sig_k365_axg_legion_desktop.jpg",
+                    "mobile_image": "shopify://shop_images/sig_k365_axg_legion_mobile.jpg",
+                    "image_height": "adapt",
+                    "image_min_height": 480,
+                    "image_max_height": 740,
+                    "image_behavior": "none",
+                    "image_overlay_opacity": 25,
+                    "video_url": "",
+                    "enable_video_autoplay": false,
+                    "enable_video_looping": false,
+                    "show_play_pause_button": false,
+                    "show_muted_unmuted_button": false,
+                    "video_heading": "",
+                    "video_description": "",
+                    "enable_structured_data_schema": false,
+                    "enable_custom_colors": true,
+                    "overlay_color": "#000000",
+                    "overlay_gradient": "#000000"
+                  }
+                },
+                "banner-content": {
+                  "type": "_banner-content",
+                  "static": true,
+                  "settings": {
+                    "desktop_content_width": "default",
+                    "desktop_customize_width": 750,
+                    "desktop_content_position": "middle-left",
+                    "mobile_content_position": "middle",
+                    "desktop_content_alignment": "left",
+                    "mobile_content_alignment": "left",
+                    "show_content_below_image": false
+                  },
+                  "blocks": {
+                    "heading_new": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "NEW",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "bold",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffc233",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      }
+                    },
+                    "heading_title": {
+                      "type": "_heading",
+                      "settings": {
+                        "heading": "K365 AXG LEGION",
+                        "heading_tag": "h2",
+                        "heading_font": "heading",
+                        "heading_size_desktop": 100,
+                        "heading_size_mobile": 52,
+                        "heading_thickness": "black",
+                        "text_transform": "normal",
+                        "highlighted_text": "none",
+                        "enable_custom_colors": true,
+                        "heading_color": "#ffffff",
+                        "color_highlight": "",
+                        "background_highlight": "",
+                        "padding_top": 0,
+                        "padding_bottom": 16,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "text": {
+                      "type": "_text",
+                      "settings": {
+                        "text": "<p>The nation's most popular compact handgun platform receives a dedicated companion and Hogue's first spring-assisted flipper mechanism.</p>",
+                        "text_font": "body",
+                        "text_size_desktop": 18,
+                        "text_size_mobile": 18,
+                        "text_thickness": "medium",
+                        "enable_read_more_button": false,
+                        "max_lines_desktop": 5,
+                        "max_lines_mobile": 5,
+                        "enable_custom_colors": true,
+                        "text_color": "#ffffff",
+                        "padding_top": 0,
+                        "padding_bottom": 32,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 16
+                      }
+                    },
+                    "buttons": {
+                      "type": "_buttons",
+                      "settings": {
+                        "direction": "row",
+                        "spacing_grid_desktop": 0,
+                        "spacing_grid_mobile": 0,
+                        "padding_top": 8,
+                        "padding_bottom": 0,
+                        "padding_top_mobile": 0,
+                        "padding_bottom_mobile": 0
+                      },
+                      "blocks": {
+                        "button": {
+                          "type": "_button",
+                          "settings": {
+                            "button_label": "SHOP NOW",
+                            "button_link": "shopify://products/sig-sauer-k365-axg-spring-assisted-flipper",
+                            "button_target": "_self",
+                            "button_type": "button",
+                            "button_style": "tertiary",
+                            "button_size": "medium",
+                            "button_shape": "shape-default",
+                            "button_outlined": false,
+                            "button_full_width": false
+                          }
+                        }
+                      },
+                      "block_order": [
+                        "button"
+                      ]
+                    }
+                  },
+                  "block_order": [
+                    "heading_new",
+                    "heading_title",
+                    "text",
+                    "buttons"
+                  ]
+                }
+              },
+              "block_order": []
+            }
+          },
+          "block_order": [
+            "slide_1",
+            "slide_2",
+            "slide_3",
+            "slide_4"
+          ]
+        }
+      },
+      "settings": {
+        "full_width": true,
+        "slide_height": "custom",
+        "slide_ratio": 1.5,
+        "slide_min_height": 480,
+        "slide_max_height": 740,
+        "slide_effect": "fade",
+        "auto_rotate": true,
+        "change_slides_speed": 7,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "collection_list": {
+      "type": "collection-list",
+      "blocks": {
+        "collection_1": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "manual-knives",
+            "title": "Manual Knives",
+            "link": "shopify://collections/manual-knives",
+            "text": "Crafted for Everyday Performance",
+            "image": "shopify://shop_images/manual-knives-category.jpg"
+          }
+        },
+        "collection_2": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "hunting-knives",
+            "title": "Hunting Knives",
+            "link": "shopify://collections/hunting-knives",
+            "text": "Professionally Proven in Field",
+            "image": "shopify://shop_images/hunting-knives-category.jpg"
+          }
+        },
+        "collection_3": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "fixed-blades-tomahawks",
+            "title": "Fixed Blades & Tomahawks",
+            "link": "shopify://collections/fixed-blades-tomahawks",
+            "text": "Tough Beyond Limits",
+            "image": "shopify://shop_images/fixed-blades-tomahawks-category.jpg"
+          }
+        },
+        "collection_4": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "doug-ritter-knives",
+            "title": "Doug Ritter Knives",
+            "link": "shopify://collections/doug-ritter-knives",
+            "text": "Backed by a Greater Purpose",
+            "image": "shopify://shop_images/doug-ritter-knives-category.jpg"
+          }
+        },
+        "collection_5": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "sig-sauer-knives",
+            "title": "SIG SAUER Knives",
+            "link": "shopify://collections/sig-sauer-knives",
+            "text": "Companions for the SIG enthusiast",
+            "image": "shopify://shop_images/sig-sauer-knives-category.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "collection_1",
+        "collection_2",
+        "collection_3",
+        "collection_4",
+        "collection_5"
+      ],
+      "settings": {
+        "caption": "",
+        "heading": "EXPLORE HOGUE KNIFE COLLECTIONS",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "",
+        "button_label": "SHOP ALL KNIVES",
+        "button_link": "shopify://collections/knives",
+        "button_type": "link",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "section_layout": "slider",
+        "columns_desktop": 4,
+        "columns_tablet": 2,
+        "columns_mobile": "2",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 8,
+        "swipe_on_mobile": true,
+        "enable_spill": true,
+        "enable_keyboard_control": false,
+        "enable_mousewheel_control": false,
+        "slide_dots": "hide",
+        "slide_arrows": "show",
+        "grid_on_mobile": false,
+        "image_ratio": "adapt_to_first_image",
+        "image_overlay_opacity": 40,
+        "show_content_below_image": false,
+        "show_product_count": false,
+        "show_button": true,
+        "enable_custom_colors": true,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "overlay_color": "#000000",
+        "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5) 35.5%, rgba(0, 0, 0, 1) 100%)",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": false,
+        "padding_top": 0,
+        "padding_bottom": 56,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "products_with_banner": {
+      "type": "products-with-banner",
+      "blocks": {
+        "single-banner": {
+          "type": "_single-banner",
+          "static": true,
+          "settings": {},
+          "blocks": {
+            "single-media-item": {
+              "type": "_single-media-item",
+              "static": true,
+              "settings": {
+                "image": "shopify://shop_images/hogue-best-sellers.jpg",
+                "image_ratio": "adapt",
+                "image_behavior": "none",
+                "image_overlay_opacity": 50,
+                "video_url": "",
+                "enable_video_autoplay": false,
+                "enable_video_looping": false,
+                "show_play_pause_button": false,
+                "show_muted_unmuted_button": false,
+                "video_heading": "",
+                "video_description": "",
+                "enable_structured_data_schema": false,
+                "enable_custom_colors": false,
+                "overlay_color": "#000000",
+                "overlay_gradient": ""
+              }
+            },
+            "single-content-item": {
+              "type": "_single-content-item",
+              "static": true,
+              "settings": {
+                "desktop_content_position": "middle-center",
+                "mobile_content_position": "middle",
+                "desktop_content_alignment": "center",
+                "mobile_content_alignment": "center"
+              },
+              "blocks": {
+                "heading": {
+                  "type": "_heading",
+                  "settings": {
+                    "heading": "BEST SELLERS",
+                    "heading_tag": "h2",
+                    "heading_font": "heading",
+                    "heading_size_desktop": 56,
+                    "heading_size_mobile": 40,
+                    "heading_thickness": "black",
+                    "text_transform": "normal",
+                    "highlighted_text": "none",
+                    "enable_custom_colors": true,
+                    "heading_color": "#ffffff",
+                    "color_highlight": "",
+                    "background_highlight": "",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 16
+                  }
+                },
+                "text": {
+                  "type": "_text",
+                  "settings": {
+                    "text": "<p>Discover the Hogue knives customers trust most — precision engineered, American-made, and built to deliver dependable performance for a lifetime.</p>",
+                    "text_font": "body",
+                    "text_size_desktop": 16,
+                    "text_size_mobile": 16,
+                    "text_thickness": "semibold",
+                    "enable_read_more_button": false,
+                    "max_lines_desktop": 5,
+                    "max_lines_mobile": 5,
+                    "enable_custom_colors": true,
+                    "text_color": "#ffffff",
+                    "padding_top": 0,
+                    "padding_bottom": 16,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 16
+                  }
+                },
+                "buttons": {
+                  "type": "_buttons",
+                  "settings": {
+                    "direction": "row",
+                    "spacing_grid_desktop": 0,
+                    "spacing_grid_mobile": 0,
+                    "padding_top": 0,
+                    "padding_bottom": 0,
+                    "padding_top_mobile": 0,
+                    "padding_bottom_mobile": 0
+                  },
+                  "blocks": {
+                    "button": {
+                      "type": "_button",
+                      "settings": {
+                        "button_label": "SHOP BEST SELLERS",
+                        "button_link": "shopify://collections/best-sellers",
+                        "button_target": "_self",
+                        "button_type": "button",
+                        "button_style": "default",
+                        "button_size": "medium",
+                        "button_shape": "shape-default",
+                        "button_outlined": false,
+                        "button_full_width": false
+                      }
+                    }
+                  },
+                  "block_order": [
+                    "button"
+                  ]
+                }
+              },
+              "block_order": [
+                "heading",
+                "text",
+                "buttons"
+              ]
+            }
+          },
+          "block_order": []
+        },
+        "product-list": {
+          "type": "_product-list",
+          "static": true,
+          "settings": {
+            "type": "collection",
+            "products_to_show": 8,
+            "collection": "best-sellers",
+            "product_list": [],
+            "metaobject_reference": "",
+            "shuffle_products": false,
+            "columns_desktop": "2",
+            "columns_tablet": "2",
+            "columns_mobile": "2",
+            "spacing_grid_desktop": 16,
+            "spacing_grid_mobile": 8,
+            "swipe_on_mobile": false,
+            "image_ratio": "square",
+            "enable_secondary_images": "second",
+            "show_badge": true,
+            "badge_position": "top left",
+            "show_vendor": false,
+            "enable_quick_add": true,
+            "enable_view_details": true,
+            "enable_structured_data_schema": true
+          }
+        }
+      },
+      "block_order": [],
+      "settings": {
+        "desktop_banner_placement": "banner_first",
+        "mobile_banner_placement": "banner_first",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 24,
+        "enable_custom_colors": true,
+        "background": "#f2f2f2",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": false,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "shop_the_look": {
+      "type": "shop-the-look",
+      "blocks": {
+        "item_doug_ritter": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/doug_ritter_feature_block.jpg",
+            "image_overlay_opacity": 15,
+            "heading": "DOUG RITTER KNIVES",
+            "heading_size_desktop": 56,
+            "heading_size_mobile": 40,
+            "description": "<p>Doug Ritter is an internationally acknowledged authority on survival equipment and practical survival techniques. He ensures that his gear must be affordable, a good value, and most importantly, <em>gear you can bet your life on™.</em></p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "Shop Doug Ritter Knives",
+            "button_link": "shopify://collections/doug-ritter-knives",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "bottom",
+            "mobile_content_position": "bottom",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "product_1": "doug-ritter-rsk-mk1-g2-able-lock-manual-folder",
+            "variant_id_1": "",
+            "horizontal_1": 71,
+            "vertical_1": 25,
+            "enable_custom_colors": true,
+            "background": "#cecece",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "#000000",
+            "product_2": "",
+            "variant_id_2": "",
+            "horizontal_2": 32,
+            "vertical_2": 26,
+            "product_3": "",
+            "variant_id_3": "",
+            "horizontal_3": 32,
+            "vertical_3": 26,
+            "product_4": "",
+            "variant_id_4": "",
+            "horizontal_4": 32,
+            "vertical_4": 26,
+            "product_5": "",
+            "variant_id_5": "",
+            "horizontal_5": 32,
+            "vertical_5": 26
+          }
+        },
+        "item_sig_sauer": {
+          "type": "item",
+          "settings": {
+            "image": "shopify://shop_images/sig_sauer_feature_block.jpg",
+            "image_overlay_opacity": 15,
+            "heading": "SIG SAUER KNIVES",
+            "heading_size_desktop": 56,
+            "heading_size_mobile": 40,
+            "description": "<p>Designed to reflect the distinctive aesthetics and uncompromising quality of SIG SAUER firearms, Hogue offers SIG enthusiasts the perfect pairing of form, function, and performance.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "Explore SIG SAUER KNIVES",
+            "button_link": "shopify://collections/sig-sauer-knives",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_position": "bottom",
+            "mobile_content_position": "bottom",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "product_1": "sig-sauer-k320-axg-able-lock-manual-folder",
+            "variant_id_1": "",
+            "horizontal_1": 60,
+            "vertical_1": 40,
+            "enable_custom_colors": true,
+            "background": "#cecece",
+            "background_gradient": "",
+            "text_color": "#ffffff",
+            "overlay_color": "#000000",
+            "overlay_gradient": "#000000",
+            "product_2": "",
+            "variant_id_2": "",
+            "horizontal_2": 32,
+            "vertical_2": 26,
+            "product_3": "",
+            "variant_id_3": "",
+            "horizontal_3": 32,
+            "vertical_3": 26,
+            "product_4": "",
+            "variant_id_4": "",
+            "horizontal_4": 32,
+            "vertical_4": 26,
+            "product_5": "",
+            "variant_id_5": "",
+            "horizontal_5": 32,
+            "vertical_5": 26
+          }
+        }
+      },
+      "block_order": [
+        "item_doug_ritter",
+        "item_sig_sauer"
+      ],
+      "settings": {
+        "caption": "",
+        "heading": "",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 40,
+        "heading_tag": "h2",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 16,
+        "image_ratio": "adapt",
+        "enable_custom_colors": false,
+        "background": "#ffffff",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": false,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "featured_collection": {
+      "type": "featured-collection",
+      "blocks": {},
+      "block_order": [],
+      "settings": {
+        "products_to_show": 16,
+        "type": "collection",
+        "collection": "new-arrivals",
+        "product_list": [],
+        "metaobject_reference": "",
+        "shuffle_products": false,
+        "caption": "",
+        "heading": "New Arrivals",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "",
+        "button_label": "",
+        "button_link": "shopify://collections/new-arrivals",
+        "button_type": "link",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "section_layout": "slider",
+        "columns_desktop": 4,
+        "columns_tablet": 3,
+        "columns_mobile": "1",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 16,
+        "swipe_on_mobile": true,
+        "enable_spill": true,
+        "enable_keyboard_control": false,
+        "enable_mousewheel_control": false,
+        "slide_dots": "hide",
+        "slide_arrows": "show",
+        "grid_on_mobile": false,
+        "image_ratio": "square",
+        "enable_secondary_images": "second",
+        "show_badge": true,
+        "badge_position": "top left",
+        "show_vendor": false,
+        "enable_quick_add": true,
+        "enable_view_details": true,
+        "enable_structured_data_schema": true,
+        "enable_custom_colors": true,
+        "background": "#f2f2f2",
+        "background_gradient": "",
+        "text_color": "#171717",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": false,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    },
+    "image_banner": {
+      "type": "image-banner",
+      "blocks": {
+        "banner-media": {
+          "type": "_banner-media",
+          "static": true,
+          "settings": {
+            "image": "shopify://shop_images/engineered-to-endure-banner.jpg",
+            "mobile_image": "",
+            "image_height": "adapt",
+            "image_min_height": 200,
+            "image_max_height": 900,
+            "image_behavior": "none",
+            "image_overlay_opacity": 45,
+            "video_url": "",
+            "enable_video_autoplay": false,
+            "enable_video_looping": false,
+            "show_play_pause_button": false,
+            "show_muted_unmuted_button": false,
+            "video_heading": "",
+            "video_description": "",
+            "enable_structured_data_schema": false,
+            "enable_custom_colors": true,
+            "overlay_color": "#000000",
+            "overlay_gradient": "linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5) 35.5%, rgba(0, 0, 0, 1) 100%)"
+          }
+        },
+        "banner-content": {
+          "type": "_banner-content",
+          "static": true,
+          "settings": {
+            "desktop_content_width": "default",
+            "desktop_customize_width": 750,
+            "desktop_content_position": "middle-left",
+            "mobile_content_position": "bottom",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "show_content_below_image": true
+          },
+          "blocks": {
+            "brand_tagline": {
+              "type": "_brand-tagline",
+              "settings": {
+                "primary_text": "HOGUE KNIVES",
+                "secondary_text": "ENGINEERED TO ENDURE",
+                "primary_color": "#f5aa16",
+                "secondary_color": "#f2f2f2",
+                "dot_color": "#e6e6e6",
+                "padding_top": 0,
+                "padding_bottom": 24,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 16
+              }
+            },
+            "heading": {
+              "type": "_heading",
+              "settings": {
+                "heading": "PROUDLY MADE IN THE USA",
+                "heading_tag": "h2",
+                "heading_font": "heading",
+                "heading_size_desktop": 56,
+                "heading_size_mobile": 36,
+                "heading_thickness": "extrabold",
+                "text_transform": "normal",
+                "highlighted_text": "none",
+                "enable_custom_colors": true,
+                "heading_color": "#ffffff",
+                "color_highlight": "",
+                "background_highlight": "",
+                "padding_top": 0,
+                "padding_bottom": 24,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 16
+              }
+            },
+            "text": {
+              "type": "_text",
+              "settings": {
+                "text": "<p>EVERY PRODUCT HAND-ASSEMBLED BY AMERICAN CRAFTSMEN</p>",
+                "text_font": "body",
+                "text_size_desktop": 13,
+                "text_size_mobile": 13,
+                "text_thickness": "semibold",
+                "enable_read_more_button": false,
+                "max_lines_desktop": 5,
+                "max_lines_mobile": 5,
+                "enable_custom_colors": true,
+                "text_color": "#ffffff",
+                "padding_top": 0,
+                "padding_bottom": 24,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 16
+              }
+            },
+            "buttons": {
+              "type": "_buttons",
+              "settings": {
+                "direction": "row",
+                "spacing_grid_desktop": 40,
+                "spacing_grid_mobile": 16,
+                "padding_top": 0,
+                "padding_bottom": 0,
+                "padding_top_mobile": 0,
+                "padding_bottom_mobile": 0
+              },
+              "blocks": {
+                "button": {
+                  "type": "_button",
+                  "settings": {
+                    "button_label": "SHOP ALL KNIVES",
+                    "button_link": "shopify://collections/knives",
+                    "button_target": "_self",
+                    "button_type": "button",
+                    "button_style": "default",
+                    "button_size": "medium",
+                    "button_shape": "shape-default",
+                    "button_outlined": false,
+                    "button_full_width": false
+                  }
+                }
+              },
+              "block_order": [
+                "button"
+              ]
+            }
+          },
+          "block_order": [
+            "brand_tagline",
+            "heading",
+            "text",
+            "buttons"
+          ]
+        },
+        "hotspots": {
+          "type": "_hotspots",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [],
+      "settings": {
+        "full_width": true,
+        "show_banner_in_box": false,
+        "banner_border_thickness": 0,
+        "banner_border_opacity": 100,
+        "banner_corner_radius": 0,
+        "banner_shadow_horizontal_offset": 0,
+        "banner_shadow_vertical_offset": 0,
+        "banner_shadow_blur": 0,
+        "hide_on_handles": "",
+        "show_on_handles": "",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 0
+      }
+    },
+    "testimonial_2": {
+      "type": "testimonial-2",
+      "blocks": {
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "product": "deka-able-lock-manual-folder",
+            "variant_id": "",
+            "heading": "A Better Bugout in Every Possible Way",
+            "name": "Anthony Sculimbrene // Gear Junkie",
+            "rating": "5",
+            "comment": "“This is a great blade that anyone could immediately appreciate. The slim stock and superior steel make for a sublime cutting experience. You won’t find a better knife at three times the price.”",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#171717"
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "product": "mysto-able-lock-manual-folder",
+            "variant_id": "",
+            "heading": "An EDC Machine",
+            "name": "Ron Dan // Field Ethos",
+            "rating": "5",
+            "comment": "\"Being both lightweight and durable, this is a knife that would serve well as a companion on a hiking or camping trip. For the money, this knife far outperforms the U.S.-made market.\"",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#171717"
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "product": "doug-ritter-rsk-mk1-g2-able-lock-manual-folder",
+            "variant_id": "",
+            "heading": "So Flawless it Makes the Price Tag Seem Low",
+            "name": "Matt Davidson // Knife Informer",
+            "rating": "5",
+            "comment": "\"It’s a rare knife that does basically everything right. It has the most practical blade shape, top end steel, addictively smooth action, excellent ergonomics, and great build quality.\"",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#171717"
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {
+            "product": "sig-sauer-k320-axg-able-lock-manual-folder",
+            "variant_id": "",
+            "heading": "Subtle Workhorse of a Knife",
+            "name": "David Higginbotham // Nothing But Knives",
+            "rating": "5",
+            "comment": "\"It isn’t going to cause panic when you pull it from your pocket at the office, and it has everything you would need from a knife built for every day carry.\"",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#171717"
+          }
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {
+            "product": "x5-button-lock-manual-flipper",
+            "variant_id": "",
+            "heading": "This knife moves like butter",
+            "name": "Clay Alders // Knife Magazine",
+            "rating": "5",
+            "comment": "\"The fit and finish are exquisite for a factory knife. It goes beyond the feel of a precisely machined pivot, or crisply engaging lock.\"",
+            "desktop_content_alignment": "left",
+            "mobile_content_alignment": "left",
+            "enable_custom_colors": true,
+            "background": "#ffffff",
+            "background_gradient": "",
+            "text_color": "#171717"
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_1",
+        "testimonial_2",
+        "testimonial_3",
+        "testimonial_4",
+        "testimonial_5"
+      ],
+      "settings": {
+        "caption": "Built Right. Rated Highly.",
+        "heading": "In Their Words",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "<p>From knowledgeable knife enthusiasts to respected industry publications, discover why Hogue continues to make an impression.</p>",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "section_layout": "slider",
+        "columns_desktop": 3,
+        "columns_tablet": 2,
+        "columns_mobile": "1",
+        "spacing_grid_desktop": 16,
+        "spacing_grid_mobile": 16,
+        "swipe_on_mobile": true,
+        "enable_spill": false,
+        "enable_keyboard_control": false,
+        "enable_mousewheel_control": false,
+        "slide_dots": "hide",
+        "slide_arrows": "show",
+        "grid_on_mobile": false,
+        "image_ratio": "square",
+        "show_vendor": false,
+        "enable_quick_add": true,
+        "background_image": "shopify://shop_images/testimonial-background-desktop.jpg",
+        "background_image_mobile": "shopify://shop_images/testimonial-background-mobile.jpg",
+        "background_size": "cover",
+        "background_position": "center",
+        "background_attachment": "scroll",
+        "background_repeat": "no-repeat",
+        "background_opacity": 100,
+        "background_mix_blend_mode": "normal",
+        "enable_structured_data_schema": true,
+        "enable_custom_colors": true,
+        "background": "#3b3b3b",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": false,
+        "padding_top": 64,
+        "padding_bottom": 64,
+        "padding_top_mobile": 24,
+        "padding_bottom_mobile": 24
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "blocks": {
+        "caption": {
+          "type": "_caption",
+          "settings": {
+            "caption": "HOGUE COMMUNITY",
+            "enable_custom_colors": false,
+            "caption_background": "#f5f5f5",
+            "caption_color": "#171717",
+            "padding_top": 20,
+            "padding_bottom": 16,
+            "padding_top_mobile": 20,
+            "padding_bottom_mobile": 16
+          }
+        },
+        "heading": {
+          "type": "_heading",
+          "settings": {
+            "heading": "NEVER MISS A DROP",
+            "heading_tag": "h2",
+            "heading_font": "heading",
+            "heading_size_desktop": 56,
+            "heading_size_mobile": 40,
+            "heading_thickness": "extrabold",
+            "text_transform": "normal",
+            "highlighted_text": "none",
+            "enable_custom_colors": false,
+            "heading_color": "#ffffff",
+            "color_highlight": "",
+            "background_highlight": "",
+            "padding_top": 0,
+            "padding_bottom": 16,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 16
+          }
+        },
+        "text": {
+          "type": "_text",
+          "settings": {
+            "text": "<p>Sign up for alerts to be the first to know about new product drops, limited edition releases, sales, and special offers.</p>",
+            "text_font": "body",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "text_thickness": "medium",
+            "enable_read_more_button": false,
+            "max_lines_desktop": 5,
+            "max_lines_mobile": 5,
+            "enable_custom_colors": false,
+            "text_color": "#ffffff",
+            "padding_top": 0,
+            "padding_bottom": 40,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 24
+          }
+        },
+        "newsletter-form": {
+          "type": "_newsletter-form",
+          "static": true,
+          "settings": {
+            "button_label": "GET UPDATES",
+            "button_style": "default",
+            "button_outlined": false,
+            "enable_custom_colors": true,
+            "input_background": "#0b0c0e",
+            "input_color": "#ffffff",
+            "input_placeholder": "#9e9e9e",
+            "input_border_color": "#2a2e35",
+            "padding_top": 0,
+            "padding_bottom": 20,
+            "padding_top_mobile": 0,
+            "padding_bottom_mobile": 20
+          }
+        }
+      },
+      "block_order": [
+        "caption",
+        "heading",
+        "text"
+      ],
+      "settings": {
+        "section_width": "custom",
+        "customize_width": 600,
+        "desktop_content_alignment": "center",
+        "mobile_content_alignment": "center",
+        "background_image": "shopify://shop_images/never-miss-a-drop-background-desktop.jpg",
+        "background_image_mobile": "shopify://shop_images/never-miss-a-drop-background-mobile.jpg",
+        "background_size": "cover",
+        "background_position": "center",
+        "background_attachment": "scroll",
+        "background_repeat": "no-repeat",
+        "background_opacity": 100,
+        "background_mix_blend_mode": "normal",
+        "enable_custom_colors": true,
+        "background": "#171717",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": false,
+        "padding_top": 100,
+        "padding_bottom": 100,
+        "padding_top_mobile": 100,
+        "padding_bottom_mobile": 100
+      }
+    },
+    "icon_with_text_3": {
+      "type": "icon-with-text-3",
+      "blocks": {
+        "item_P6PXWa3": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/made-in-the-usa.png",
+            "icon_svg": "",
+            "heading": "MADE IN THE USA",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Proudly manufactured with high quality, domestically-sourced materials.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz4": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/precision-engineered.png",
+            "icon_svg": "",
+            "heading": "Precision Engineered",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Built to exacting standards for dependable performance and lasting quality.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_ekMD371": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/new-premium-materials.png",
+            "icon_svg": "",
+            "heading": "Premium Materials",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>Purpose-selected steels and handle materials balance durability, performance, and aesthetics.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        },
+        "item_RX86rz2": {
+          "type": "item",
+          "settings": {
+            "show_icon": true,
+            "image": "shopify://shop_images/lifetime-warranty.png",
+            "icon_svg": "",
+            "heading": "Lifetime Warranty",
+            "heading_size_desktop": 24,
+            "heading_size_mobile": 20,
+            "description": "<p>All Hogue knives feature a limited lifetime warranty against material and workmanship defects.</p>",
+            "text_size_desktop": 16,
+            "text_size_mobile": 16,
+            "button_label": "",
+            "button_link": "",
+            "button_target": "_self",
+            "button_type": "link",
+            "button_style": "default",
+            "button_size": "small",
+            "button_shape": "shape-default",
+            "button_outlined": false,
+            "desktop_content_alignment": "center",
+            "mobile_content_alignment": "center",
+            "enable_custom_colors": false,
+            "heading_color": "#171717",
+            "text_color": "#171717"
+          }
+        }
+      },
+      "block_order": [
+        "item_P6PXWa3",
+        "item_RX86rz4",
+        "item_ekMD371",
+        "item_RX86rz2"
+      ],
+      "name": "Value propositions",
+      "settings": {
+        "caption": "",
+        "heading": "",
+        "heading_size": "default",
+        "heading_size_desktop": 40,
+        "heading_size_mobile": 32,
+        "heading_tag": "h2",
+        "description": "",
+        "button_label": "",
+        "button_link": "",
+        "button_type": "button",
+        "button_style": "default",
+        "button_size": "small",
+        "button_shape": "shape-default",
+        "button_outlined": false,
+        "desktop_alignment": "center",
+        "mobile_alignment": "center",
+        "columns_desktop": 4,
+        "columns_tablet": 2,
+        "columns_mobile": "1",
+        "spacing_grid_desktop": 80,
+        "spacing_grid_mobile": 32,
+        "swipe_on_mobile": false,
+        "background_size": "cover",
+        "background_position": "center",
+        "background_attachment": "scroll",
+        "background_repeat": "no-repeat",
+        "background_opacity": 100,
+        "background_mix_blend_mode": "normal",
+        "enable_custom_colors": true,
+        "background": "#3b3b3b",
+        "background_gradient": "",
+        "text_color": "#ffffff",
+        "disable_image_loading_effect": false,
+        "disable_image_hover_effect": true,
+        "padding_top": 40,
+        "padding_bottom": 40,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40
+      }
+    }
+  },
+  "order": [
+    "slideshow",
+    "collection_list",
+    "products_with_banner",
+    "shop_the_look",
+    "featured_collection",
+    "image_banner",
+    "testimonial_2",
+    "newsletter",
+    "icon_with_text_3"
+  ]
+}
