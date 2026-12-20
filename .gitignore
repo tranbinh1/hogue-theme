@@ -4,3 +4,4 @@ node_modules/
 .shopify/
 config/settings_data.json.bak
 demo-images/
+demo-data/
